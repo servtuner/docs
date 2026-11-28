@@ -11,7 +11,7 @@ Measure an SGLang server directly and explain its latency with its queue, KV poo
 
 - An SGLang endpoint reachable from bench, started with `--enable-metrics`. Without it, a run has client-side numbers only and is graded degraded.
 - [Prometheus](/deployment/prometheus/) scraping SGLang about every 5 seconds. Its keep rule must admit `sglang:.*` series.
-- For snapshots, its namespace listed in `rbac.bench.targetNamespaces`.
+- For snapshots, its namespace listed in `rbac.bench.targetNamespaces`, or `rbac.bench.allNamespaces: true`.
 
 ## Configure the target
 

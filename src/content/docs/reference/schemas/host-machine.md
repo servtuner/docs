@@ -8,7 +8,7 @@ editUrl: false
 
 What servtuner launcher reports about the machine it runs on (GET /machine): its GPUs from nvidia-smi, its CPU from /proc/cpuinfo and its memory from /proc/meminfo. A part it cannot read is left out and named in problems, never guessed.
 
-Schema file: `schema/json/host-machine.schema.json`. Generated from servtuner commit `895417b27e2c`.
+Schema file: `schema/json/host-machine.schema.json`. Generated from servtuner commit `01f080b12c76`.
 
 ## Top level
 
