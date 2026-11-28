@@ -27,6 +27,14 @@ jobs:
       - run: npm run build
       - run: npm run check:site
       - run: npm run check:browser
+      # The published site serves a branch under a version path too (main at /next/), where every link must keep
+      # that base. build-site only runs after a merge, so check the same build here first.
+      - run: npm run build
+        env:
+          DOCS_BASE: /next/
+      - run: npm run check:site
+        env:
+          DOCS_BASE: /next/
 
   build-site:
     if: github.event_name != 'pull_request'
