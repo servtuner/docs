@@ -119,6 +119,21 @@ journalctl -u servtuner-launcher -f
 
 Then use **Check launcher** on the managed target.
 
+## Upgrade the launcher
+
+The launcher and the API change together: keep the launcher at the API's version. A launcher from before servtuner 0.2 served `/vllm` instead of `/server` and set TLS with `tls_mode`. **Check launcher** reports it as _Launcher needs an upgrade_, and a deploy to it fails with the same advice.
+
+1. Install the release's `servtuner` binary over the old one (`/usr/local/bin/servtuner`, or `~/servtuner-launcher/servtuner`).
+2. In `launcher.yaml`, replace `tls_mode` with `tls: false` or `tls: true`. The launcher refuses keys it does not know.
+3. If the old unit ran another binary name or config path, install the current unit file from `deploy/launcher/` and disable the old unit.
+4. Restart it, then use **Check launcher**:
+
+```sh
+sudo systemctl restart servtuner-launcher          # or: systemctl --user restart servtuner-launcher
+```
+
+Keep the token and API key files as they are: the API's stored token keeps working.
+
 ## Next steps
 
 Create a [host managed target](/guides/managed-servers/).
