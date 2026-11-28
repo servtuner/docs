@@ -8,7 +8,7 @@ editUrl: false
 
 One row of client/samples: self-monitoring of the load generator or the TLS relay, once a second, input to the client\_bound check.
 
-Schema file: `schema/json/bundle/client-sample.schema.json`. Generated from servtuner commit `2eaf21e29f37`.
+Schema file: `schema/json/bundle/client-sample.schema.json`. Generated from servtuner commit `895417b27e2c`.
 
 ## Top level
 
