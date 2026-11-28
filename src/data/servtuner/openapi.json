@@ -3798,7 +3798,7 @@
       },
       "HostTargetSpec": {
         "additionalProperties": false,
-        "description": "A vLLM on a host outside Kubernetes, run by ``servtuner launcher`` there. The launcher's\ntoken and vLLM's API key are Secrets in the runs namespace, by name only.",
+        "description": "A model server (vLLM, or SGLang) on a host outside Kubernetes, run by ``servtuner\nlauncher`` there. The launcher's token and the server's API key are Secrets in the runs\nnamespace, by name only.",
         "properties": {
           "auth": {
             "anyOf": [
@@ -3892,6 +3892,12 @@
               }
             ],
             "title": "Served Model Name"
+          },
+          "server": {
+            "default": "vllm",
+            "enum": ["vllm", "sglang"],
+            "title": "Server",
+            "type": "string"
           }
         },
         "required": ["placement", "launcher_url", "endpoint", "model", "metrics"],
@@ -4981,9 +4987,17 @@
             "type": "string"
           },
           "namespace": {
-            "pattern": "^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$",
-            "title": "Namespace",
-            "type": "string"
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Namespace"
           },
           "spec": {
             "oneOf": [
@@ -4997,13 +5011,13 @@
             "title": "Spec"
           }
         },
-        "required": ["name", "namespace", "spec"],
+        "required": ["name", "spec"],
         "title": "ManagedTargetCreate",
         "type": "object"
       },
       "ManagedTargetCreate_HostTargetSpec": {
         "additionalProperties": false,
-        "description": "A vLLM on a host outside Kubernetes, run by ``servtuner launcher`` there. The launcher's\ntoken and vLLM's API key are Secrets in the runs namespace, by name only.",
+        "description": "A model server (vLLM, or SGLang) on a host outside Kubernetes, run by ``servtuner\nlauncher`` there. The launcher's token and the server's API key are Secrets in the runs\nnamespace, by name only.",
         "properties": {
           "auth": {
             "anyOf": [
@@ -5101,6 +5115,12 @@
             ],
             "default": null,
             "title": "Served Model Name"
+          },
+          "server": {
+            "default": "vllm",
+            "enum": ["vllm", "sglang"],
+            "title": "Server",
+            "type": "string"
           }
         },
         "required": ["placement", "launcher_url", "endpoint", "model", "metrics"],
@@ -8065,6 +8085,17 @@
               }
             ],
             "title": "Infra Pricing"
+          },
+          "managed_namespace": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Managed Namespace"
           },
           "offline": {
             "default": false,
@@ -15424,7 +15455,7 @@
         "summary": "List Managed Targets"
       },
       "post": {
-        "description": "Store a vLLM template in a tuning namespace (the chart's rbac.tuning.namespaces).",
+        "description": "Store a managed server; a Kubernetes one goes in the managed namespace\n(the chart's managedServers.namespace).",
         "operationId": "create_managed_target_managed_targets_post",
         "requestBody": {
           "content": {
