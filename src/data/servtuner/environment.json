@@ -210,9 +210,9 @@
     "readBy": "api"
   },
   {
-    "name": "`SERVTUNER_TUNING_NAMESPACES`",
-    "meaning": "Namespaces where managed server targets may be stored and deployed, from `rbac.tuning.namespaces`; unset grants none",
-    "values": "comma-separated names",
+    "name": "`SERVTUNER_MANAGED_NAMESPACE`",
+    "meaning": "The one namespace where every Kubernetes managed server is stored and deployed, from `managedServers.namespace` (default: the release namespace); unset turns them off",
+    "values": "a namespace",
     "readBy": "api"
   },
   {

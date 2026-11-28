@@ -41,7 +41,7 @@ description: Diagnose invalid specs, failed runs, missing metrics and surprising
 
 | Symptom                                                      | Do this                                                                                                                         |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| Deploy returns 503                                           | Use the Kubernetes runner, the servtuner binary and a listed tuning namespace                                                   |
+| Deploy returns 503                                           | Use the Kubernetes runner and the servtuner binary; managed servers go in `managedServers.namespace`                            |
 | Request returns 409                                          | Cancel the active session, or wait for it                                                                                       |
 | `infeasible`                                                 | Read the rule and log. Lower memory demand or parallelism                                                                       |
 | `failed`                                                     | Read the log panel. It is a deployment fault, not a configuration result                                                        |

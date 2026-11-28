@@ -9,7 +9,7 @@ A managed server is the only workload servtuner deploys and reconfigures. Use **
 
 On Kubernetes:
 
-- The `kubernetes` runner and a namespace listed in `rbac.tuning.namespaces`.
+- The `kubernetes` runner. Every Kubernetes managed server runs in one namespace servtuner owns: the release namespace, or `managedServers.namespace`.
 - One node with enough GPUs. Multi-node serving is not supported.
 - The Prometheus Operator, or `tuning.monitor: scrape-annotations`.
 
@@ -33,7 +33,6 @@ On a GPU host:
 ```json title="POST /managed-targets"
 {
   "name": "demo-vllm",
-  "namespace": "servtuner-tune-demo",
   "spec": {
     "placement": "kubernetes",
     "image": "vllm/vllm-openai:v0.34.0",
@@ -69,7 +68,6 @@ For an object store:
 ```json title="Weights from S3, with the pod's identity"
 {
   "name": "qwen-s3",
-  "namespace": "servtuner-tune-demo",
   "spec": {
     "placement": "kubernetes",
     "image": "vllm/vllm-openai:v0.34.0",

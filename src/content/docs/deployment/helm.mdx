@@ -163,7 +163,7 @@ For a subpath, set `frontend.basePath`. Terminate browser TLS at the gateway or 
 
 ## Permissions
 
-The API manages Jobs, ConfigMaps and Secrets in the runs namespace. bench reads workloads in `rbac.bench.targetNamespaces` and nodes cluster-wide. Nothing is granted for managed targets until you list `rbac.tuning.namespaces`.
+The API manages Jobs, ConfigMaps and Secrets in the runs namespace. bench reads workloads in `rbac.bench.targetNamespaces` and nodes cluster-wide. Managed servers get one Role, in the namespace they all run in: the release namespace, or `managedServers.namespace`. servtuner 0.1's `rbac.tuning.namespaces` is refused with that replacement.
 
 ## Upgrade
 
