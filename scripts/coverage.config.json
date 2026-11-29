@@ -36,6 +36,10 @@
       "page": "guides/inspect-runs",
       "text": "Recent runs"
     },
+    "settings": {
+      "page": "guides/costs",
+      "text": "Settings → Prices"
+    },
     "planner": {
       "page": "guides/planner",
       "text": "named scenario"

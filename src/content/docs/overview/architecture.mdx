@@ -13,7 +13,7 @@ import RunLifecycleDiagram from '../../../components/RunLifecycleDiagram.astro';
 | Component  | Language                 | Owns                                                               | Runs as                                              |
 | ---------- | ------------------------ | ------------------------------------------------------------------ | ---------------------------------------------------- |
 | `bench`    | Go (the `servtuner` CLI) | Load, snapshots, Prometheus queries, analysis and bundles          | A Kubernetes Job, or a local process                 |
-| API        | Python, FastAPI          | Run records, launching, status, the metrics index, managed targets | A Deployment                                         |
+| API        | Python, FastAPI          | Run records, launching, status, the metrics index, managed servers | A Deployment                                         |
 | Frontend   | TypeScript, React        | The browser interface                                              | Static files served by nginx                         |
 | Schemas    | JSON Schema              | RunSpecs, bundle files and status events                           | Source for generated Go, Python and TypeScript types |
 | Helm chart | Helm                     | Installation, RBAC, certificates and storage                       | Your cluster                                         |
