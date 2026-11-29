@@ -29,7 +29,9 @@ servtuner sizes one replica at its SLO-max, then shows how many replicas each tr
 | GPU memory     | KV cache need from vLLM, validated with DCGM when present                     |
 | Concurrency    | p99 of requests in flight, checked against a Poisson model                    |
 | Queue          | Large enough for bursts, small enough that queued requests still meet the SLO |
-| Replicas       | Traffic divided by SLO-max per replica with 20% headroom                      |
+| Replicas       | Traffic divided by SLO-max per replica with 20% headroom (routers and APIs)   |
+
+A model server (vLLM or SGLang) is sized as one server: its Capacity tab says what one server holds within its SLOs and whether a traffic level fits, with its resources and price per hour.
 
 Override headroom in `analysis.headroom` and limits in `analysis.limits`. Recommendations assume your production token lengths and arrivals resemble the run's.
 
