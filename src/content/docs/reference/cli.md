@@ -8,7 +8,7 @@ editUrl: false
 
 `servtuner` is one Go binary. It runs as a Kubernetes Job or as a local process with the same command line.
 
-Generated from servtuner commit `8c34e1fd7f8d`.
+Generated from servtuner commit `3908befd1fc4`.
 
 ## Exit codes
 
@@ -163,6 +163,23 @@ Flags:
       --tls-key-file string         server key, with --tls true (tls_key_file)
       --token-file string           file holding the bearer token every request must carry (token_file)
       --vllm string                 the vllm executable (vllm) (default "vllm")
+```
+
+## servtuner model-size
+
+Read a model's weight size and KV cache shape without downloading its weights.
+
+```text wrap
+Reads config.json and the safetensors headers of a model from Hugging Face, a mirror (an HF_ENDPOINT-compatible server) or an S3-compatible store, and writes model-size-result.json to standard output: the weights' bytes and parameter counts, and the KV cache one token takes. A source that cannot be read (a claim, gs:// or az://, a gated model without a token) is a result with its reason. Secrets are read from --secrets-dir as servtuner run reads them. Exits 0 whenever it answered, and 2 for a bad argument or an invalid request.
+
+Usage:
+  servtuner model-size --input <model-size-request.json> [flags]
+
+Flags:
+  -h, --help                 help for model-size
+      --input string         the request (model-size-request.schema.json)
+      --secrets-dir string   directory where the Secrets the request names are, one subdirectory per Secret (default: $SERVTUNER_SECRETS_DIR, else /etc/servtuner/secrets)
+      --tls-ca-file string   an extra CA bundle for a mirror or store with a private CA (the system pool, with SSL_CERT_FILE, is always trusted)
 ```
 
 ## servtuner plan

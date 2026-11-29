@@ -92,6 +92,16 @@ For an object store:
 
 A model that is not where the source says fails the boot, and the target's page shows the reason from vLLM's log.
 
+### Model sizes
+
+`servtuner model-size` reads a model's size without downloading its weights: `config.json` for the KV cache one token takes, and the safetensors headers for the weights' bytes and parameter counts. It reads from where the server's weights come from, so it works air-gapped:
+
+- **Hugging Face**, on an online install.
+- **A mirror**: the same endpoint the server's `HF_ENDPOINT` uses. This is the usual way on an air-gapped install.
+- **An S3-compatible store**: the same `s3://` location, endpoint and access-key Secret the server streams from, or the pod's own identity.
+
+Weights on a claim, `gs://` or `az://`, and a gated model without its Hugging Face token give no size, with the reason. See the [CLI reference](/reference/cli/#servtuner-model-size) and the [request](/reference/schemas/model-size-request/) and [result](/reference/schemas/model-size-result/) schemas.
+
 ## Knobs
 
 Every vLLM flag is a knob, read from vLLM's own source at the pinned version, with its description, kind, default and limits. `servtuner knobs` prints the catalog, and `GET /knobs` serves it.
