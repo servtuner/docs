@@ -15,13 +15,13 @@ servtuner is a benchmarking platform for LLM serving on Kubernetes. It load test
 
 ## How it answers them
 
-| Step     | What happens                                                                            |
-| -------- | --------------------------------------------------------------------------------------- |
-| Describe | You write a [RunSpec](/guides/runspecs/): target, workload, load, SLOs.                 |
-| Run      | `servtuner run` sends open-loop load and writes a [run bundle](/concepts/run-bundles/). |
-| Check    | A quality gate excludes stages that cannot be [trusted](/concepts/trustworthy-rps/).    |
-| Analyze  | The analyzer computes latency, SLO-max, sizing and recommendations from raw files.      |
-| Decide   | You [compare runs](/guides/experiments/) and [plan capacity](/guides/planner/).         |
+| Step     | What happens                                                                                                      |
+| -------- | ----------------------------------------------------------------------------------------------------------------- |
+| Describe | You write a [RunSpec](/guides/runspecs/): target, workload, load, SLOs.                                           |
+| Run      | `servtuner run` sends open-loop load and writes a [run bundle](/concepts/run-bundles/).                           |
+| Check    | A quality gate excludes stages the client limited or did not measure ([client limits](/concepts/client-limits/)). |
+| Analyze  | The analyzer computes latency, SLO-max, sizing and recommendations from raw files.                                |
+| Decide   | You [compare runs](/guides/experiments/) and [plan capacity](/guides/planner/).                                   |
 
 ## What it does not do
 

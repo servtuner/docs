@@ -35,7 +35,7 @@ load:
 ```
 
 - **Sampling.** Each request draws its input and output lengths from a normal distribution, rounds them, and raises anything below 1 to 1 token. With `stddev: 0`, every request has the same length.
-- **Repeatable.** Request _i_ depends only on the seed and _i_, so a run with the same workload and seed sends the same lengths in the same order. The [workload hash](/concepts/trustworthy-rps/#what-must-match) covers the distributions, the seed and the generator version.
+- **Repeatable.** Request _i_ depends only on the seed and _i_, so a run with the same workload and seed sends the same lengths in the same order. The [workload hash](/concepts/client-limits/#what-must-match) covers the distributions, the seed and the generator version.
 - **The floor at 1 token.** It raises the mean only when the standard deviation is large compared with the mean. Among the [presets](/guides/workload-presets/), only `chat-long` is affected: about 2.3% of its draws hit the floor, which adds about 4 tokens to its input mean of 1,024 and about 1 token to its output mean of 256. The others move by less than 0.01 tokens.
 
 ## Input tokens with loadgen
@@ -140,4 +140,4 @@ Then:
 
 ## Next steps
 
-Write lengths into a [RunSpec](/guides/runspecs/), start from a [preset](/guides/workload-presets/), or see how lengths affect [trustworthy RPS](/concepts/trustworthy-rps/).
+Write lengths into a [RunSpec](/guides/runspecs/), start from a [preset](/guides/workload-presets/), or see why rates compare only on the [same workload](/concepts/client-limits/#what-must-match).
