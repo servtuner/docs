@@ -43,6 +43,8 @@ This page is for developing servtuner: it runs everything from a checkout. To tr
    export SERVTUNER_DATABASE_HOST=127.0.0.1 SERVTUNER_DATABASE_PORT=15432 SERVTUNER_DATABASE_NAME=servtuner
    export SERVTUNER_DATABASE_USER=servtuner SERVTUNER_DATABASE_SSLMODE=disable
    export SERVTUNER_DATABASE_AUTH=password SERVTUNER_DATABASE_PASSWORD=local-only
+   openssl rand -hex 16 > /tmp/servtuner-setup-token
+   export SERVTUNER_AUTH_SETUP_TOKEN_FILE=/tmp/servtuner-setup-token
    uv run --project api servtuner-api
    ```
 
@@ -53,7 +55,7 @@ This page is for developing servtuner: it runs everything from a checkout. To tr
    SERVTUNER_DEV_API=http://127.0.0.1:18080 npx vite --host 127.0.0.1 --port 15173 --strictPort
    ```
 
-5. Open `http://127.0.0.1:15173/`.
+5. Open `http://127.0.0.1:15173/` and create the first admin with the setup token: `cat /tmp/servtuner-setup-token`.
 
 </Steps>
 
@@ -63,14 +65,14 @@ Set `SERVTUNER_SECRET_STORE=file` to store target keys in files for local develo
 
 ```sh
 curl --fail http://127.0.0.1:18080/healthz
-curl --fail http://127.0.0.1:15173/api/runs
+curl --fail http://127.0.0.1:15173/api/auth/status
 ```
 
 Then create the [first run](/quickstart/first-run/) in **New run**.
 
 ## Clean up
 
-Stop the API and frontend, then run `docker stop servtuner-local-pg`. Delete `/tmp/servtuner-data` when you no longer need the runs.
+Stop the API and frontend, then run `docker stop servtuner-local-pg`. Delete `/tmp/servtuner-data` and `/tmp/servtuner-setup-token` when you no longer need them.
 
 ## Next steps
 

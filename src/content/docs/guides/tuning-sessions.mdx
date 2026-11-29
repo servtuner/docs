@@ -17,7 +17,7 @@ A session deploys configurations of a managed server, benchmarks them and propos
 
 ## Tune a model in one step
 
-**Tune a model** (on **Tuning**, or the home page's **Deploy and tune a server**) asks four questions on one page: the model and its server (vLLM or SGLang), where it runs (Kubernetes with a GPU count, or a host's launcher URL and token), a workload preset, and its SLOs. **Start** adds the managed server with the add form's defaults, then starts a session on it with the best-fitting starting space, a budget of 40 runs or 8 hours, and steps that run on their own. **What servtuner will do** lists those defaults before you start.
+**Tune a model** (on **Tuning**, or the home page's **Deploy and tune a server**) asks four questions on one page: the model and its server (vLLM or SGLang), where it runs (Kubernetes with a GPU count, or a host's launcher URL and token), a workload preset, and its SLOs. **Start** adds the managed server with the add form's defaults, then starts a session on it with the best-fitting starting space, a budget of 40 runs or 8 hours, and steps that run on their own. **What servtuner will do** lists those defaults before you start. Adding the server needs an admin; an operator tunes a server an admin has added, with **New session**.
 
 If the session can't start, for example because another one is active, the managed server stays added: start again from the same page, or tune it from its own page. To change any default, use the full forms below.
 
