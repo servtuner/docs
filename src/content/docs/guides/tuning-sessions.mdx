@@ -28,7 +28,7 @@ If the session can't start, for example because another one is active, the manag
 3. Under **Start from**, pick one of the starting spaces that fit the target, such as `single-gpu` or `two-gpu-tensor-parallel`, and edit it. Tuned knobs show as chips; the YAML holds the rest.
 4. Set **Fixed knobs**, set on every configuration and never tuned.
 5. Optionally, under **Reuse earlier sessions**, pick sessions whose boots and runs this one should build on.
-6. Set a budget in runs and hours, and choose **Run on their own** or **Wait for my approval**. **Stage duration** and **Warmup** (90 s and 30 s by default) set each run's ladder: a quick check with 30 s stages and a 2-run budget takes about ten minutes.
+6. Set a budget in runs and hours, and choose **Run on their own** or **Wait for my approval**. **Stage duration** and **Warmup** (90 s and 30 s by default) set each run's ladder. Shorter stages finish sooner, but a stage's percentiles need samples (about 200 requests for a p95), so the ladder's low rates may then judge nothing. The session then ends saying the stages were too short. A session with the defaults and a 3-run budget took about 40 minutes on one GPU.
 7. Start it. With approval, select **Run this step** for each step.
 
 {/* schema: search-space */}
@@ -77,10 +77,13 @@ A session can start from earlier sessions' boot results and runs instead of meas
 
 ## Read the outcome
 
-- **Confirmed winner:** the confirmation runs separate it from the others.
-- **No significant winner:** the best configuration is named, but the lead may be noise.
-- **Budget spent:** the leader so far, marked unconfirmed.
-- **No feasible configuration** or **no SLO met:** change the space, SLOs or hardware.
+The result card's badge says how sure the answer is:
+
+- **Confirmed, high/medium/low confidence:** the confirmation runs separate it from the others.
+- **Repeated, no significant winner:** the best mean is named, but it is within noise of the runner-up.
+- **Unconfirmed: the budget ran out first:** the leader so far.
+
+With no answer there is no card. An **Ended** alert says why, such as "no configuration met the SLOs at any stage of its ladder", and what to change: the space, the SLOs, the stage duration or the hardware. Configurations that did not boot are listed with their reason; one that needs a GPU kernel the host can't build is skipped and the session goes on.
 
 Every ending scales the target to zero. The result answers two questions on one card:
 

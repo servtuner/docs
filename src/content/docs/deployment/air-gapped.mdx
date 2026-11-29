@@ -48,7 +48,7 @@ just model-archive <name> <cache dir> <licence file>     # one model
 ### 1. Check and load the archive
 
 ```sh
-sha256sum -c SHA256SUMS
+sha256sum -c --ignore-missing SHA256SUMS   # the deploy bundle is checked once it is extracted
 hauler store load -f servtuner-<version>.tar.zst
 ```
 
@@ -85,7 +85,7 @@ mirrors:
     endpoint: ['http://<this-host>:5000']
 ```
 
-On kind, run a registry on kind's network instead, and point each node's containerd at it.
+On kind, run a registry on kind's network instead, and point each node's containerd at it. Every command names the cluster (`servtuner`), so none touches another kind cluster on the machine; the registry container's name and port 5000 must be free.
 
 1. Create the cluster with containerd reading registry hosts from a directory:
 
@@ -99,7 +99,7 @@ On kind, run a registry on kind's network instead, and point each node's contain
    ```
 
    ```sh
-   kind create cluster --config kind.yaml
+   kind create cluster --name servtuner --config kind.yaml
    ```
 
 2. Run a registry on kind's network and copy the archive into it (plain HTTP):
@@ -112,7 +112,7 @@ On kind, run a registry on kind's network instead, and point each node's contain
 3. Tell each node where `registry:5000` is:
 
    ```sh
-   for node in $(kind get nodes); do
+   for node in $(kind get nodes --name servtuner); do
      docker exec "$node" sh -c 'mkdir -p /etc/containerd/certs.d/registry:5000 && cat > /etc/containerd/certs.d/registry:5000/hosts.toml <<EOF
    server = "http://registry:5000"
 
@@ -152,6 +152,7 @@ EKS nodes pull from their own account's ECR with their node role, so no pull sec
 
 ```sh
 hauler store extract hauler/servtuner-deploy-<version>.tar.gz:latest
+sha256sum -c --ignore-missing SHA256SUMS   # now checks the deploy bundle too
 tar -xzf servtuner-deploy-<version>.tar.gz
 cp my-site-values.yaml deploy/site-values.yaml
 helmfile -f deploy/helmfile.yaml.gotmpl -e airgap \

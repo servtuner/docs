@@ -82,7 +82,7 @@ Admins manage users on the **Users** page:
 
 servtuner never lets you remove the last admin. Each user sees and ends their own sessions, and changes their password, on their **Account** page.
 
-The **audit log** on the same page records sign-ins, failures and lockouts, setup, sign-outs, password changes, sessions ended, proxy sign-ins and provisioning, and every change an admin makes to a user. It never records a secret.
+The **audit log** on the same page records sign-ins, failures and lockouts, setup, sign-outs, password changes, sessions ended, proxy subjects that were refused, accounts provisioned for a proxy subject, and every change an admin makes to a user. It never records a secret. A proxy user has no session, so each of their requests signs in by itself and is not logged one by one.
 
 ## Recover admin access
 
