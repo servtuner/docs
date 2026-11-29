@@ -1,20 +1,22 @@
 ---
 title: Plan capacity and scenarios
-description: Plan replicas for a traffic level and test overrides against measured curves.
+description: Plan a server or replicas for a traffic level and test overrides against measured curves.
 ---
 
-The planner combines a traffic profile and SLOs with measured capacity models. It never plans a replica busier than you measured.
+The planner combines a traffic profile and SLOs with measured capacity models. It never plans a server or replica busier than you measured.
+
+A model server (vLLM or SGLang) is planned as **one server**: servtuner deploys on a single server, and several copies of a model would have nothing balancing between them. Routers and APIs (Bifrost, LiteLLM, OpenAI-compatible) are planned in replicas.
 
 ## Prerequisites
 
 - One or more analyzed runs with `capacity_model.json` and the percentiles your SLOs need.
-- A known ready replica count in each run, which comes from a Kubernetes snapshot. Without it, the plan is blocked.
+- For a router or API, a known ready replica count in each run, which comes from a Kubernetes snapshot. Without it, the plan is blocked. A model server outside Kubernetes counts as one server; one in Kubernetes needs its replica count too.
 
 ## Steps
 
 1. Open **Planner** and choose runs, or select **Plan capacity** on a run's page. From a run, the planner starts with that run and its own SLOs, so it shows a plan at once. A link can name SLOs too: `/planner?runs=<id>&slos=ttft_p95:500ms`.
-2. Enter peak RPS and change the SLOs if needed. Optionally add baseline RPS, zones, a spare and minimum replicas.
-3. Read replicas, totals, autoscaling bounds and sensitivity.
+2. Enter peak RPS and change the SLOs if needed. For a router or API, optionally add baseline RPS, zones, a spare and minimum replicas.
+3. Read the result. For a model server: whether one server holds the peak, and how close to its SLO-max it runs. For a router or API: replicas, totals, autoscaling bounds and sensitivity.
 4. Expand a calculation. Override a parameter or pin a value, and read the checks it causes.
 5. Save the inputs as a named scenario.
 
@@ -34,6 +36,10 @@ From the command line:
 ```sh
 servtuner plan --input plan-request.json --models runs/a/capacity_model.json --out-dir plan
 ```
+
+## One server
+
+When one model server holds the peak with its headroom kept free, the check says so, with how much of its SLO-max it uses. When it doesn't, the plan is blocked and says how many servers the peak would take and what one holds. Tune the server to hold more ([tuning session](/guides/tuning-sessions/)), or plan the extra servers yourself. `plan-values.yaml` gives a model server `replicas: 1` and its requests, with no HPA.
 
 ## Read the checks
 
