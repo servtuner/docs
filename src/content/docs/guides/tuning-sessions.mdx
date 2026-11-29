@@ -76,7 +76,15 @@ A session can start from earlier sessions' boot results and runs instead of meas
 - **Budget spent:** the leader so far, marked unconfirmed.
 - **No feasible configuration** or **no SLO met:** change the space, SLOs or hardware.
 
-Every ending scales the target to zero. The recommendation lists its command, runs, the configurations that did not boot and, for Kubernetes, a deployment patch.
+Every ending scales the target to zero. The result answers two questions on one card:
+
+- **Run it with:** the command line, with the model, the base flags and the tuned flags.
+- **Give it:** the resources to run it on. GPUs and `/dev/shm` come from the managed server. GPU memory shows what vLLM took and the KV cache it got, when its log said. CPU and memory are what the winning configuration's runs measured for the server's container, the largest across its repeats, with the lowest confidence among them. When a size is missing, the card says why: no run had a stage that was valid and met the SLOs, Prometheus had no usage for the container, or the server runs on a host, which has no container to measure.
+- **Measured on:** the model, GPUs and image (or the host), the preset and the SLOs. The answer holds for these and nowhere else.
+
+**Copy as Markdown** puts the whole answer on the clipboard for an issue or a pull request. **Download patch** saves a strategic merge patch for your own Deployment, with the args and, when they were measured, the resources. **Deploy this configuration** deploys the winner on the managed server.
+
+Below the card, the steps list each configuration tried and the ones that did not boot, with why.
 
 The session also compares all of its runs, as an [experiment comparison](/guides/experiments/) does, and shows the **Pareto set** of its objective against p95 TTFT: the configurations where neither can improve without the other getting worse. When that comparison cannot run, the session says why, and the recommendation still stands.
 
@@ -86,4 +94,4 @@ Open the session's experiment and check that the repeats succeeded and the knobs
 
 ## Next steps
 
-Apply the command to your own vLLM, then rerun the preset to [confirm it](/guides/experiments/).
+Apply the command and the sizes to your own vLLM (the downloaded patch carries both), then rerun the preset to [confirm it](/guides/experiments/).
