@@ -126,7 +126,7 @@ cd /tmp/servtuner-quickstart
 ls quickstart-run
 ```
 
-The bundle contains `manifest.json`, `requests.parquet`, `analysis.json` and more. It is graded `degraded`, because no Prometheus was configured and the client's CPU had no limit to compare with. Its client-side numbers are still usable.
+The bundle contains `manifest.json`, `requests.parquet`, `analysis.json` and more. It is graded `degraded`, because no Prometheus was configured (`catalog_missing` in `analysis.json`). Its client-side numbers are still usable.
 
 ## Run another way
 
