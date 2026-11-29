@@ -10,7 +10,6 @@ Run a three-stage benchmark against the mock server that ships with servtuner. Y
 ## Prerequisites
 
 - Linux or macOS, on amd64 or arm64, with `curl`.
-- A Go toolchain, for the mock server. Go downloads the version the mock needs.
 - Port 18000 free.
 
 ## Get the CLI
@@ -24,9 +23,10 @@ Download servtuner from the [latest release](https://github.com/servtuner/servtu
 VERSION=<version> ARCH=amd64   # or arm64
 mkdir -p /tmp/servtuner-quickstart && cd /tmp/servtuner-quickstart
 base=https://github.com/servtuner/servtuner/releases/download/v$VERSION
-curl -fsSLO "$base/servtuner_${VERSION}_linux_${ARCH}.tar.gz" -O "$base/checksums.txt"
+curl -fsSLO "$base/servtuner_${VERSION}_linux_${ARCH}.tar.gz" -O "$base/servtuner-mock_${VERSION}_linux_${ARCH}.tar.gz" -O "$base/checksums.txt"
 sha256sum --check --ignore-missing checksums.txt
 tar -xzf "servtuner_${VERSION}_linux_${ARCH}.tar.gz" servtuner
+tar -xzf "servtuner-mock_${VERSION}_linux_${ARCH}.tar.gz" servtuner-mock
 ```
 
 </TabItem>
@@ -36,9 +36,10 @@ tar -xzf "servtuner_${VERSION}_linux_${ARCH}.tar.gz" servtuner
 VERSION=<version> ARCH=arm64   # or amd64
 mkdir -p /tmp/servtuner-quickstart && cd /tmp/servtuner-quickstart
 base=https://github.com/servtuner/servtuner/releases/download/v$VERSION
-curl -fsSLO "$base/servtuner_${VERSION}_darwin_${ARCH}.tar.gz" -O "$base/checksums.txt"
+curl -fsSLO "$base/servtuner_${VERSION}_darwin_${ARCH}.tar.gz" -O "$base/servtuner-mock_${VERSION}_darwin_${ARCH}.tar.gz" -O "$base/checksums.txt"
 shasum -a 256 --check --ignore-missing checksums.txt
 tar -xzf "servtuner_${VERSION}_darwin_${ARCH}.tar.gz" servtuner
+tar -xzf "servtuner-mock_${VERSION}_darwin_${ARCH}.tar.gz" servtuner-mock
 ```
 
 </TabItem>
@@ -48,6 +49,7 @@ tar -xzf "servtuner_${VERSION}_darwin_${ARCH}.tar.gz" servtuner
 git clone https://github.com/servtuner/servtuner && cd servtuner
 mkdir -p /tmp/servtuner-quickstart
 (cd bench && go build -o /tmp/servtuner-quickstart/servtuner ./cmd/servtuner)
+(cd deploy/mocks/openai-mock && go build -o /tmp/servtuner-quickstart/servtuner-mock .)
 cd /tmp/servtuner-quickstart
 ```
 
@@ -105,10 +107,8 @@ cd /tmp/servtuner-quickstart
 3. Start the mock in a second terminal.
 
    ```sh
-   go run github.com/servtuner/servtuner/deploy/mocks/openai-mock@main --tls false --listen 127.0.0.1:18000
+   ./servtuner-mock --tls false --listen 127.0.0.1:18000
    ```
-
-   The first run downloads and builds the mock, which takes a minute.
 
 4. Run the benchmark.
 
@@ -135,7 +135,7 @@ The bundle contains `manifest.json`, `requests.parquet`, `analysis.json` and mor
     [Run the control plane locally](/deployment/local/), open **New run**, and paste the RunSpec in the YAML tab.
   </TabItem>
   <TabItem label="From the API">Send the RunSpec to [`POST /runs`](/reference/api/runs/).</TabItem>
-  <TabItem label="On Kubernetes">[Install the chart](/deployment/helm/). Each run becomes a Job.</TabItem>
+  <TabItem label="On Kubernetes">[Install the chart](/deployment/helm/). Each run becomes a Job. Install the mock in the cluster with `helm install openai-mock oci://ghcr.io/servtuner/charts/servtuner-mock --version <version> -n servtuner-mock --create-namespace`, then use **Try it against the bundled mock** in **New run**.</TabItem>
 </Tabs>
 
 ## Next steps
