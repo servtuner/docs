@@ -125,7 +125,7 @@ The launcher and the API change together: keep the launcher at the API's version
 
 1. Install the release's `servtuner` binary over the old one (`/usr/local/bin/servtuner`, or `~/servtuner-launcher/servtuner`).
 2. In `launcher.yaml`, replace `tls_mode` with `tls: false` or `tls: true`. The launcher refuses keys it does not know.
-3. If the old unit ran another binary name or config path, install the current unit file from `deploy/launcher/` and disable the old unit.
+3. If the old unit ran another binary name or config path, install the current unit file from the release's CLI archive (`launcher/`) and disable the old unit.
 4. Restart it, then use **Check launcher**:
 
 ```sh

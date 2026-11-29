@@ -13,7 +13,7 @@ Schedule a RunSpec to catch regressions in SLO-max.
 ## Steps
 
 1. Open **Schedules** and create one, or call the API.
-2. Choose an interval from 1 to 720 hours, and a **Baseline run** (the run to repeat, unless you pick another; empty: the schedule's first run with an SLO-max).
+2. Choose an interval from 1 to 720 hours, and a **Baseline run**. It starts as the run to repeat when that run measured an SLO-max; you can pick another. Only runs with an SLO-max are listed, since a regression is judged against it. Left empty, the baseline is the schedule's first run with an SLO-max.
 3. Set the **Regression tolerance**. The default is a 10% drop in SLO-max.
 4. Use **Run now** to test it.
 
