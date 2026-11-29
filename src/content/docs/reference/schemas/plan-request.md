@@ -8,7 +8,7 @@ editUrl: false
 
 servtuner plan's input (Planner inputs): the traffic to plan for, the SLO, availability and overrides. The capacity models are passed beside it.
 
-Schema file: `schema/json/plan-request.schema.json`. Generated from servtuner commit `8c34e1fd7f8d`.
+Schema file: `schema/json/plan-request.schema.json`. Generated from servtuner commit `3908befd1fc4`.
 
 ## Top level
 
