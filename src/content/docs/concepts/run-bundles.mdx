@@ -15,7 +15,7 @@ A run bundle is a directory or object prefix with everything needed to reanalyze
 
 **Recomputable.** `servtuner analyze` rebuilds derived files from raw ones. The same analyzer gives the same bytes.
 
-**Complete before visible.** Files are written atomically and `manifest.json` last, so the API does not index a half-written bundle. The manifest holds checksums.
+**Complete before visible.** Files are written atomically and `manifest.json` last, so the API does not index a half-written bundle. The manifest holds checksums. `bench.log` keeps the last 1 MiB of what bench logged, so a run's log outlives its Job.
 
 **Reproducible.** The bundle stores the submitted RunSpec byte for byte, the resolved RunSpec, versions, transport modes and the target snapshot before and after load.
 
