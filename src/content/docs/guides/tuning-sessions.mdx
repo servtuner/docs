@@ -28,7 +28,7 @@ If the session can't start, for example because another one is active, the manag
 3. Under **Start from**, pick one of the starting spaces that fit the target, such as `single-gpu` or `two-gpu-tensor-parallel`, and edit it. Tuned knobs show as chips; the YAML holds the rest.
 4. Set **Fixed knobs**, set on every configuration and never tuned.
 5. Optionally, under **Reuse earlier sessions**, pick sessions whose boots and runs this one should build on.
-6. Set a budget in runs and hours, and choose **Run on their own** or **Wait for my approval**.
+6. Set a budget in runs and hours, and choose **Run on their own** or **Wait for my approval**. **Stage duration** and **Warmup** (90 s and 30 s by default) set each run's ladder: a quick check with 30 s stages and a 2-run budget takes about ten minutes.
 7. Start it. With approval, select **Run this step** for each step.
 
 {/* schema: search-space */}
