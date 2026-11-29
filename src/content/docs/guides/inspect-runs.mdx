@@ -41,11 +41,11 @@ Screenshots show sample data from the mock server.
 | Resources       | See CPU, memory and GPU against requests and limits            |
 | Queueing        | Inspect requests in flight, Little's law and queue sizing      |
 | Recommendations | Review proposed changes with their derivations                 |
-| Capacity        | Read replicas by traffic level                                 |
+| Capacity        | Read what one server holds, or replicas by traffic level       |
 | Config          | Compare declared and captured knobs, and each connection's TLS |
 | Files           | Download raw and derived files                                 |
 
-Server and Resources need Prometheus data. Capacity replica rows need a Kubernetes snapshot.
+Server and Resources need Prometheus data. A model server's Capacity tab is one server (what it holds within its SLOs, and whether your traffic fits); a router's or API's shows replicas by traffic level, which needs a Kubernetes snapshot.
 
 ## Start again
 

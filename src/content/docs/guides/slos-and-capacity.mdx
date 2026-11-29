@@ -58,7 +58,7 @@ slos: { ttft_p95: 500ms, e2e_p95: 2s, max_error_rate: 0.01 }
 | `target_saturated`           | The target fell behind. The stage counts as failing                              |
 | `client_bound`               | bench was the limit. The stage says nothing about the target                     |
 
-servtuner also divides SLO-max by ready replicas and GPUs when a Kubernetes snapshot supplies them.
+servtuner also divides SLO-max by ready replicas and GPUs when a Kubernetes snapshot supplies them. A model server outside Kubernetes counts as one server, so its SLO-max is that server's.
 
 ## Verify
 
