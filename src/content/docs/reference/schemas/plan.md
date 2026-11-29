@@ -8,7 +8,7 @@ editUrl: false
 
 plan.json: what to deploy for the requested traffic, one tier per capacity model, each value a node of the derivation graph, with the checks the overrides caused.
 
-Schema file: `schema/json/plan.schema.json`. Generated from servtuner commit `37560683322e`.
+Schema file: `schema/json/plan.schema.json`. Generated from servtuner commit `8c34e1fd7f8d`.
 
 ## Top level
 
@@ -45,11 +45,11 @@ A consequence check of the plan: ok, a warning, a value that contradicts the mea
 | `limiting_slo`        | `string`                                                              | No       |                                                                                                                          |
 | `replicas_peak`       | `integer`                                                             | No       | ≥ 1                                                                                                                      |
 | `replicas_baseline`   | `integer`                                                             | No       | ≥ 1                                                                                                                      |
-| `hpa`                 | `object`                                                              | No       |                                                                                                                          |
+| `hpa`                 | `object`                                                              | No       | Absent for a model server (vllm, sglang): it is planned as one server, with no autoscaler.                               |
 | `per_replica`         | [modelPerReplica](/reference/schemas/capacity-model/#modelperreplica) | No       |                                                                                                                          |
 | `totals`              | `object`                                                              | No       |                                                                                                                          |
 | `utilization_at_peak` | `number`                                                              | No       | Planned per-replica load over the per-replica SLO-max: the real headroom. ≥ 0                                            |
-| `sensitivity`         | array of `object`                                                     | No       | Replicas at +25%, +50% and +100% traffic.                                                                                |
+| `sensitivity`         | array of `object`                                                     | No       | Replicas at +25%, +50% and +100% traffic. Absent for a model server (vllm, sglang): it is planned as one server.         |
 | `queue`               | `object`                                                              | No       | Concurrency per replica at the planned load, from the model's W (Poisson-based: there is no measured L(t) at this load). |
 | `memory`              | [planTierMemory](/reference/schemas/plan/#plantiermemory)             | No       |                                                                                                                          |
 | `scope`               | array of `string`                                                     | Yes      | Labels every number of the tier carries: hardware, workload, arrival process, scale-out.                                 |

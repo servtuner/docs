@@ -8,7 +8,7 @@ editUrl: false
 
 capacity\_model.json: everything the planner needs from one run, so servtuner plan never reads raw data. Per-stage curves are per replica: the run's achieved RPS over its ready replicas.
 
-Schema file: `schema/json/bundle/capacity-model.schema.json`. Generated from servtuner commit `37560683322e`.
+Schema file: `schema/json/bundle/capacity-model.schema.json`. Generated from servtuner commit `8c34e1fd7f8d`.
 
 ## Top level
 
@@ -68,7 +68,7 @@ Infrastructure cost of one replica at the recommended sizing, from pricing/infra
 
 ### modelIdentity
 
-What the model is valid for: a plan inherits this scope (Guard rails 3).
+What the model is valid for: a plan inherits this scope (its hardware, workload and traffic).
 
 | Field                 | Type                                                      | Required | Description                                                                                                                                                  |
 | --------------------- | --------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
