@@ -190,7 +190,7 @@ To build a model archive on a connected machine, download the model into a Huggi
 
 ## GPU kernels
 
-vLLM's attention and sampling kernels come from FlashInfer, which downloads any precompiled kernel it lacks from NVIDIA's servers. Offline, every kernel must already be installed:
+vLLM's attention and sampling kernels come from FlashInfer, which downloads most precompiled kernels it lacks from NVIDIA's servers and builds some on first use (fp8 KV cache prefill, for one), which needs a CUDA toolkit (`nvcc`) and `ninja`. Offline, every kernel must already be installed:
 
 - **The stock vLLM image**, from the optional vLLM archive, already carries every kernel. Nothing to do.
 - **A host target or your own image:** build the release with `--with-flashinfer`, and install the wheels into vLLM's Python environment with `pip install --no-index --no-deps`. The FlashInfer version must match your vLLM's (0.7.3 for vLLM v0.34.0); a mismatched kernel wheel is ignored.

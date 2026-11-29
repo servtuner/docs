@@ -110,7 +110,12 @@ The Gateway serves servtuner over HTTPS on port 443, with a certificate for your
 kubectl -n cert-manager get secret servtuner-ca -o jsonpath='{.data.ca\.crt}' | base64 -d > servtuner-ca.crt
 ```
 
-Import `servtuner-ca.crt` into your browser or system trust store. To use your own certificate instead, create a `kubernetes.io/tls` Secret named `servtuner-gateway-tls` in servtuner's namespace and set `gateway.certificate.secretName: ""` in the site values. Without a load balancer, forward port 443 (`8443:443` in the command below) and open `https://<hostname>:8443/` with a hostname that resolves to your machine, such as `servtuner.localtest.me`.
+Import `servtuner-ca.crt` into your browser or system trust store. To use your own certificate instead, create a `kubernetes.io/tls` Secret named `servtuner-gateway-tls` in servtuner's namespace and set `gateway.certificate.secretName: ""` in the site values. Without a load balancer, forward a local port to the Gateway's port 443 and open `https://<hostname>:8443/`, with a hostname that resolves to your machine, such as `servtuner.localtest.me`:
+
+```sh
+kubectl -n envoy-gateway-system port-forward \
+  "$(kubectl -n envoy-gateway-system get svc -l gateway.envoyproxy.io/owning-gateway-name=servtuner -o name)" 8443:443
+```
 
 Create the first admin with the setup token, and sign in. See [authentication](/deployment/authentication/).
 
