@@ -21,12 +21,22 @@ On a GPU host:
 
 ## Steps
 
-1. Open **Managed Servers** and add a target. Choose **Kubernetes** or **A host with servtuner launcher**, and on Kubernetes the **model server**: vLLM, or [SGLang](#sglang).
-2. Enter a pinned image (Kubernetes) or the host, then the model, resources, [weights](#model-sources) and base flags. servtuner refuses flags it owns, such as the model, host, port and TLS flags.
-3. Select **Deploy** with a set of [knobs](#knobs).
-4. Wait for readiness. The states are `pending`, `ready`, `infeasible` and `failed`.
-5. Select **Benchmark** to open New run with the target filled in.
-6. Select **Scale to zero** when finished.
+1. Open **Managed Servers** and select **Add a managed server**. Choose **Kubernetes** or **A host with servtuner launcher**, and the **model server**: vLLM, or [SGLang](#sglang).
+2. Fill in the essentials: the name and model, then a pinned image and GPUs (Kubernetes) or the launcher URL and its token (host). Everything else (resources, [weights](#model-sources), transport, scheduling, base flags, environment) is under **Advanced**, which opens by itself when it holds a refused field. Missing required fields are marked before anything is sent. servtuner refuses flags it owns, such as the model, host, port and TLS flags.
+3. Select **Save managed server**. Its page opens.
+4. Select **Deploy** with a set of [knobs](#knobs).
+5. Wait for readiness. The states are `pending`, `ready`, `infeasible` and `failed`.
+6. Select **Benchmark** to open New run with the server filled in.
+7. Select **Scale to zero** when finished.
+
+On an install that can't deploy (no `kubernetes` runner, bench binary or managed namespace), Deploy, Benchmark and Tune are disabled with the reason.
+
+### On a host
+
+A host server needs only the launcher URL, its token and the model:
+
+- The endpoint follows the launcher's host on port 8000 ("Same host as the launcher, port 8000"). Change it when a port proxy sits in between.
+- **Add this host**, beside the host picker, reads the machine (GPUs, CPU, memory) through the launcher with the token you pasted, saves it as a [host](#hosts) named after the launcher's address, and selects it. The token is used for that one call and kept only as the server's credential.
 
 {/* schema: openapi:ManagedTargetCreate */}
 
@@ -94,17 +104,17 @@ Every vLLM flag is a knob, read from vLLM's own source at the pinned version, wi
 
 A Kubernetes target with `server: sglang` runs `python3 -m sglang.launch_server` from an SGLang image (`lmsysorg/sglang:v0.5.23-runtime` is the one the form suggests). servtuner sets the model path, host, port, download directory and `--enable-metrics`, and with TLS the target's certificate, reloaded on rotation (`--enable-ssl-refresh`); SGLang asks for no client certificate. Its knobs are SGLang's own flags (`servtuner knobs --server sglang`, `GET /knobs?server=sglang`); secrets and the flags servtuner sets are not knobs. An SGLang target cannot stream weights from an object store.
 
-A boot that fails is read from SGLang's log: an empty KV pool, CUDA graph capture or CUDA running out of memory, or a context length above the model's are infeasible configurations. The boot probe measures the KV pool from `/server_info` (`max_total_num_tokens`). A tuning session moves `max_running_requests` within that pool and `chunked_prefill_size`, following the [SGLang advisor](/guides/targets/sglang/#read-the-advisor); start from the `sglang-single-gpu` space. A host target runs SGLang too: choose it as the model server, with the launcher's `sglang` setting naming the Python of SGLang's virtualenv ([launcher](/deployment/launcher/#configure)).
+A boot that fails is read from SGLang's log: an empty KV pool, CUDA graph capture or CUDA running out of memory, or a context length above the model's are infeasible configurations. The boot probe measures the KV pool from `/server_info` (`max_total_num_tokens`). A tuning session moves `max_running_requests` within that pool and `chunked_prefill_size`, following the [SGLang advisor](/guides/targets/sglang/#read-the-advisor); start from the `sglang-single-gpu` space. A host server runs SGLang too: choose it as the model server, with the launcher's `sglang` setting naming the Python of SGLang's virtualenv ([launcher](/deployment/launcher/#configure)).
 
 Kubernetes targets also take plain environment variables (`env`, never a secret) and a `/dev/shm` size (`shm_size`) for tensor-parallel workers.
 
 ## Hosts
 
-A **host** records a GPU machine outside Kubernetes: its hardware and its price. Hosts are listed under **Managed Servers**, each with its own page.
+A **host** records a GPU machine outside Kubernetes: its hardware and its price. Hosts are listed under **Settings**, each with its own page; admins change them and everyone can read them.
 
-- **Read from the launcher** fills in the hardware (GPUs, CPU, memory) from a host target's launcher.
+- **Add this host** in the add form creates one from the launcher you named. **Read from the launcher** on a host's page fills in the hardware (GPUs, CPU, memory) from the launcher of a host server on it.
 - The price is **Per hour**, or **Owned hardware**: the purchase price spread over its life in hours, plus power in watts times your electricity price.
-- A host target names its host. Its runs then know their GPUs, so they can rank by per-GPU objectives, and are priced by the host. See [costs](/guides/costs/).
+- A host server names its host. Its runs then know their GPUs, so they can rank by per-GPU objectives, and are priced by the host. See [costs](/guides/costs/).
 - A host cannot be deleted while a managed server runs on it. Past runs keep what they recorded.
 
 ## Ownership and safety
