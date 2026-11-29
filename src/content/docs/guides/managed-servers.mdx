@@ -92,6 +92,17 @@ For an object store:
 
 A model that is not where the source says fails the boot, and the target's page shows the reason from vLLM's log.
 
+### Will it fit?
+
+Once you type the model, the form (and **Tune a model**) shows one line under it: the weights' size and the least GPU memory the server needs. That is the weights plus the KV cache of one request at the model's longest context, or at `--max-model-len` when the base flags set it. The server's own memory (CUDA context, activations, CUDA graphs) comes on top, and the first boot measures it.
+
+- **GPUs counted:** the tensor-parallel size from the base flags (`--tensor-parallel-size`, `-tp`; SGLang `--tp-size`), otherwise one. vLLM loads onto one GPU unless told otherwise.
+- **On a host:** the line compares the need with the host's GPU memory. **Does not fit** means it can't boot: the weights alone, or the weights and one request's KV cache, are more than the GPUs counted. A shorter `--max-model-len` may help with the second. **May not fit** means some layers use sliding-window attention, so the real cache is smaller and the first boot will tell. **Fits** says how much is left. **Tight** means that's less than vLLM itself needed on the smallest models measured (about 0.9 GiB).
+- **On Kubernetes:** the line states the need only, because servtuner doesn't know the nodes' GPU memory yet.
+- **Model cache:** a warning appears when the cache is smaller than the model's files.
+
+The line is a warning and never blocks Save. It reads the model as described below. An offline install gives no estimate for weights from Hugging Face, so use a mirror or a store.
+
 ### Model sizes
 
 `servtuner model-size` reads a model's size without downloading its weights: `config.json` for the KV cache one token takes, and the safetensors headers for the weights' bytes and parameter counts. It reads from where the server's weights come from, so it works air-gapped:
