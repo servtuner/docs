@@ -21,7 +21,7 @@ servtuner opens on **Overview**. On a new install it shows the two ways in: **Be
 
 1. Open **Runs**. Filter by experiment, target type or status. The API also filters by label.
 2. Open a run. While it is active, the page polls and shows its current step.
-3. Start at **Overview**. It answers first: the SLO-max RPS, the most load the run held within its SLOs, with the stages that bracket it (the last that met every SLO and the first that missed one, by name). Then the top recommendation and what to do next: compare it in its experiment, **Plan capacity** (when there is an SLO-max), or tune the managed server it measured. The stages with their validity follow. The ID, spec hash, labels, times and status timeline are under **Run details**. The overall grade is in `analysis.json`.
+3. Start at **Overview**. It answers first: the SLO-max RPS, the most load the run held within its SLOs, with the stages that bracket it (the last that met every SLO and the first that missed one, by name). Then the top recommendation and what to do next: compare it in its experiment, or tune the managed server it measured. The stages with their validity follow. The ID, spec hash, labels, times and status timeline are under **Run details**. The overall grade is in `analysis.json`.
 
 <Image src={runsShot} alt="Runs list with nine sample runs of the gateway-concurrency experiment" />
 
