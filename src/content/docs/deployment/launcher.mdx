@@ -34,7 +34,7 @@ The config never holds a secret, only the paths of files that do. Under systemd,
 
 ## Install
 
-The unit files are in the servtuner repository under `deploy/launcher/`. A stop or a reboot stops vLLM first, so the GPU is freed.
+The unit files and an example `launcher.yaml` come in the release's `servtuner_<version>_linux_<arch>.tar.gz`, under `launcher/` (releases before 0.2: the repository's `deploy/launcher/`). A stop or a reboot stops vLLM first, so the GPU is freed.
 
 <Tabs>
   <TabItem label="System service">
@@ -63,7 +63,7 @@ For a workstation or WSL2. Put these files in `~/servtuner-launcher`, each secre
 - `token`: the launcher's bearer token;
 - `vllm-api-key`: vLLM's API key.
 
-Copy the example config to `~/.config/servtuner/launcher.yaml`, with `token_file`, `api_key_file` and `log_dir` under `~/servtuner-launcher`. Then:
+Copy the example config (`launcher/launcher.yaml`) to `~/.config/servtuner/launcher.yaml`, with `token_file`, `api_key_file` and `log_dir` under `~/servtuner-launcher`. Then:
 
 ```sh
 mkdir -p ~/.config/systemd/user

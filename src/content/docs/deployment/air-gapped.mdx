@@ -32,6 +32,8 @@ Download these from the [release](https://github.com/servtuner/servtuner/release
 
 The deploy bundle holds the helmfile, its environments and values, the servtuner chart and every prerequisite chart, so the install needs no chart repository. servtuner bundles no price data and no model you did not choose.
 
+The archive holds linux/amd64 images only: nodes of another architecture (arm64, such as AWS Graviton) can't run them.
+
 The optional archives are large and specific to a site, so releases do not publish them. Build them from a checkout of the release tag on a connected machine:
 
 ```sh
@@ -62,6 +64,8 @@ hauler login registry.corp:5000 -u <user> -p <password>   # if it needs one
 hauler store copy registry://registry.corp:5000
 ```
 
+For a registry without TLS (plain HTTP), add `--plain-http` to `hauler store copy`.
+
 If the registry needs credentials to pull, create a `kubernetes.io/dockerconfigjson` Secret, such as `regcred`, in each namespace: `cert-manager`, `cnpg-system`, `envoy-gateway-system`, `monitoring` and servtuner's.
 
   </TabItem>
@@ -81,7 +85,44 @@ mirrors:
     endpoint: ['http://<this-host>:5000']
 ```
 
-On kind, `just e2e-airgap` in the servtuner repository shows the whole setup: containerd's `config_path` and a `hosts.toml` for each registry.
+On kind, run a registry on kind's network instead, and point each node's containerd at it.
+
+1. Create the cluster with containerd reading registry hosts from a directory:
+
+   ```yaml title="kind.yaml"
+   kind: Cluster
+   apiVersion: kind.x-k8s.io/v1alpha4
+   containerdConfigPatches:
+     - |-
+       [plugins."io.containerd.cri.v1.images".registry]
+         config_path = "/etc/containerd/certs.d"
+   ```
+
+   ```sh
+   kind create cluster --config kind.yaml
+   ```
+
+2. Run a registry on kind's network and copy the archive into it (plain HTTP):
+
+   ```sh
+   docker run -d --name registry --network kind -p 127.0.0.1:5000:5000 registry:2
+   hauler store copy --plain-http registry://127.0.0.1:5000
+   ```
+
+3. Tell each node where `registry:5000` is:
+
+   ```sh
+   for node in $(kind get nodes); do
+     docker exec "$node" sh -c 'mkdir -p /etc/containerd/certs.d/registry:5000 && cat > /etc/containerd/certs.d/registry:5000/hosts.toml <<EOF
+   server = "http://registry:5000"
+
+   [host."http://registry:5000"]
+     capabilities = ["pull", "resolve"]
+   EOF'
+   done
+   ```
+
+4. Install with `--state-values-set registry=registry:5000,gateway.serviceType=ClusterIP`, and reach the Gateway with `kubectl port-forward`.
 
   </TabItem>
   <TabItem label="Amazon EKS with ECR">
