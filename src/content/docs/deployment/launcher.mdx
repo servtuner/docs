@@ -34,7 +34,7 @@ The config never holds a secret, only the paths of files that do. Under systemd,
 
 ## GPU kernels
 
-vLLM's FlashInfer kernels must be on the host, or buildable there. FlashInfer downloads most of them but builds some on first use (fp8 KV cache prefill, for one), which needs a CUDA toolkit (`nvcc`) and `ninja`. Before tuning, install the prebuilt kernels for the host's GPU with `vllm download-kernels` (or pip's `flashinfer-cubin` and `flashinfer-jit-cache` at your FlashInfer's version), or install a CUDA toolkit and `ninja`. Otherwise a session marks the configurations that need a built kernel infeasible and goes on with the rest. Without internet access, see [air-gapped installs](/deployment/air-gapped/).
+vLLM's FlashInfer kernels must be on the host, or buildable there. FlashInfer downloads most of them but builds some on first use (fp8 KV cache prefill, for one), which needs a CUDA toolkit (`nvcc`) and `ninja`. Before tuning, install the prebuilt kernels for the host's GPU with `vllm download-kernels` (the command vLLM's own warning names), or install the `flashinfer-cubin` and per-GPU `flashinfer-jit-cache` wheels as [air-gapped installs](/deployment/air-gapped/#gpu-kernels) shows, or install a CUDA toolkit and `ninja`. Otherwise a session marks the configurations that need a built kernel infeasible and goes on with the rest. Without internet access, see [air-gapped installs](/deployment/air-gapped/).
 
 ## Install
 
