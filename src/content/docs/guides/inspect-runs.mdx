@@ -51,6 +51,8 @@ Server and Resources need Prometheus data. A model server's Capacity tab is one 
 
 **Clone this run** copies a run's RunSpec into New run. It makes a new run and leaves the original unchanged. **Cancel run** stops an unfinished run (operators and admins); the stages it finished stay in the bundle.
 
+While a run is active, its page shows the **Bench log**, refreshing as the run goes on. A finished run keeps it as `bench.log` under **Files**. A failed run whose bench never wrote `bench.log` shows the log for as long as Kubernetes keeps its pod.
+
 ## Delete a run
 
 servtuner never throws a run's raw data away by itself. An admin can **Delete run** on its page. That removes its bundle, every experiment analysis that included it, and its record. It cannot be undone.
