@@ -9,7 +9,10 @@ export default defineConfig({
   base: BASE,
   trailingSlash: 'always',
   // The managed servers guide was the managed vLLM guide; keep old links working.
-  redirects: { '/guides/managed-vllm/': `${BASE}guides/managed-servers/` },
+  redirects: {
+    '/guides/managed-vllm/': `${BASE}guides/managed-servers/`,
+    '/concepts/trustworthy-rps/': `${BASE}concepts/client-limits/`,
+  },
   integrations: [
     starlight({
       title: 'servtuner',
@@ -91,7 +94,7 @@ export default defineConfig({
               label: 'Concepts',
               items: [
                 'concepts/workloads',
-                'concepts/trustworthy-rps',
+                'concepts/client-limits',
                 'concepts/metrics',
                 'concepts/run-bundles',
                 'concepts/engines',

@@ -1,15 +1,15 @@
 ---
-title: Trustworthy RPS
-description: Why servtuner accepts or excludes a stage, and how it separates client limits from target limits.
+title: Client limits
+description: servtuner counts a stage only when its rate was measured, not limited by the client, and tells client limits from target limits.
 ---
 
-A load generator can be the bottleneck. A number from such a stage describes the client, so servtuner reports it but does not use it.
+A load generator can be the bottleneck. A rate from such a stage measures the client, not the target, so servtuner reports it but does not count it.
 
 ## Open-loop load
 
 `loadgen` schedules each request ahead of time and does not wait for earlier responses before sending the next. A slow target therefore builds up requests in flight, as it would in production. _Send lag_ is how late a request left compared with its schedule.
 
-## When a stage is valid
+## When a stage counts
 
 | Check                     | Default                                                |
 | ------------------------- | ------------------------------------------------------ |
