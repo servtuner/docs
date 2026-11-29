@@ -10,6 +10,7 @@ Optional files appear only when their input exists.
 <FileTree>
 
 - manifest.json
+- bench.log
 - spec.yaml
 - spec.resolved.json
 - environment.json
@@ -48,6 +49,7 @@ Optional files appear only when their input exists.
 | File                            | Contents                                             | Schema                                                                 |
 | ------------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------- |
 | `manifest.json`                 | Status, checksums, versions and timing. Written last | [manifest](/reference/schemas/manifest/)                               |
+| `bench.log`                     | The last 1 MiB of what bench logged                  | none: plain text                                                       |
 | `spec.yaml`                     | The submitted RunSpec, byte for byte                 | [RunSpec](/reference/runspec/)                                         |
 | `spec.resolved.json`            | Defaults and preset expanded                         | [RunSpec](/reference/runspec/)                                         |
 | `environment.json`              | Versions, transport modes and captured knobs         | [environment](/reference/schemas/environment/)                         |

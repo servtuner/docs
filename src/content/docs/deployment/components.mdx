@@ -120,6 +120,8 @@ kubectl -n envoy-gateway-system get svc -l gateway.envoyproxy.io/owning-gateway-
 
 **Bring your own.** Set `install.prometheus=false` and set `prometheus.url` to yours in your site values. Without the Prometheus Operator, set `tuning.monitor: scrape-annotations` (see [Prometheus](/deployment/prometheus/)).
 
+The URL's scheme must match the connection's TLS, or the chart refuses to render. With TLS on (the default), an `http://` Prometheus needs `tls.connections.benchPrometheus: false`, which turns TLS off for that one connection. The bundled Prometheus serves plain HTTP, so the helmfile sets this for you.
+
 **Check it.**
 
 ```sh

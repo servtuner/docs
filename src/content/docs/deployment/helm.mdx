@@ -135,7 +135,7 @@ helmfile -f deploy/helmfile.yaml.gotmpl -e eks \
   --state-values-set install.certManager=false,install.prometheus=false sync
 ```
 
-servtuner then uses yours. [Components](/deployment/components/) lists what each one needs: cert-manager's CRDs, an issuer that writes `ca.crt`, the CloudNativePG operator (or an external Postgres), Envoy Gateway with the Backend API (or your Ingress), and your Prometheus (`prometheus.url`).
+servtuner then uses yours. [Components](/deployment/components/) lists what each one needs: cert-manager's CRDs, an issuer that writes `ca.crt`, the CloudNativePG operator (or an external Postgres), Envoy Gateway with the Backend API (or your Ingress), and your Prometheus (`prometheus.url`, with `tls.connections.benchPrometheus: false` when it serves plain HTTP on a TLS install).
 
 When your cluster already runs every prerequisite, install the chart alone from the registry:
 
