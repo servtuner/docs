@@ -100,6 +100,12 @@ Every vLLM flag is a knob, read from vLLM's own source at the pinned version, wi
 - **Base flags** are set on every deployment and never tuned. A knob you tune may not also be a base flag.
 - `servtuner server-args --server vllm|sglang` turns a set of knobs into the arguments servtuner would use (`servtuner vllm-args` still does it for vLLM).
 
+## Measured sizes
+
+A new Kubernetes server starts at 8 CPUs and 64Gi of memory unless you change them. Once a run of the server has a stage that was valid and met its SLOs, the server's page shows **Measured sizes**: the CPU request and memory that run sized for the server's container, with headroom, beside what the server is set to. **Use these sizes** opens the edit form with them filled in. A managed server has one memory value, so it takes the measured limit, which covers the peak. The next deploy uses them.
+
+The sizes come from the newest such run, a benchmark or a tuning session's run, as its resources patch wrote them ([how sizes are derived](/guides/sizing/#how-values-are-derived)). A host server shows none: its runs have no container to measure.
+
 ## SGLang
 
 A Kubernetes target with `server: sglang` runs `python3 -m sglang.launch_server` from an SGLang image (`lmsysorg/sglang:v0.5.23-runtime` is the one the form suggests). servtuner sets the model path, host, port, download directory and `--enable-metrics`, and with TLS the target's certificate, reloaded on rotation (`--enable-ssl-refresh`); SGLang asks for no client certificate. Its knobs are SGLang's own flags (`servtuner knobs --server sglang`, `GET /knobs?server=sglang`); secrets and the flags servtuner sets are not knobs. An SGLang target cannot stream weights from an object store.
