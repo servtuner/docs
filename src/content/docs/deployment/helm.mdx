@@ -169,6 +169,8 @@ helm install servtuner oci://ghcr.io/servtuner/charts/servtuner --version <versi
 
 `ingress.enabled` renders the same two routes as Ingresses for ingress-nginx, which is retired upstream: prefer the Gateway API for new installs. With TLS, the API Ingress verifies the API with the chart's certificate. `ingress` and `gateway` are exclusive. The helmfile installs no Ingress controller, so running yours is up to you.
 
+Sign-in is HTTPS only, so give the Ingresses a certificate: `ingress.tls.secretName` names the Secret they serve for `ingress.host`. The chart issues it from `tls.certManager.issuerRef`, or set `ingress.tls.issue: false` and create it yourself. Without it the install notes warn that the Ingress serves plain HTTP.
+
   </TabItem>
 </Tabs>
 
