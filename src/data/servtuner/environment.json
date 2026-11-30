@@ -180,12 +180,6 @@
     "readBy": "api"
   },
   {
-    "name": "`SERVTUNER_AUTH_COOKIE_SECURE`",
-    "meaning": "`false` only for a plain-HTTP install not on localhost: the cookie then loses `Secure` and the `__Host-` prefix",
-    "values": "`true` (default) | `false`",
-    "readBy": "api"
-  },
-  {
     "name": "`SERVTUNER_AUTH_LOCKOUT_MAX_FAILURES`",
     "meaning": "Failed logins per username before it is locked",
     "values": "integer; default 5",
