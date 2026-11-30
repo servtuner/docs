@@ -17,7 +17,7 @@ Read the Overview's headline: **SLO-max RPS**, the most load held within every S
 - "Stage N met every SLO and was the heaviest stage: a heavier one would find the limit" means no stage failed: the real limit is higher (an experiment page writes it `≥`). Extend the ladder before you rely on it or compare it.
 - No SLO-max means no stage could show the SLOs hold. Start lower or run longer stages.
 
-If the **knee** sits below SLO-max, latency is about to climb steeply: plan at or below the knee when latency must stay predictable. See [capacity](/results/capacity/).
+If the **knee** (marked on the Latency tab's latency-against-RPS chart) sits below SLO-max, latency is about to climb steeply: plan at or below the knee when latency must stay predictable. See [capacity](/results/capacity/).
 
 ## 3. Why does it stop there?
 
@@ -29,16 +29,16 @@ A recommendation is a hypothesis. **Confirm with an experiment** creates the run
 
 One run per configuration can't tell you: SLO-max has no interval from a single run, and run-to-run noise is around 5%. Use an [experiment](/guides/experiments/):
 
-1. Give every run of the comparison the same `experiment`, the same workload, ladder, SLOs, target type and arrival process. Vary only the knobs. Otherwise servtuner still lists the configurations, but nothing wins.
+1. Give every run of the comparison the same `experiment`, the same workload, ladder, SLOs, target type and arrival process (vLLM against SGLang compares only on the same model and hardware). Vary only the knobs. Otherwise servtuner still lists the configurations, but nothing wins.
 2. Run **three repeats** of each configuration. Fewer gives at most medium confidence.
 3. Pick the **objective**: the default is RPS per GPU for vLLM and SGLang, RPS per core for routers, SLO-max RPS otherwise. Choose a cost objective (cost per 1K requests, per 1M output tokens) when price decides; it needs [prices](/guides/costs/).
 4. Use **Compare configurations** and read the verdict:
 
-| Verdict                  | Means                                                                                                                                      |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Apply, high confidence   | The winner's 95% interval doesn't overlap the runner-up's, every configuration has 3 repeats, and every run collected the same server data |
-| Apply, medium confidence | It wins, but with fewer repeats, or some runs lack server data the others have                                                             |
-| No configuration wins    | Intervals overlap, a value is a lower bound, or the runs aren't comparable. The sentence says which: run more repeats or extend the ladder |
+| Verdict                  | Means                                                                                                                                               |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Apply, high confidence   | The winner's 95% interval doesn't overlap the runner-up's, every configuration has at least 3 repeats, and every run collected the same server data |
+| Apply, medium confidence | It wins, but with fewer repeats, or some runs lack server data the others have                                                                      |
+| No configuration wins    | Intervals overlap, a value is a lower bound, or the runs aren't comparable. The sentence says which: run more repeats or extend the ladder          |
 
 With a single run per configuration, a configuration wins only by more than 10% (twice the noise floor).
 

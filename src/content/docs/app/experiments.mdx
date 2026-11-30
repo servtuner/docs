@@ -9,7 +9,7 @@ description: The experiments list, an experiment's page with its verdict and con
 
 ## An experiment's page
 
-The heading shows the experiment's name, how many runs it has and which knobs vary ("9 runs, varying gateway.max_concurrency").
+The heading shows the experiment's name, how many runs it has and which knobs vary ("9 runs, varying Max sequences").
 
 ### Objective and Compare configurations
 
@@ -18,12 +18,12 @@ The heading shows the experiment's name, how many runs it has and which knobs va
 
 ### The verdict
 
-| Box                                               | Means                                                                                                                     |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| **Apply**, with **High** or **Medium confidence** | One configuration wins on the objective. The sentence says why, for example that the two best 95% intervals don't overlap |
-| **No configuration wins on …**                    | The best two overlap, a value is a lower bound, or some configuration has no value. The sentence says which               |
-| **These runs are not comparable**                 | They differ in workload, target type, arrival process, ladder or SLOs: they are listed, but nothing wins                  |
-| **Read with care**                                | They compare, with caveats the box lists (for example a catalog some runs did not collect)                                |
+| Box                                               | Means                                                                                                                                                                       |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Apply**, with **High** or **Medium confidence** | One configuration wins on the objective. The sentence says why, for example that the two best 95% intervals don't overlap                                                   |
+| **No configuration wins on …**                    | The best two overlap, a value is a lower bound, or some configuration has no value. The sentence says which                                                                 |
+| **These runs are not comparable**                 | They differ in workload, target type, arrival process, ladder or SLOs (vLLM against SGLang compares only on the same model and hardware): they are listed, but nothing wins |
+| **Read with care**                                | They compare, with caveats the box lists (for example a catalog some runs did not collect)                                                                                  |
 
 [Make decisions with results](/results/decisions/#4-which-configuration-is-better) explains how confidence is earned.
 
@@ -35,7 +35,7 @@ One row per configuration (a distinct set of knob values), with its knobs, **Run
 
 ### Runs and deleting
 
-The **Runs** table lists every run with its status, knobs and creation time. **Delete experiment** (admin) shows what goes first: every run in it and their bundle files, since the comparison can't be recomputed without them. Nothing is deleted until you confirm.
+The **Runs** table lists every run with its status, knobs and creation time. **Delete experiment** (admin) shows what goes first: every run in it and their bundle files, its comparisons and its finished tuning sessions. When saved scenarios are built on its runs, **Also delete the saved scenarios built on its runs** must be ticked: they can't be recomputed without the runs. Something that still needs the runs blocks the delete, and the dialog says what. Nothing is deleted until you confirm.
 
 ## Compare runs
 

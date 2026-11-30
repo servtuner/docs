@@ -8,7 +8,7 @@ A benchmark is only as good as the load it really applied. Before you read a num
 ## Where to look
 
 - **The status badge.** A finished run whose stages all failed their checks shows **No usable result** instead of **Succeeded**, with the first reason after it and on hover.
-- **Validity** next to each stage: on the Overview's stage table as text (`valid`, or `invalid` with `client-bound` and `excluded` when they apply); on the Latency and Throughput tabs as a badge (**Valid**, **Client-bound**, **Invalid** or **Excluded**) with the failed checks' sentences on hover.
+- **Validity** next to each stage: on the Overview's stage table as text (`valid`, or `invalid` with `client-bound` and `excluded` when they apply); on the Latency and Throughput tabs as a badge, **Valid** or **Excluded**, with the failed checks' sentences on hover.
 - **`analysis.json`** in the Files tab: `quality.grade`, the run-level `quality.issues`, and each stage's issues under `quality.stages`, each with a sentence that says what failed and by how much.
 
 ## The stage checks
@@ -20,7 +20,7 @@ A stage is valid when all of these hold. The first two thresholds are the RunSpe
 | Achieved rate      | requests sent ≥ 97% of the requests the stage offered (`min_achieved_rps_ratio`); with poisson pacing, at most three standard deviations below | `achieved_rps_low` |
 | Send lag ceiling   | p99 send lag is below 50 ms (`max_send_lag_p99`)                                                                                               | `send_lag_high`    |
 | Client not bound   | send lag does not grow across the stage, and the bench pod stays below 90% of its CPU limit and 5% of CPU periods throttled                    | `client_bound`     |
-| Target keeping up  | the target did not fall behind with every one of the engine's request slots held                                                               | `target_saturated` |
+| Target keeping up  | the target did not fall behind while requests in flight reached 95% of the engine's cap                                                        | `target_saturated` |
 | Target not stalled | the server kept producing tokens while it held requests                                                                                        | `target_stalled`   |
 
 Send lag "grows" when the median lag of the last third of the stage's requests exceeds that of the first third by 10 ms or more. With no `kubernetes` catalog, the CPU part cannot be checked and the run notes that `client_bound` rests on send lag alone.
@@ -32,13 +32,17 @@ Two more issues don't invalidate a stage but limit what it can say:
 
 ## What each verdict means
 
-| You see            | It means                                                                                 | Do this                                                                                                           |
+The issue codes (`achieved_rps_low` and so on) are in `analysis.json`; the page shows their sentences on hover.
+
+| Verdict            | It means                                                                                 | Do this                                                                                                           |
 | ------------------ | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `valid`            | The numbers describe the target at that load                                             | Use them                                                                                                          |
 | `client-bound`     | bench, not the target, was the limit: the stage says nothing about the target            | Give bench more CPU (the chart's `bench.resources`), use [shards](/concepts/engines/#sharding), or lower the rate |
 | `achieved_rps_low` | The stage applied less load than planned                                                 | Check errors and the engine's concurrency cap; see [client limits](/concepts/client-limits/)                      |
 | `target_saturated` | The target fell behind. The stage is excluded, and counts as a failing stage for SLO-max | Nothing: this is a capacity limit, and SLO-max is below this stage                                                |
 | `target_stalled`   | The server stopped producing output. The whole run is left out of experiment comparisons | Restart the target and run again                                                                                  |
+
+A run's burst probes (stages that test the queue sizing) show as `valid, excluded`: they are left out of the capacity ladder by design.
 
 ## The run's grade
 

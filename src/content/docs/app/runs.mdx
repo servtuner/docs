@@ -5,7 +5,7 @@ description: The runs list and the New run page - filter and compare runs, and s
 
 ## The runs list
 
-**Runs** in the top bar lists every run, newest first.
+**Runs** in the top bar lists the newest 100 runs; filter to find older ones.
 
 | Column        | Shows                                                                                                                                                                   |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -35,7 +35,7 @@ A run sends a ladder of load at a target and measures the most it holds within y
 | Load     | **Engine** (loadgen or inference-perf), **Arrivals** (constant, poisson, linear or sine pacing), **Warmup**, and the **Stages**: RPS and duration each, **Add a stage** or × to remove one                                                                            |
 | SLOs     | **TTFT p95**, **ITL p95**, **E2E p95**: durations such as `500ms` or `2s`; leave one empty to have no such SLO                                                                                                                                                        |
 
-**Create run** validates the RunSpec with the same rules as `servtuner validate` and creates the run only when it passes; otherwise it lists what to fix under **Not created: fix these first**. To see warnings too (for example a stage too short for its percentiles), use **Check YAML** on the YAML tab first: it says **Valid**, **Valid, with warnings** or **Not valid**. The run page opens as soon as the run starts.
+**Create run** validates the RunSpec with the same rules as `servtuner validate` and creates the run only when it passes; otherwise it lists what to fix under **Not created: fix these first**. To see warnings too (for example a stage too short for its percentiles), use **Check YAML** on the YAML tab first: it says **Valid**, **Valid, with warnings** or **Not valid**. The run page opens as soon as the run is created.
 
 [Write a RunSpec](/guides/runspecs/) explains every field, and [set SLOs and find capacity](/guides/slos-and-capacity/) how to choose the stages.
 
