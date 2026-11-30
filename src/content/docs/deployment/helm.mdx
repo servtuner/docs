@@ -180,9 +180,9 @@ The API manages Jobs, ConfigMaps and Secrets in the runs namespace. bench reads 
 
 ## Upgrade
 
-Run `helmfile … sync` again with the new versions. The API migrates its database on start.
+Run `helmfile … sync` again with the new versions. The API migrates its database on start. Each release is an ordinary Helm release, so `helm history` and `helm rollback` work on each. To upgrade only servtuner and hold the prerequisites, add `--selector name=servtuner`.
 
-From servtuner 0.1, change your site values first: 0.2 replaces `tls.mode` with `tls.enabled` and `tls.clientAuth` (the table in [transport security](/deployment/transport-security/#upgrade-from-servtuner-01)), and removes `auth.cookie.secure: false`, because sign-in is HTTPS only. The chart refuses either with what to set instead. Each release is an ordinary Helm release, so `helm history` and `helm rollback` work on each. To upgrade only servtuner and hold the prerequisites, add `--selector name=servtuner`.
+From servtuner 0.1, change your site values first: 0.2 replaces `tls.mode` with `tls.enabled` and `tls.clientAuth` (the table in [transport security](/deployment/transport-security/#upgrade-from-servtuner-01)), and removes `auth.cookie.secure: false`, because sign-in is HTTPS only. The chart refuses either with what to set instead.
 
 ## Verify
 
