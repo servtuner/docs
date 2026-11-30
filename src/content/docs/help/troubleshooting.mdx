@@ -52,13 +52,13 @@ description: Diagnose invalid specs, failed runs, missing metrics and surprising
 
 ## Access
 
-| Symptom                                               | Do this                                                                                                                                      |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| No admin can sign in                                  | Run `servtuner-api admin reset-password <user>` in the API pod. See [recover admin access](/deployment/authentication/#recover-admin-access) |
-| Sign-in refused after several tries                   | The username is locked for `auth.lockout.windowSeconds` (15 minutes by default). Wait, or have an admin reset the password                   |
-| 403 on an action                                      | Your role does not include it. See [roles](/deployment/authentication/#roles)                                                                |
-| A proxy user gets 403 "has no servtuner account"      | Link the proxy's name to a user on the **Users** page, or set `auth.forwardHeader.provisioning: viewer`                                      |
-| Sign-in works, then every request fails on plain HTTP | Set `auth.cookie.secure: false` only for a plain-HTTP install that is not on localhost                                                       |
+| Symptom                                               | Do this                                                                                                                                             |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| No admin can sign in                                  | Run `servtuner-api admin reset-password <user>` in the API pod. See [recover admin access](/deployment/authentication/#recover-admin-access)        |
+| Sign-in refused after several tries                   | The username is locked for `auth.lockout.windowSeconds` (15 minutes by default). Wait, or have an admin reset the password                          |
+| 403 on an action                                      | Your role does not include it. See [roles](/deployment/authentication/#roles)                                                                       |
+| A proxy user gets 403 "has no servtuner account"      | Link the proxy's name to a user on the **Users** page, or set `auth.forwardHeader.provisioning: viewer`                                             |
+| Sign-in works, then every request fails on plain HTTP | Sign-in is HTTPS only: open servtuner over HTTPS (or at localhost), as in [sign in](/deployment/helm/#5-sign-in). For no sign-in, `auth.mode: none` |
 
 ## Costs
 

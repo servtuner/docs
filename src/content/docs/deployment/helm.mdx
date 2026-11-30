@@ -104,7 +104,7 @@ To use your own image registry, add `--state-values-set registry=registry.exampl
 
 ### 5. Sign in
 
-The Gateway serves servtuner over HTTPS on port 443, with a certificate for your hostname from the private `servtuner-ca` CA. Browsers keep servtuner's session cookie only over HTTPS (or at `localhost`), so trust the CA, then open `https://<hostname>/`:
+The Gateway serves servtuner over HTTPS on port 443, with a certificate for your hostname from the private `servtuner-ca` CA. Sign-in is HTTPS only: over plain HTTP the browser drops servtuner's session cookie, and the sign-in page says so. Trust the CA, then open `https://<hostname>/`:
 
 ```sh
 kubectl -n cert-manager get secret servtuner-ca -o jsonpath='{.data.ca\.crt}' | base64 -d > servtuner-ca.crt
@@ -128,10 +128,10 @@ kind create cluster --name servtuner-trial
 helmfile -f deploy/helmfile.yaml.gotmpl -e kind sync
 kubectl -n servtuner wait --for=condition=Ready pod -l app.kubernetes.io/component=api --timeout=10m
 kubectl -n envoy-gateway-system port-forward \
-  "$(kubectl -n envoy-gateway-system get svc -l gateway.envoyproxy.io/owning-gateway-name=servtuner -o name)" 8080:80
+  "$(kubectl -n envoy-gateway-system get svc -l gateway.envoyproxy.io/owning-gateway-name=servtuner -o name)" 8443:443
 ```
 
-Open `http://localhost:8080`: the kind values use the hostname `localhost`, where browsers keep the session cookie over plain HTTP. With your own hostname, use HTTPS as in [sign in](#5-sign-in). Create the first admin with the setup token:
+Trust `servtuner-ca` as in [sign in](#5-sign-in), then open `https://localhost:8443` (the kind values use the hostname `localhost`). Create the first admin with the setup token:
 
 ```sh
 kubectl -n servtuner get secret servtuner-setup-token -o jsonpath='{.data.token}' | base64 -d
@@ -180,7 +180,9 @@ The API manages Jobs, ConfigMaps and Secrets in the runs namespace. bench reads 
 
 ## Upgrade
 
-Run `helmfile … sync` again with the new versions. The API migrates its database on start. Each release is an ordinary Helm release, so `helm history` and `helm rollback` work on each. To upgrade only servtuner and hold the prerequisites, add `--selector name=servtuner`.
+Run `helmfile … sync` again with the new versions. The API migrates its database on start.
+
+From servtuner 0.1, change your site values first: 0.2 replaces `tls.mode` with `tls.enabled` and `tls.clientAuth` (the table in [transport security](/deployment/transport-security/#upgrade-from-servtuner-01)), and removes `auth.cookie.secure: false`, because sign-in is HTTPS only. The chart refuses either with what to set instead. Each release is an ordinary Helm release, so `helm history` and `helm rollback` work on each. To upgrade only servtuner and hold the prerequisites, add `--selector name=servtuner`.
 
 ## Verify
 
