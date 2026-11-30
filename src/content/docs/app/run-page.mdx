@@ -11,12 +11,12 @@ The run's name, the model, and its status badge. **No usable result** replaces *
 
 | Control            | Does                                                                                                                           | Needs    |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------ | -------- |
-| Clone this run     | Opens [New run](/app/runs/#new-run) with this run's spec; creating it needs the operator role                                  | everyone |
-| Schedule this spec | Opens a new [schedule](/app/schedules/) with this spec; creating it needs the operator role                                    | everyone |
+| Clone this run     | Opens [New run](/app/runs/#new-run) with this run's spec                                                                       | operator |
+| Schedule this spec | Opens a new [schedule](/app/schedules/) with this spec                                                                         | operator |
 | Cancel run         | While it runs, after you confirm: stops the load now; the stages it finished stay in the bundle, and the run ends as cancelled | operator |
 | Delete run         | After you confirm in a dialog that lists what goes: the run and its bundle files. Download first to keep raw data              | admin    |
 
-A follow-up run that tests a change shows **Awaiting config change** until someone confirms the change was applied ([follow-ups](/guides/follow-ups/)).
+A follow-up run that tests a change shows **Awaiting config change** until an operator or admin confirms the change was applied ([follow-ups](/guides/follow-ups/)).
 
 ## While it runs
 
