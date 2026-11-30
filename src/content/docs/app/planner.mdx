@@ -1,0 +1,27 @@
+---
+title: Planner
+description: The capacity planner - pick analysed runs, enter your traffic, SLOs and availability needs, read the plan and its checks, and save it as a scenario.
+---
+
+**More → Planner** plans how many servers or replicas your traffic needs, from analysed runs and your SLOs. Every number comes from the API's evaluation of the runs' capacity models; the page computes nothing itself. Anyone can plan; saving a scenario needs the operator role.
+
+## Inputs
+
+| Section                   | Fields                                                                                                                                                                                        |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Configurations            | Analysed runs; each becomes a tier, or an alternative for the same tier. **Start from a recent run** picks one in a click, and a run's **Capacity** tab links to the planner with that run    |
+| Traffic                   | **Peak RPS**, and **Baseline RPS** (optional; sets the HPA minimum)                                                                                                                           |
+| SLOs                      | TTFT p95 and p99, E2E p95 and p99, ITL p95. They start from the run's SLOs; capacity is recomputed for these SLOs from the measured curves, interpolating only between measured stages        |
+| Availability and headroom | **Minimum replicas**, **Zones** (replicas round up to a multiple), **Headroom** (spare capacity per replica, default 20%), **Burst factor** (default 1), **N+1: one replica beyond the peak** |
+
+## Results
+
+- **Checks**: what the plan rests on, each marked **OK**, **Warning** or **Blocked** with the reason, for example a run with no known replica count, whose load can't be divided per replica. A blocked configuration gets no plan.
+- One card per configuration: replicas at peak and at baseline, utilization and concurrency at peak, the limiting SLO, and for routers the queue per replica, with a confidence badge and the assumptions behind it (traffic shape, scale-out).
+- **How the plan is calculated**: every step with its value. Change a parameter, or pin a derived value, to see what follows; pinned values can be reset to the computed one. Values crossed out are the plan without your changes.
+
+## Scenarios
+
+**Save scenario** with a **Name** and a **Note** stores the inputs, not the results: **Open a saved scenario** recomputes it from the current runs. A saved scenario has its own address (`/planner/<id>`) to share. **Delete scenario** removes the saved inputs; the runs it plans from are kept.
+
+See [plan capacity](/guides/planner/) and [capacity](/results/capacity/).

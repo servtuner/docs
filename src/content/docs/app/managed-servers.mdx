@@ -1,0 +1,47 @@
+---
+title: Managed servers
+description: The Managed Servers list, the form for a Kubernetes or host server with its fit estimate, and a managed server's page - deploy, log, benchmark, tune, scale to zero or stop, and delete.
+---
+
+A managed server is a model server (vLLM or SGLang) that servtuner deploys itself, on Kubernetes or on a host with [servtuner launcher](/deployment/launcher/). servtuner can change its flags, which is what [tuning](/app/tuning/) needs.
+
+## The list
+
+**Managed Servers** lists each server's **Name**, **Where** it runs (Kubernetes and its namespace, or the host), **Model**, **GPUs**, **Transport** (Plain HTTP, or TLS with its own certificate) and **State**: Not deployed, Starting, Ready, Failed, Scaled to zero or Stopped. Adding servers needs the admin role; when the install can't deploy, the add buttons are disabled with the reason.
+
+## The form
+
+**Add on Kubernetes** or **Add a host server** opens it; the choice is the first field, **A host with servtuner launcher** or Kubernetes.
+
+| Field                               | Meaning                                                                                                                                                                                                                                                                                                      |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Name, Model                         | The server's name, and the model it serves                                                                                                                                                                                                                                                                   |
+| Server                              | vLLM or SGLang                                                                                                                                                                                                                                                                                               |
+| Image (Kubernetes)                  | The server image                                                                                                                                                                                                                                                                                             |
+| Launcher URL, Launcher token (host) | The launcher's address and its bearer token; the token is stored in a Secret (**Launcher token Secret**)                                                                                                                                                                                                     |
+| Host (host)                         | The machine it runs on, for its hardware and price ([settings](/app/settings/#hosts))                                                                                                                                                                                                                        |
+| Weights                             | **Download from Hugging Face** (with a **Hugging Face token Secret** for gated models), **Download from an internal mirror** (**Mirror URL**), **Read from a seeded claim** (**Seeded claim**), or **Stream from an object store** (**Weights location**, **S3-compatible endpoint**, **Access key Secret**) |
+| Estimate                            | Whether the model fits: its weights and the GPU memory one request of the full context needs, recomputed as you change the model, GPUs or flags. A warning, never a block                                                                                                                                    |
+| Advanced (Kubernetes)               | Resources (**GPUs**, **CPU**, **Memory**, **Shared memory (/dev/shm)**, **Model cache size**), transport (Plain HTTP, TLS from a **ClusterIssuer** or a **TLS Secret**), scheduling (**Node selector**, **Tolerations**), metrics labels, **Base flags**, **Environment**                                    |
+| Advanced (host)                     | **Description**, **Served model name**, **Base flags**, **Environment**                                                                                                                                                                                                                                      |
+
+**Save managed server** stores it; nothing runs until you deploy. [Managed servers](/guides/managed-servers/) explains each field and the estimate.
+
+## A managed server's page
+
+| Control                           | Does                                                                                                                                                                                  | Needs    |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| **Deploy** / **Redeploy**         | Starts it with its flags, or again after a change. Shows **Starting**, then **Ready**, or **Failed** with the reason the boot classifier found ("Cannot boot with these flags")       | admin    |
+| **Check launcher** (host)         | Calls the launcher with its token: **Launcher reached** with the server's state, or **Token refused**, **Launcher unreachable**, **Launcher needs an upgrade**, **No launcher token** | operator |
+| **Benchmark**                     | Opens [New run](/app/runs/#new-run) aimed at this server, named `<server>-bench`                                                                                                      | operator |
+| **New session**                   | Opens [New session](/app/tuning/) for this server                                                                                                                                     | operator |
+| **Scale to zero** / **Stop vLLM** | Frees its GPUs: scales the Deployment to zero, or stops the server on the host. The page then shows **Scaled to zero** or **Stopped** with the time                                   | admin    |
+| **Edit**, **Save changes**        | Change its settings; redeploy to apply them                                                                                                                                           | admin    |
+| **Delete managed server**         | After you confirm. Past runs and sessions are kept                                                                                                                                    | admin    |
+
+The page also shows:
+
+- **Status**: readiness, the endpoint, and the **Container args** (or **Launcher vLLM args**) it runs with, including **Overridden base flags**.
+- The server's **log** (operator: a server's own log may hold more than bench logs).
+- **Measured sizes**: the CPU and memory its runs measured against what it is set to, to size it from evidence.
+- **Runs**: the runs and tuning sessions against it.

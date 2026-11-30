@@ -1,0 +1,28 @@
+---
+title: Schedules
+description: Schedules repeat a RunSpec on a timer and judge each run against a baseline - create one, read its runs and verdicts, pause it, run it now, or delete it.
+---
+
+**More → Schedules** lists every **Schedule** with its **Interval**, **Next run** and **State** (enabled or paused). Creating and changing schedules needs the operator role.
+
+## New schedule
+
+| Field                | Meaning                                                                                                                                                                                                  |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Name                 | The schedule's name                                                                                                                                                                                      |
+| Run to repeat        | A finished run: its RunSpec is repeated on the schedule, and its result is the first baseline. **Or paste a RunSpec instead** (YAML or JSON), and **Edit the spec** to change the one taken from the run |
+| Every                | The interval, from 1 to 720 hours                                                                                                                                                                        |
+| First run            | Local time; empty runs it now                                                                                                                                                                            |
+| Baseline run         | Later runs are judged against its SLO-max. Only runs with an SLO-max are listed; empty means the schedule's first run with one                                                                           |
+| Regression tolerance | A drop in SLO-max beyond this is a regression (default 10%)                                                                                                                                              |
+
+**Schedule this spec** on a run's page opens this form with that run.
+
+## A schedule's page
+
+- **Enabled** pauses or resumes it; the interval, tolerance and baseline can be changed.
+- **Run now** starts a run immediately. A slot is skipped while the last run is unfinished; slots missed while the API was down are not replayed.
+- The runs table: each run's **Status**, when it **Started**, its **SLO-max RPS**, **Against baseline** and its **Verdict**, **Regressed** when SLO-max fell by more than the tolerance. **Use as baseline** makes a run the new baseline. Runs without an SLO-max, or excluded from comparison, are not judged.
+- **Delete** stops it and removes its baseline and verdicts after you confirm. The runs it made are kept.
+
+See [schedule regression runs](/guides/schedules/).

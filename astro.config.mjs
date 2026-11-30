@@ -65,6 +65,25 @@ export default defineConfig({
             },
             { label: 'Quickstart', items: ['quickstart/first-run', 'quickstart/read-results'] },
             {
+              label: 'Use the app',
+              collapsed: true,
+              items: [
+                'app',
+                'app/home',
+                'app/runs',
+                'app/run-page',
+                'app/experiments',
+                'app/planner',
+                'app/schedules',
+                'app/targets',
+                'app/managed-servers',
+                'app/tuning',
+                'app/settings',
+                'app/account',
+                'app/users',
+              ],
+            },
+            {
               label: 'Targets',
               items: [
                 'guides/targets',

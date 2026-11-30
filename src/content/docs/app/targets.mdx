@@ -1,0 +1,29 @@
+---
+title: Targets
+description: The targets list and a target's page - save an endpoint someone else runs, check the connection, set its credentials and prices, and delete it.
+---
+
+A target is a server, router or API that someone else runs: a vLLM or SGLang server, LiteLLM, Bifrost, or any OpenAI-compatible endpoint. A saved target fills the target block of a [new run](/app/runs/#new-run). Servers servtuner deploys itself are [managed servers](/app/managed-servers/) instead.
+
+## The list
+
+**Targets** lists each target's **Name**, **Type**, **Endpoint**, whether it has a **Key**, and its **Last check**. **New target** (admin) opens the form.
+
+## The form
+
+| Section                            | Fields                                                                                                                                                                                        |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Details                            | **Name** (lower case, digits and dashes), **Type** (each type says what servtuner measures for it), **Description**                                                                           |
+| Connection                         | **Endpoint**, **Model** (as the server lists it in `/v1/models`), TLS                                                                                                                         |
+| Where its pods run                 | **Kubernetes workload** (**Namespace** and **Pod selector**, `key=value` comma-separated), **Outside Kubernetes** with its **Host**, or **Not collected**                                     |
+| Where Prometheus finds its metrics | **Scrape job**, the **namespace label** and **pod label** values the job attaches, **GPU hostname label**; an example scrape job to copy into your Prometheus config                          |
+| How it is paid for                 | **A node type** or **A host** from the [price book](/app/settings/), or nothing; for an API billed per token, a **Token price** in USD per 1M input and output tokens, or a **Datasheet URL** |
+
+## A target's page
+
+- **Check connection** (operator) connects to the endpoint and reports what it found, for example "Connected to … in 3 ms. Model … is served", optionally with **Also send one test request** (it costs a request on a paid API). The result is kept as the **Last check**.
+- **Credentials** (admin): the **API key**, sent as `Authorization: Bearer` with every request of a run, and for Bifrost an **Admin credential** for its config API, or **Username and password**. A key is write-only: **Set key** (or **Replace key**) stores it in a Kubernetes Secret, and the page only ever shows it masked; **Remove** deletes it. Past runs keep their copy of the target but can't be rerun until a key is set again. **A Secret I manage** names a Secret you create yourself instead.
+- **Edit** and **Save changes** (admin).
+- **Delete target** (admin) after you confirm. The keys servtuner manages for it are deleted too; runs that used it keep their copy.
+
+A viewer or operator sees the admin controls disabled, with the reason on hover. The [target guides](/guides/targets/) cover each type.

@@ -1,0 +1,53 @@
+---
+title: Users and the audit log
+description: The Users page for admins - add users, set roles, reset passwords, link proxy identities, disable accounts, and read the audit log.
+---
+
+Open it from the account menu → **Users**. Only admins see the entry and the page.
+
+## Roles
+
+| Role     | Can                                                                                                                                                             |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Viewer   | Read everything: runs, experiments, plans, targets, schedules, tuning sessions and prices                                                                       |
+| Operator | Also start and cancel runs, tuning sessions and schedules; analyze experiments; save scenarios; check targets; read a managed server's log                      |
+| Admin    | Also save and delete targets, hosts and managed servers; set credentials; edit the price book; delete runs and experiments; manage users and read the audit log |
+
+Everywhere in the app, a control your role can't use is disabled, and hovering it says why, for example "Not available to you as a viewer".
+
+## Users
+
+The table has a row per **User**, with their **Role**, **Signs in with** (a password, proxy identities or both), when they were **Added**, and the badges **Disabled** and **Must change password**.
+
+| Action           | What it does                                                                                              |
+| ---------------- | --------------------------------------------------------------------------------------------------------- |
+| Role             | Change the role. The user is signed out everywhere and gets the new role at their next sign-in            |
+| Reset password   | Shows a temporary password once. Give it to the user: they must choose their own when they sign in        |
+| Sign out         | Ends all of that user's sessions                                                                          |
+| Disable / Enable | A disabled user can't sign in, and is signed out everywhere. Their runs and changes stay                  |
+| Link / Unlink    | Add or remove a proxy identity: what your proxy sends for this user (a username, email or certificate DN) |
+
+servtuner never lets you demote or disable the last admin.
+
+## Add a user
+
+Under **Add a user**, enter a **Username**, a **Role** and a **Temporary password**; they choose their own at first sign-in. For a user who signs in only through the proxy, leave the password empty and list their **Proxy identities**, one per line.
+
+## Audit log
+
+The **Audit log** records sign-ins, failures and lockouts, setup, sign-outs, password changes, sessions ended, refused proxy subjects, accounts provisioned for a proxy subject, and every change an admin makes to a user. It never records a secret.
+
+| Column  | Shows                                             |
+| ------- | ------------------------------------------------- |
+| When    | The time, in your local time                      |
+| Who     | The user, or the username that was tried          |
+| What    | The event                                         |
+| Outcome | Whether it succeeded, and why not                 |
+| Details | The change, for example the role before and after |
+
+It shows 25 events at a time, newest first. **Older** goes back a page and **Newer** forward; each is disabled at its end with the reason ("These are the newest events", "No older events"). A proxy user's requests each sign in by themselves, so they are not logged one by one.
+
+## Related
+
+- [Account](/app/account/): each user's own password and sessions.
+- [Authentication](/deployment/authentication/): sign-in methods, the first admin, and recovering admin access.

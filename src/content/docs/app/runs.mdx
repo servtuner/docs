@@ -1,0 +1,50 @@
+---
+title: Runs
+description: The runs list and the New run page - filter and compare runs, and start one from the form, from YAML, a saved target, a preset or a clone.
+---
+
+## The runs list
+
+**Runs** in the top bar lists every run, newest first.
+
+| Column        | Shows                                                                                                                                                                   |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Name          | Opens [the run page](/app/run-page/)                                                                                                                                    |
+| Model         | The model the target serves                                                                                                                                             |
+| Experiment    | The experiment the run belongs to, if any                                                                                                                               |
+| Target type   | vLLM, SGLang, LiteLLM, Bifrost or OpenAI-compatible                                                                                                                     |
+| Status        | Pending, Launching, Running, Collecting, Awaiting config change, then Succeeded, Failed or Cancelled; **No usable result** when it succeeded but no stage could be used |
+| SLO-max (RPS) | The most load it held within its SLOs, `≥` when that is a lower bound, `–` when there is none                                                                           |
+| Created       | In your local time                                                                                                                                                      |
+
+Filter by **Experiment**, **Target type** and **Status**. To line runs up side by side, select two or more with their checkboxes and **Compare runs** ([compare](/app/experiments/#compare-runs)). **New run** opens the form below; it needs the operator role.
+
+## New run
+
+A run sends a ladder of load at a target and measures the most it holds within your SLOs. The page has a **Form** tab and a **YAML** tab. They edit the same RunSpec: anything the form doesn't show (a custom workload, Prometheus, knobs, analysis settings) is on the YAML tab, and switching tabs keeps it.
+
+**Try it against the bundled mock** fills in the mock server shipped with every release, so you can see a run with nothing of your own.
+
+### Form
+
+| Section  | Fields                                                                                                                                                                                                                                                                |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| (top)    | **Name**; **Experiment**: runs with the same experiment are compared together                                                                                                                                                                                         |
+| Target   | **Saved target** fills the target block from [Targets](/app/targets/) (or **Custom**); **Check connection**, optionally with one test request; **Type**, **Endpoint**, **Model**, **TLS**                                                                             |
+| Workload | **Workload**: a [preset](/guides/workload-presets/) fixes the request mix, so runs compare by name; **Customize** turns it into an editable workload on the YAML tab. **GPU class** with **Use starting ladder** fills the stages from the preset's hint for that GPU |
+| Load     | **Engine** (loadgen or inference-perf), **Arrivals** (constant, poisson, linear or sine pacing), **Warmup**, and the **Stages**: RPS and duration each, **Add a stage** or × to remove one                                                                            |
+| SLOs     | **TTFT p95**, **ITL p95**, **E2E p95**: durations such as `500ms` or `2s`; leave one empty to have no such SLO                                                                                                                                                        |
+
+**Create run** validates the RunSpec with the same rules as `servtuner validate` and creates the run only when it passes; otherwise it lists what to fix under **Not created: fix these first**, and stage-length warnings say when a stage is too short for its percentiles. The run page opens as soon as the run starts.
+
+[Write a RunSpec](/guides/runspecs/) explains every field, and [set SLOs and find capacity](/guides/slos-and-capacity/) how to choose the stages.
+
+### YAML
+
+The whole RunSpec as YAML, comments kept. A YAML that doesn't parse says so before anything is sent.
+
+### Other ways in
+
+- **Clone this run** on a run's page opens New run with that run's spec.
+- **Benchmark** on a [managed server](/app/managed-servers/) opens New run aimed at it.
+- **Schedule this spec** on a run's page creates a [schedule](/app/schedules/) from it instead.

@@ -1,0 +1,38 @@
+---
+title: Account
+description: The Account page - change your password, see where you are signed in, and sign out other browsers.
+---
+
+Open it from the account menu (your name at the top right) → **Account**. Every signed-in user has one, whatever their role.
+
+The heading shows your display name, then your username, your role and how you signed in: **signed in with a password**, or **signed in through the proxy**.
+
+## Password
+
+Enter your **Current password**, a **New password** (at least 12 characters) and **Repeat the new password**, then save. servtuner says "Password changed; your other sessions were signed out": every other browser where you were signed in must sign in again. This one stays signed in.
+
+If you forget your password, ask an admin to use **Reset password** on the [Users](/app/users/) page. You choose a new one the next time you sign in.
+
+## Sessions
+
+Each row is a browser where you are signed in:
+
+| Column    | Shows                                                   |
+| --------- | ------------------------------------------------------- |
+| Signed in | When the session started                                |
+| Last used | Its last request                                        |
+| Ends      | When it ends on its own, even if it is still being used |
+| Browser   | The browser's user agent                                |
+
+The row marked **This one** is the browser you are using. **Sign out** on another row ends that session; **Sign out everywhere else** ends all but this one. Use them after signing in on a shared or lost machine.
+
+A session also ends after 12 hours unused, or 7 days after sign-in, whichever comes first (the install's `auth.session` settings). After 5 wrong passwords in 15 minutes, a username is locked for 15 minutes.
+
+## Signed in through a proxy
+
+With forward-header sign-in, your proxy signs you in and out: the page says so and shows no password or sessions, and the account menu has no **Sign out**. With sign-in turned off (`auth.mode: none`), the page says user auth is off.
+
+## Related
+
+- [Users and the audit log](/app/users/): for admins.
+- [Authentication](/deployment/authentication/): how an install signs users in.
