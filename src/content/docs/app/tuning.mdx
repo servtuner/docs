@@ -1,0 +1,53 @@
+---
+title: Tuning
+description: Tuning sessions - the sessions list, New session, Tune a model, a session's page with its steps, approval and cancel, and the result card with the command to run.
+---
+
+A tuning session searches a [managed server](/app/managed-servers/)'s flags for one workload and its SLOs, and ends with the command line and sizes to run it with. Starting, approving and cancelling sessions needs the operator role. [Tuning sessions](/guides/tuning-sessions/) explains the search.
+
+## The sessions list
+
+**Tuning** lists each **Session** with its **Target** (the managed server), **Workload** preset, **Runs** used, **Status** (Running, Awaiting approval, Done, Failed, Cancelled) and when it **Started**. **New session** and **Tune a model** start one.
+
+## New session
+
+| Field                  | Meaning                                                                                                               |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Managed server         | The server to tune; **Add one on a host** links to the form                                                           |
+| Workload preset        | The request mix the flags are tuned for                                                                               |
+| TTFT, ITL, E2E p95     | The SLOs the session holds                                                                                            |
+| Start from             | A starting search space, for example "One GPU near its memory limit". **Show what it tunes** lists its knobs          |
+| Tuned knobs            | What the session varies, stage by stage: chips you can remove, or **Add a knob** with its range                       |
+| Fixed knobs            | Set on every configuration and never tuned                                                                            |
+| Edit as YAML           | The search space as YAML, checked when the session starts                                                             |
+| Rank by                | Once a server is chosen: what the session optimizes. Per-GPU objectives need the host's hardware, cost ones its price |
+| Max runs, Max hours    | The budget: the session stops at whichever comes first                                                                |
+| Stage duration, Warmup | Each ladder stage (default 90s; shorter for a quick check) and the warmup before the first stage (default 30s)        |
+| Steps                  | **Run on their own**, or **Wait for my approval** before each step                                                    |
+
+Earlier sessions on the same server can seed this one: their boot results and runs are reused, so it skips what they already measured. **Start session** is disabled until a managed server is chosen, and says so.
+
+## Tune a model
+
+**Tune a model** (from Tuning or the Overview) does it in one step: choose the **Model server** (vLLM or SGLang), the **Model** (a Hugging Face model ID), **Where it runs** (Kubernetes, or a host with its **Launcher URL** and **Launcher token**), the **GPUs** and the **Workload preset**. **What servtuner will do** lists the steps, with an estimate of whether the model fits. **Save and tune it** creates the managed server and starts the session. Creating the server needs the admin role: an operator is told so and pointed at New session for a server an admin already added.
+
+## A session's page
+
+The heading has its name, status and workload preset. The line under it names the server, the runs used of the budget, when it started and **Its experiment** (the runs it made). While it runs, it says what it is doing ("Choosing the next configuration", deploying, a run).
+
+- **Run this step** appears while it is **Awaiting approval** (with **Wait for my approval**). A viewer sees it disabled.
+- **Cancel session**, after you confirm: servtuner stops its current step and frees the server. Finished steps and their runs are kept, and it gives no recommendation.
+- **Steps**: each configuration tried, its knobs, **Why** it was tried (a probe, an A/B against the leader, an advisor rule), and the **Result**: whether it booted and how much KV cache it got, or the runs it took. A configuration that did not boot says why, with what to fix.
+
+## The result card
+
+When a session ends with a leader, the **Tuned configuration** card shows:
+
+- Its verdict: **Confirmed** with high, medium or low confidence, **Repeated, no significant winner**, or **Unconfirmed: the budget ran out first**.
+- What it reached: for example "Reached 16.7 RPS at the SLOs, from 15.7 RPS for the first configuration run (1.1×)".
+- **Run it with**: the full command line, with **Copy**.
+- **Give it**: GPU memory, CPU and memory requests, or **Not sized** with the reason.
+- **Measured on**: the model, endpoint, workload and SLOs it holds for.
+- **Copy as Markdown**, **Download patch**, and **Deploy this configuration** (admin), which redeploys the managed server with it.
+
+The **Pareto set** lists configurations that trade throughput for first-token latency, with a link to the full comparison in its experiment.

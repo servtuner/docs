@@ -1,0 +1,49 @@
+---
+title: Use the app
+description: A tour of servtuner's web app - the layout, where each page lives, what your role lets you do, and how pages explain themselves.
+---
+
+These pages describe each page of servtuner's web app: what is on it, what each control does, and who can use it. The [guides](/guides/runspecs/) walk through tasks that span several pages.
+
+## Layout
+
+The bar at the top has:
+
+- **servtuner**: back to the [Overview](/app/home/).
+- **Runs**, **Targets**, **Managed Servers**, **Tuning**, **Experiments**, and **More** with **Planner** and **Schedules**. On a phone, the menu button opens them.
+- The **version** of the install (for example `v0.2.0`).
+- Your name and role. It opens the account menu: [Account](/app/account/), [Settings](/app/settings/), [Users](/app/users/) (admins only) and **Sign out**.
+- The theme switch, light or dark.
+
+Every page opens with one sentence about what it is for and a **Learn more** link to its page here.
+
+## Pages
+
+| Page            | Where                   | For                                                                                                |
+| --------------- | ----------------------- | -------------------------------------------------------------------------------------------------- |
+| Overview        | servtuner (home)        | Where to start; your managed servers, tuning sessions and recent runs                              |
+| Runs            | Runs                    | Every run; start a new one; compare runs. See [runs](/app/runs/)                                   |
+| A run           | Runs → a run            | One run's results, tab by tab. See [the run page](/app/run-page/)                                  |
+| Targets         | Targets                 | Endpoints you benchmark that someone else runs. See [targets](/app/targets/)                       |
+| Managed Servers | Managed Servers         | Model servers servtuner deploys and tunes. See [managed servers](/app/managed-servers/)            |
+| Tuning          | Tuning                  | Tuning sessions and their results. See [tuning](/app/tuning/)                                      |
+| Experiments     | Experiments             | Groups of runs that vary knobs, and which configuration wins. See [experiments](/app/experiments/) |
+| Planner         | More → Planner          | Replicas for your traffic. See [planner](/app/planner/)                                            |
+| Schedules       | More → Schedules        | Runs on a timer that catch regressions. See [schedules](/app/schedules/)                           |
+| Settings        | Account menu → Settings | Prices and hosts. See [settings](/app/settings/)                                                   |
+| Account         | Account menu → Account  | Your password and sessions. See [account](/app/account/)                                           |
+| Users           | Account menu → Users    | Users, roles and the audit log (admins). See [users](/app/users/)                                  |
+
+## Roles
+
+Each user is a **viewer**, an **operator** or an **admin** ([roles](/app/users/#roles)). Every page is readable by everyone. A control your role can't use stays visible but disabled, and hovering it says why, for example "Not available to you as a viewer". If the API refuses a request, the page shows its reason, for example "only admins can do this; you are signed in as an operator".
+
+## Times, numbers and units
+
+- Times are in your browser's local time; hover one for its UTC value.
+- Latencies below one second are in milliseconds. Percentiles carry their 95% interval, or `n/a (n=…)` when there are too few samples ([metrics](/concepts/metrics/#percentiles-and-intervals)).
+- Charts over time have stage bands: each stage of the load is shaded, labelled above the plot, and an excluded stage is hatched red.
+
+## After an upgrade
+
+When the install is upgraded while a page is open, the page reloads itself the next time it needs a part of the app that changed. Nothing you saved is lost.

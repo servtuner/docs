@@ -1,0 +1,49 @@
+---
+title: Experiments and compare
+description: The experiments list, an experiment's page with its verdict and configurations table, and the Compare runs page.
+---
+
+## Experiments list
+
+**Experiments** lists every experiment (runs that share an `experiment` name) with how many runs it has and its **Latest run**. Open one to compare its configurations.
+
+## An experiment's page
+
+The heading shows the experiment's name, how many runs it has and which knobs vary ("9 runs, varying gateway.max_concurrency").
+
+### Objective and Compare configurations
+
+- **Objective**: what "better" means. **Default for the target** is RPS per GPU for vLLM and SGLang, RPS per core for routers and SLO-max RPS otherwise. Cost objectives need [prices](/app/settings/).
+- **Compare configurations** (operator) analyses the runs for that objective and stores the result. Run it again after adding runs or to change the objective.
+
+### The verdict
+
+| Box                                                        | Means                                                                                                                     |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| **Apply**, with **High**, **Medium** or **Low confidence** | One configuration wins on the objective. The sentence says why, for example that the two best 95% intervals don't overlap |
+| **No configuration wins on …**                             | The best two overlap, a value is a lower bound, or some configuration has no value. The sentence says which               |
+| **These runs are not comparable**                          | They differ in workload, target type, arrival process, ladder or SLOs: they are listed, but nothing wins                  |
+| **Read with care**                                         | They compare, with caveats the box lists (for example a catalog some runs did not collect)                                |
+
+[Make decisions with results](/results/decisions/#4-which-configuration-is-better) explains how confidence is earned.
+
+### Configurations
+
+One row per configuration (a distinct set of knob values), with its knobs, **Runs** (repeats), the objective's value with its interval (`≥` for a lower bound, "unavailable" with the reason on hover), p95 TTFT at a reference stage, and **Pareto**: Yes when no other configuration beats it on both the objective and p95 TTFT. The winner's row is highlighted. **Other objectives** lists each other objective with its **Best** configuration and the **Result**: whether that lead is significant.
+
+**Throughput against latency** plots each configuration: further right is more throughput, lower is faster first tokens.
+
+### Runs and deleting
+
+The **Runs** table lists every run with its status, knobs and creation time. **Delete experiment** (admin) shows what goes first: every run in it and their bundle files, since the comparison can't be recomputed without them. Nothing is deleted until you confirm.
+
+## Compare runs
+
+Select two or more runs in **Runs** and choose **Compare runs**, or **Compare in** an experiment from a run's Overview. It lines runs up side by side **without a winner**:
+
+- **What differs**: the knobs that differ between the runs; the rest are listed as "Same in every run".
+- **Capacity**: SLO-max RPS, RPS per replica, knee at stage, whether the quality gate excluded the run, and cost lines when the runs are priced.
+- **p95 TTFT against achieved RPS**: one line per run.
+- **Stage** tables: achieved RPS, validity, TTFT and E2E p95 with intervals, and error rate for each run at each stage; the better value is highlighted.
+
+A **Read with care** box warns when the runs offered different load at some stage, so stage rows compare unlike loads. One run per column has no interval across runs: to call a winner, put the runs in an experiment with repeats. See [experiments](/guides/experiments/).
