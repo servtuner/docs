@@ -1,0 +1,59 @@
+---
+title: Capacity
+description: How servtuner turns a run's stages into SLO-max RPS, the knee and RPS per replica, how to read a lower bound or a missing answer, and how to design a ladder that gives a clear one.
+---
+
+A run's capacity answers come from its **valid** stages only (see [can you trust a run?](/results/trust/)), read as a ladder from the lowest offered rate upward.
+
+## SLO-max RPS
+
+**SLO-max is the most load the target held within every SLO.** It is the headline of a run's Overview ("8.6 RPS, the most load it held within its SLOs") and the SLO-max column of the runs list.
+
+servtuner finds it like this:
+
+1. Read the valid stages upward. Skip low stages that cannot be judged because a percentile lacks samples.
+2. Stop at the first stage that misses an SLO, or where the target fell behind (`target_saturated`). A later stage that passes again is noise, not capacity.
+3. SLO-max is the achieved RPS of the last stage that met every SLO. When the failing stage above it shows where the limiting SLO crossed its threshold, servtuner interpolates linearly between the two stages and says so.
+
+| You see                                             | It means                                                                                            | Do this                                                                          |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| A value, with the bracketing stages named           | The limit lies between a passing and a failing stage                                                | Use it                                                                           |
+| `≥ 31.93`                                           | No stage failed: the target held the top of the ladder, so this is a lower bound                    | Extend the ladder upward before you compare it                                   |
+| No SLO-max (`–`, or "unavailable" in an experiment) | No stage could show that every SLO holds: the first judged stage already failed, or there is no SLO | Lower the starting rate, or lengthen the low stages so their p95 has 200 samples |
+
+The Overview names the stages: "Stage 2 (8 RPS) met every SLO; stage 3 (16 RPS) missed TTFT p95."
+
+## The knee
+
+The knee is the first valid stage where headroom disappears, before the SLO does:
+
+- p95 latency (TTFT, ITL or E2E) grows more than twice as fast as achieved RPS from the stage below, or
+- requests start queueing on the server, or
+- the server starts preempting requests (vLLM).
+
+The server-side reasons are judged only when their series exist. A knee below SLO-max means you are running close to the edge: latency is about to climb steeply even though the SLOs still hold. Plan to run at or below the knee when latency must be predictable.
+
+## Per replica and per GPU
+
+With a Kubernetes snapshot, servtuner divides SLO-max by the target's ready replicas, and by GPUs when it can count them: **RPS per replica** and **RPS per GPU**. A model server outside Kubernetes counts as one server, so its SLO-max is that server's. These are what experiments rank by default: RPS per GPU for vLLM and SGLang, RPS per core for routers, SLO-max RPS otherwise.
+
+## The Capacity tab
+
+- **A model server** (vLLM, SGLang): one server. Enter **Your traffic** to see whether one server holds it within the SLOs.
+- **A router or an API** (LiteLLM, Bifrost, OpenAI-compatible): replicas by traffic level, with CPU and memory requests and cost per hour for each. **Your traffic** highlights the row that covers it. It needs a Kubernetes snapshot.
+
+With no valid stage that met the SLOs, the tab says so instead of guessing. The [planner](/guides/planner/) turns these per-replica numbers into a plan for your peak traffic, with headroom and zones.
+
+## Design a ladder that answers
+
+- **Bracket the limit.** Put stages below and above where you expect SLO-max, so one passes and one fails. If none fails, add higher stages; if the first fails, add lower ones.
+- **Give each stage enough requests.** A p95 needs 200 requests, a p99 1000: a stage at rate R must last at least 200 ÷ R seconds for the p95 SLOs. Stages also need at least 60 seconds and 10 scrape intervals for server-side data.
+- **Space the stages** so the interpolation has room: rates that double (2, 4, 8, 16) find the region; a second run with closer rates (8, 10, 12, 14) pins it down.
+- **Repeat runs** (`experiment` with several runs per configuration) when you will compare configurations: SLO-max from one run has no interval.
+
+[Set SLOs and find capacity](/guides/slos-and-capacity/) walks through building one.
+
+## Next steps
+
+- [Server signals](/results/server-signals/): why capacity ends where it does.
+- [Make decisions with results](/results/decisions/).

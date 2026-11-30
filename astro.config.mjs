@@ -91,14 +91,18 @@ export default defineConfig({
             },
             { label: 'Tune servers', items: ['guides/managed-servers', 'guides/tuning-sessions'] },
             {
-              label: 'Concepts',
+              label: 'Understand results',
               items: [
-                'concepts/workloads',
-                'concepts/client-limits',
                 'concepts/metrics',
-                'concepts/run-bundles',
-                'concepts/engines',
+                'results/trust',
+                'results/capacity',
+                'results/server-signals',
+                'results/decisions',
               ],
+            },
+            {
+              label: 'Concepts',
+              items: ['concepts/workloads', 'concepts/client-limits', 'concepts/run-bundles', 'concepts/engines'],
             },
             { label: 'Help', items: ['help/troubleshooting', 'help/glossary', 'help/contributing'] },
           ],

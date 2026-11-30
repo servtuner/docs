@@ -1,0 +1,64 @@
+---
+title: Server signals
+description: The Server, Resources and Queueing tabs, what each panel shows, and which one explains a rise in latency or the end of capacity.
+---
+
+Client metrics tell you what users saw. The Server, Resources and Queueing tabs tell you why. They need server-side data: Prometheus with the target's metrics (Server), the `kubernetes` catalog (Resources), and DCGM for GPU panels. A panel whose series were not collected is left out, never drawn as zero. Every panel's definition is on the page next to it.
+
+Stage bands on every time chart show which stage was running; excluded stages are hatched red.
+
+## Server tab (vLLM and SGLang)
+
+| Panel                                               | Shows                                                     | Read it as                                                                                      |
+| --------------------------------------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Requests running                                    | Requests the scheduler is serving, summed across replicas | Flat at `max_num_seqs` (or SGLang's limit) means every slot is full                             |
+| Requests waiting                                    | Requests queued for a slot                                | Above zero, requests wait before prefill: TTFT grows with it                                    |
+| KV cache usage                                      | The fullest replica's KV cache, 0 to 1                    | Near 1, the server can't admit more context: expect waiting and preemptions                     |
+| Preemptions per second                              | Requests evicted to free KV cache, to be recomputed       | Any sustained rate wastes work and lifts tail latency: more KV cache or fewer sequences         |
+| Output / input tokens per second                    | Decode and prefill work done                              | Output tokens per second flattening while load grows is the throughput ceiling                  |
+| Prefix cache hit rate                               | Cached prompt tokens over prompt tokens                   | High means shared prefixes save prefill; it depends on the [workload](/concepts/workloads/)     |
+| Mean queue / prefill / decode time (server)         | vLLM's own means per scrape interval                      | Splits TTFT into waiting and prefill, and E2E into decode. Means, not tails                     |
+| GPU engine / SM / tensor core activity, utilization | DCGM, busiest GPU                                         | SM and tensor activity are the honest saturation signals; utilization counts any kernel as busy |
+| GPU memory used                                     | Framebuffer use against capacity                          | Flat by design: vLLM reserves its KV cache at start. Use KV cache usage for how much is in use  |
+| GPU memory controller utilization                   | Time the memory controller was busy                       | Decode is usually bound by it                                                                   |
+| GPU power, SM clock                                 | Board power; the slowest GPU's clock                      | A clock drop under load is power or thermal throttling                                          |
+| Ready target pods                                   | Ready pods of the target workload                         | A dip during the run explains a latency spike, and excludes later stages (drift)                |
+
+For Bifrost, **Router concurrency in use** is active requests against the provider's concurrency setting: near 1, the router queues requests itself.
+
+## Resources tab
+
+- **CPU and memory working set** of each target container and the bench pod, against their requests and limits (reference lines).
+- **Target CPU against its limit or request**: near 1 with a limit, the container is throttled.
+- **Bench pod CPU against its limit**: near 1, the client may be the bottleneck, and the stage is [client-bound](/results/trust/).
+
+These feed the [sizing](/guides/sizing/) recommendations: requests from the p95 usage, limits from the peaks, with the evidence.
+
+## Queueing tab
+
+- **Requests in flight, L(t)**: how many requests were open at once, from the client's records, with the recommended concurrency C and C plus queue size B drawn on it.
+- **Little's law per stage**: arrivals λ times mean E2E W against the measured mean in flight L. A small error says the stage was steady; a large one says it was still filling or draining.
+- **How C and B were sized**: each step of the derivation, so you can check it. [Sizing](/guides/sizing/) explains the rule.
+
+## From symptom to cause
+
+These follow the vLLM advisor's rules, so the Recommendations tab names the same causes with the run's own evidence.
+
+| Symptom                                                 | Look at                                      | Likely cause, and what the advisor proposes                                                            |
+| ------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| TTFT climbs with load; requests running flat at the cap | Requests running, requests waiting           | The sequence cap binds before KV memory: raise `max_num_seqs`, at most to what the KV cache can hold   |
+| TTFT breaks its SLO while ITL holds                     | Mean prefill time, input tokens per second   | Prefill-heavy: a larger `max_num_batched_tokens` (chunked prefill) improves TTFT at some cost to ITL   |
+| ITL breaks its SLO while TTFT holds                     | Requests running, mean decode time           | Prefill work mixed into decode steps: lower `max_num_batched_tokens` or `max_num_seqs`                 |
+| Tail latency spikes; preemptions                        | KV cache usage, preemptions per second       | The KV pool is the bottleneck: lower `max_num_seqs` or `max_model_len`                                 |
+| KV cache tight, but requests use little context         | KV cache usage, the workload's token lengths | `max_model_len` reserves far more context than any request used: lower it to free room for concurrency |
+| Throughput flat while load grows, GPU busy              | Output tokens per second, SM activity        | The GPU is saturated: this is capacity                                                                 |
+| Latency rises while the GPU is mostly idle              | Target CPU, router concurrency, bench CPU    | The limit is elsewhere: the API server's CPU, a router's concurrency cap upstream, or the client       |
+
+Which change wins is an experiment, not a formula: sweep the knob in an [experiment](/guides/experiments/) or let a [tuning session](/guides/tuning-sessions/) search it.
+
+The **Recommendations** tab turns these patterns into proposed changes, each with the evidence that triggered it and how confident it is.
+
+## Next steps
+
+- [Make decisions with results](/results/decisions/).
+- [Metrics](/concepts/metrics/#differences-that-mislead): server numbers that mislead.
