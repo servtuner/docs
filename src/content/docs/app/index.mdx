@@ -44,6 +44,10 @@ Each user is a **viewer**, an **operator** or an **admin** ([roles](/app/users/#
 - Latencies below one second are in milliseconds. Percentiles carry their 95% interval, or `n/a (n=…)` when there are too few samples ([metrics](/concepts/metrics/#percentiles-and-intervals)).
 - Charts over time have stage bands: each stage of the load is shaded, labelled above the plot, and an excluded stage is hatched red.
 
+## When the API is briefly unreachable
+
+A page that can't refresh (the API restarting, a network blip) keeps what it showed: you lose nothing you were typing. Run, tuning session, schedule and target pages say **Could not refresh … showing it as last loaded** until a refresh works. An object that is gone (deleted in another tab) or that you may no longer see still says so.
+
 ## After an upgrade
 
 When the install is upgraded while a page is open, the page reloads itself the next time it needs a part of the app that changed. Nothing you saved is lost.
