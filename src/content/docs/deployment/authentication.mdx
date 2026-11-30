@@ -43,7 +43,7 @@ Routes check actions, never role names. A request without the action gets 403.
 <Tabs>
   <TabItem label="Local accounts">
 
-`local` (the default) signs users in with a username and password. Passwords are hashed with Argon2id. Sessions are stored on the server, and the browser holds only the `__Host-servtuner_session` cookie.
+`local` (the default) signs users in with a username and password. Passwords are hashed with Argon2id. Sessions are stored on the server, and the browser holds only the `__Host-servtuner_session` cookie. It is always `Secure`, so sign-in is HTTPS only (browsers also keep it at `localhost`). Where you want no sign-in at all, see [turn checks off](#turn-checks-off).
 
 | Value                                  | Default      | Meaning                                        |
 | -------------------------------------- | ------------ | ---------------------------------------------- |
@@ -51,7 +51,6 @@ Routes check actions, never role names. A request without the action gets 403.
 | `auth.session.absoluteLifetimeSeconds` | 604800 (7 d) | A session ends this long after sign-in         |
 | `auth.lockout.maxFailures`             | 5            | Failed sign-ins per username before a lock     |
 | `auth.lockout.windowSeconds`           | 900          | The counting window, and how long a lock lasts |
-| `auth.cookie.secure`                   | `true`       | `false` only for plain HTTP not on localhost   |
 
   </TabItem>
   <TabItem label="Trusted proxy">
