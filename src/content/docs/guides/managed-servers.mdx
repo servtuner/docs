@@ -117,7 +117,7 @@ Weights on a claim, `gs://` or `az://`, and a gated model without its Hugging Fa
 
 Every vLLM flag is a knob, read from vLLM's own source at the pinned version, with its description, kind, default and limits. `servtuner knobs` prints the catalog, and `GET /knobs` serves it.
 
-- **Deploy** and **New session** show knobs as chips. Select one to edit its value within vLLM's limits, or **Add a knob** to pick from the catalog by name or flag.
+- **Deploy** and **New session** show knobs as chips. Select one to edit its value within vLLM's limits, or **Add a knob** to pick from the catalog by name or flag. On a managed server's page the chips are read-only for roles that can't deploy, with the reason under them.
 - **Base flags** are set on every deployment and never tuned. A knob you tune may not also be a base flag.
 - `servtuner server-args --server vllm|sglang` turns a set of knobs into the arguments servtuner would use (`servtuner vllm-args` still does it for vLLM).
 
