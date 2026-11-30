@@ -229,7 +229,7 @@
   },
   {
     "name": "`SERVTUNER_DATA_DIR`",
-    "meaning": "data directory (file backend)",
+    "meaning": "data directory: the PVC with the file backend; with s3 an `emptyDir` for the subprocess runner's spec, token and log files",
     "values": "path",
     "readBy": "api, bench"
   },

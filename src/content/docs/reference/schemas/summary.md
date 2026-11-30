@@ -8,7 +8,7 @@ editUrl: false
 
 summary.json, minimal v0: per-stage results and validity. Recomputable from the raw files by servtuner analyze.
 
-Schema file: `schema/json/bundle/summary.schema.json`. Generated from servtuner commit `de5124f95f5f`.
+Schema file: `schema/json/bundle/summary.schema.json`. Generated from servtuner commit `eb7993f8f871`.
 
 ## Top level
 
