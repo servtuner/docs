@@ -8,7 +8,7 @@ editUrl: false
 
 summary.json, minimal v0: per-stage results and validity. Recomputable from the raw files by servtuner analyze.
 
-Schema file: `schema/json/bundle/summary.schema.json`. Generated from servtuner commit `3908befd1fc4`.
+Schema file: `schema/json/bundle/summary.schema.json`. Generated from servtuner commit `003982fcf9e0`.
 
 ## Top level
 
@@ -21,15 +21,15 @@ Schema file: `schema/json/bundle/summary.schema.json`. Generated from servtuner 
 
 ### stageSummary
 
-| Field                  | Type      | Required | Description                                                                              |
-| ---------------------- | --------- | -------- | ---------------------------------------------------------------------------------------- |
-| `stage_index`          | `integer` | Yes      | ≥ 0                                                                                      |
-| `offered_rps`          | `number`  | Yes      | ≥ 0                                                                                      |
-| `achieved_rps`         | `number`  | Yes      | ≥ 0                                                                                      |
-| `requests`             | `integer` | Yes      | ≥ 0                                                                                      |
-| `errors`               | `integer` | Yes      | ≥ 0                                                                                      |
-| `is_valid`             | `boolean` | Yes      | A trustworthy stage: achieved RPS, send lag and client\_bound are all within thresholds. |
-| `is_client_bound`      | `boolean` | Yes      |                                                                                          |
-| `ttft_p95_seconds`     | `number`  | No       | ≥ 0                                                                                      |
-| `e2e_p95_seconds`      | `number`  | No       | ≥ 0                                                                                      |
-| `send_lag_p99_seconds` | `number`  | No       | ≥ 0                                                                                      |
+| Field                  | Type      | Required | Description                                                                                                                                                   |
+| ---------------------- | --------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stage_index`          | `integer` | Yes      | ≥ 0                                                                                                                                                           |
+| `offered_rps`          | `number`  | Yes      | ≥ 0                                                                                                                                                           |
+| `achieved_rps`         | `number`  | Yes      | ≥ 0                                                                                                                                                           |
+| `requests`             | `integer` | Yes      | ≥ 0                                                                                                                                                           |
+| `errors`               | `integer` | Yes      | ≥ 0                                                                                                                                                           |
+| `is_valid`             | `boolean` | Yes      | The client sent the offered rate on time (achieved RPS and send lag within thresholds) and was not the bottleneck (client\_bound), with at least one request. |
+| `is_client_bound`      | `boolean` | Yes      |                                                                                                                                                               |
+| `ttft_p95_seconds`     | `number`  | No       | ≥ 0                                                                                                                                                           |
+| `e2e_p95_seconds`      | `number`  | No       | ≥ 0                                                                                                                                                           |
+| `send_lag_p99_seconds` | `number`  | No       | ≥ 0                                                                                                                                                           |

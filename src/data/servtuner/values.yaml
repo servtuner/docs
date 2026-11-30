@@ -69,6 +69,10 @@ bench:
   targetAntiAffinity: required
   jobTtlSeconds: 3600 # finished Jobs, their spec ConfigMap and token Secret are deleted after this
   startTimeoutSeconds: 300 # a bench pod that has not started by then (unschedulable, image pull) fails the run
+  # Where bench pods may run, beside the anti-affinity above: a node selector ({pool: load}) and
+  # tolerations, in Kubernetes' own shapes, for a dedicated or tainted load generator pool.
+  nodeSelector: {}
+  tolerations: []
 
 frontend:
   image: { repository: ghcr.io/servtuner/servtuner-frontend, tag: '', pullPolicy: IfNotPresent }
@@ -102,6 +106,10 @@ gateway:
   enabled: false
   parentRefs: [] # required: the Gateway(s), e.g. [{name: eg, namespace: gateways}]
   hostname: '' # required: the host the routes answer for
+  # A cert-manager Certificate for hostname, from tls.certManager.issuerRef, written to this Secret for
+  # the Gateway's HTTPS listener. Empty: none (the Gateway's certificate is someone else's).
+  certificate:
+    secretName: ''
   # Envoy Gateway extensions.
   envoy:
     # forward_header through Envoy's external authorization: a SecurityPolicy on
@@ -117,8 +125,11 @@ gateway:
       headersToExtAuth: []
 
 # Passed to the api and into RunSpec defaults. Scrape intervals are discovered, not assumed.
+# Empty: no Prometheus, and runs collect no server-side series. Its scheme must match the bench →
+# Prometheus connection's TLS (tls.connections.benchPrometheus, else tls.enabled): https:// with TLS,
+# http:// without; a Prometheus that serves plain HTTP needs tls.connections.benchPrometheus: false.
 prometheus:
-  url: http://prometheus.example.svc:9090
+  url: ''
 
 postgres:
   mode: cnpg # cnpg | external
@@ -212,6 +223,11 @@ networkPolicy:
 
 rbac:
   create: true
+  api:
+    # true: the api may read nodes (get, list; one ClusterRole: nodes are cluster-wide), so the
+    # managed server form can say whether a model fits the matching nodes' GPUs (GPU Feature
+    # Discovery or cloud labels). false: the estimate states the GPU memory needed only.
+    readNodes: false
   bench:
     targetNamespaces: [] # namespaces where bench may read workloads (read-only); nodes are cluster-wide read
     # true: bench reads workloads in every namespace (one ClusterRole), so a target servtuner does not

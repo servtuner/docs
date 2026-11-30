@@ -8,7 +8,7 @@ editUrl: false
 
 prometheus/queries.json: the exact PromQL, step and window of every series, with how each was collected, and each optional catalog's detection result.
 
-Schema file: `schema/json/bundle/prometheus-queries.schema.json`. Generated from servtuner commit `3908befd1fc4`.
+Schema file: `schema/json/bundle/prometheus-queries.schema.json`. Generated from servtuner commit `003982fcf9e0`.
 
 ## Top level
 

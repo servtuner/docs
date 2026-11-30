@@ -8,7 +8,7 @@ editUrl: false
 
 analysis.json: data quality gate, per-stage client aggregates and the capacity model. Recomputable from the raw files by servtuner analyze.
 
-Schema file: `schema/json/bundle/analysis.schema.json`. Generated from servtuner commit `3908befd1fc4`.
+Schema file: `schema/json/bundle/analysis.schema.json`. Generated from servtuner commit `003982fcf9e0`.
 
 ## Top level
 
@@ -43,13 +43,13 @@ Type: `"achieved_rps_low"`, `"send_lag_high"`, `"client_bound"`, `"target_satura
 
 ### stageQuality
 
-| Field             | Type                                                               | Required | Description                                                                              |
-| ----------------- | ------------------------------------------------------------------ | -------- | ---------------------------------------------------------------------------------------- |
-| `stage_index`     | `integer`                                                          | Yes      | ≥ 0                                                                                      |
-| `is_valid`        | `boolean`                                                          | Yes      | A trustworthy stage: achieved RPS, send lag and client\_bound are all within thresholds. |
-| `is_client_bound` | `boolean`                                                          | Yes      |                                                                                          |
-| `is_excluded`     | `boolean`                                                          | Yes      | True when the stage is left out of the capacity model.                                   |
-| `issues`          | array of [qualityIssue](/reference/schemas/analysis/#qualityissue) | No       |                                                                                          |
+| Field             | Type                                                               | Required | Description                                                                                                                                                                                                                              |
+| ----------------- | ------------------------------------------------------------------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stage_index`     | `integer`                                                          | Yes      | ≥ 0                                                                                                                                                                                                                                      |
+| `is_valid`        | `boolean`                                                          | Yes      | A usable stage: the client sent the offered rate on time (achieved RPS and send lag within thresholds) and was not the bottleneck (client\_bound), and the target neither fell behind (target\_saturated) nor stalled (target\_stalled). |
+| `is_client_bound` | `boolean`                                                          | Yes      |                                                                                                                                                                                                                                          |
+| `is_excluded`     | `boolean`                                                          | Yes      | True when the stage is left out of the capacity model.                                                                                                                                                                                   |
+| `issues`          | array of [qualityIssue](/reference/schemas/analysis/#qualityissue) | No       |                                                                                                                                                                                                                                          |
 
 ### knobStatus
 

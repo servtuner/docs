@@ -114,6 +114,18 @@
     "readBy": "api (runner)"
   },
   {
+    "name": "`SERVTUNER_BENCH_NODE_SELECTOR`",
+    "meaning": "the node selector of every bench pod (`bench.nodeSelector`), beside the anti-affinity from the targets",
+    "values": "JSON object of label to value; default `{}` (none)",
+    "readBy": "api (runner)"
+  },
+  {
+    "name": "`SERVTUNER_BENCH_TOLERATIONS`",
+    "meaning": "the tolerations of every bench pod (`bench.tolerations`), for a tainted load generator pool",
+    "values": "JSON list in Kubernetes' toleration shape; default `[]` (none)",
+    "readBy": "api (runner)"
+  },
+  {
     "name": "`SERVTUNER_IMAGE_PULL_SECRETS`",
     "meaning": "`global.imagePullSecrets` and `imagePullSecrets` names for bench pods, comma-separated, each once",
     "values": "names",
