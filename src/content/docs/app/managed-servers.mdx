@@ -7,11 +7,11 @@ A managed server is a model server (vLLM or SGLang) that servtuner deploys itsel
 
 ## The list
 
-**Managed Servers** lists each server's **Name**, **Where** it runs (Kubernetes and its namespace, or the host), **Model**, **GPUs**, **Transport** (Plain HTTP, or TLS with its own certificate) and **State**: Not deployed, Starting, Ready, Failed, Scaled to zero or Stopped. Adding servers needs the admin role; when the install can't deploy, the add buttons are disabled with the reason.
+**Managed Servers** lists each server's **Name**, **Where** it runs (Kubernetes and its namespace, or the host), **Model**, **GPUs**, **Transport** (Plain HTTP, or TLS with its own certificate) and **State**: Not deployed, Deployed, Scaled to zero (Kubernetes) or Stopped (host). Whether a deployed server is up shows on its own page. **Add a managed server** is offered to admins.
 
 ## The form
 
-**Add on Kubernetes** or **Add a host server** opens it; the choice is the first field, **A host with servtuner launcher** or Kubernetes.
+**Add a managed server** opens it (the Overview's **Add on Kubernetes** and **Add a host server** open it with the placement chosen). The first field is where it runs: Kubernetes, or **A host with servtuner launcher**.
 
 | Field                               | Meaning                                                                                                                                                                                                                                                                                                      |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -29,15 +29,15 @@ A managed server is a model server (vLLM or SGLang) that servtuner deploys itsel
 
 ## A managed server's page
 
-| Control                           | Does                                                                                                                                                                                  | Needs    |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| **Deploy** / **Redeploy**         | Starts it with its flags, or again after a change. Shows **Starting**, then **Ready**, or **Failed** with the reason the boot classifier found ("Cannot boot with these flags")       | admin    |
-| **Check launcher** (host)         | Calls the launcher with its token: **Launcher reached** with the server's state, or **Token refused**, **Launcher unreachable**, **Launcher needs an upgrade**, **No launcher token** | operator |
-| **Benchmark**                     | Opens [New run](/app/runs/#new-run) aimed at this server, named `<server>-bench`                                                                                                      | operator |
-| **New session**                   | Opens [New session](/app/tuning/) for this server                                                                                                                                     | operator |
-| **Scale to zero** / **Stop vLLM** | Frees its GPUs: scales the Deployment to zero, or stops the server on the host. The page then shows **Scaled to zero** or **Stopped** with the time                                   | admin    |
-| **Edit**, **Save changes**        | Change its settings; redeploy to apply them                                                                                                                                           | admin    |
-| **Delete managed server**         | After you confirm. Past runs and sessions are kept                                                                                                                                    | admin    |
+| Control                           | Does                                                                                                                                                                                                                                      | Needs    |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| **Deploy** / **Redeploy**         | Starts it with its flags, or again after a change. Its readiness shows **Starting**, then **Ready**; **Cannot boot with these flags** when the flags can't work on this hardware, or **Failed** with the reason the boot classifier found | admin    |
+| **Check launcher** (host)         | Calls the launcher with its token: **Launcher reached** with the server's state, or **Token refused**, **Launcher unreachable**, **Launcher needs an upgrade**, **No launcher token**                                                     | operator |
+| **Benchmark**                     | Opens [New run](/app/runs/#new-run) aimed at this server, named `<server>-bench`                                                                                                                                                          | operator |
+| **Tune**                          | Opens [New session](/app/tuning/) for this server                                                                                                                                                                                         | operator |
+| **Scale to zero** / **Stop vLLM** | Frees its GPUs: scales the Deployment to zero, or stops the server on the host. The page then shows **Scaled to zero** or **Stopped** with the time                                                                                       | admin    |
+| **Edit**, **Save changes**        | Change its settings; redeploy to apply them                                                                                                                                                                                               | admin    |
+| **Delete managed server**         | After you confirm. Past runs and sessions are kept                                                                                                                                                                                        | admin    |
 
 The page also shows:
 

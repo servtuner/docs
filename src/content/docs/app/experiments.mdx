@@ -18,12 +18,12 @@ The heading shows the experiment's name, how many runs it has and which knobs va
 
 ### The verdict
 
-| Box                                                        | Means                                                                                                                     |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| **Apply**, with **High**, **Medium** or **Low confidence** | One configuration wins on the objective. The sentence says why, for example that the two best 95% intervals don't overlap |
-| **No configuration wins on …**                             | The best two overlap, a value is a lower bound, or some configuration has no value. The sentence says which               |
-| **These runs are not comparable**                          | They differ in workload, target type, arrival process, ladder or SLOs: they are listed, but nothing wins                  |
-| **Read with care**                                         | They compare, with caveats the box lists (for example a catalog some runs did not collect)                                |
+| Box                                               | Means                                                                                                                     |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| **Apply**, with **High** or **Medium confidence** | One configuration wins on the objective. The sentence says why, for example that the two best 95% intervals don't overlap |
+| **No configuration wins on …**                    | The best two overlap, a value is a lower bound, or some configuration has no value. The sentence says which               |
+| **These runs are not comparable**                 | They differ in workload, target type, arrival process, ladder or SLOs: they are listed, but nothing wins                  |
+| **Read with care**                                | They compare, with caveats the box lists (for example a catalog some runs did not collect)                                |
 
 [Make decisions with results](/results/decisions/#4-which-configuration-is-better) explains how confidence is earned.
 
@@ -39,7 +39,7 @@ The **Runs** table lists every run with its status, knobs and creation time. **D
 
 ## Compare runs
 
-Select two or more runs in **Runs** and choose **Compare runs**, or **Compare in** an experiment from a run's Overview. It lines runs up side by side **without a winner**:
+Select two or more runs in **Runs** and choose **Compare runs**. (A run's **Compare in** button opens its experiment's page instead, which ranks.) It lines runs up side by side **without a winner**:
 
 - **What differs**: the knobs that differ between the runs; the rest are listed as "Same in every run".
 - **Capacity**: SLO-max RPS, RPS per replica, knee at stage, whether the quality gate excluded the run, and cost lines when the runs are priced.

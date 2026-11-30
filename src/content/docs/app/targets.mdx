@@ -11,13 +11,13 @@ A target is a server, router or API that someone else runs: a vLLM or SGLang ser
 
 ## The form
 
-| Section                            | Fields                                                                                                                                                                                        |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Details                            | **Name** (lower case, digits and dashes), **Type** (each type says what servtuner measures for it), **Description**                                                                           |
-| Connection                         | **Endpoint**, **Model** (as the server lists it in `/v1/models`), TLS                                                                                                                         |
-| Where its pods run                 | **Kubernetes workload** (**Namespace** and **Pod selector**, `key=value` comma-separated), **Outside Kubernetes** with its **Host**, or **Not collected**                                     |
-| Where Prometheus finds its metrics | **Scrape job**, the **namespace label** and **pod label** values the job attaches, **GPU hostname label**; an example scrape job to copy into your Prometheus config                          |
-| How it is paid for                 | **A node type** or **A host** from the [price book](/app/settings/), or nothing; for an API billed per token, a **Token price** in USD per 1M input and output tokens, or a **Datasheet URL** |
+The form starts with the basics, then two sections:
+
+| Part                               | Fields                                                                                                                                                                                                                                                                                                                |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| (basics)                           | **Name** (lower case, digits and dashes), **Type** (each type says what servtuner measures for it), **Description**, **Endpoint**, **Model** (as the server lists it in `/v1/models`), TLS                                                                                                                            |
+| Where Prometheus finds its metrics | **Kubernetes workload**: **Namespace** and **Pod selector** (`key=value`, comma-separated). **Outside Kubernetes**: the **Scrape job** and the **namespace label**, **pod label** and **GPU hostname label** values it attaches, with an example scrape job to copy into your Prometheus config. Or **Not collected** |
+| How it is paid for                 | **A node type** or **A host** from the [price book](/app/settings/), or nothing. **Token price** for an API billed per token: **No**, **Datasheet** (an optional **Datasheet URL**), or **Given prices** in USD per 1M input and output tokens                                                                        |
 
 ## A target's page
 
@@ -26,4 +26,4 @@ A target is a server, router or API that someone else runs: a vLLM or SGLang ser
 - **Edit** and **Save changes** (admin).
 - **Delete target** (admin) after you confirm. The keys servtuner manages for it are deleted too; runs that used it keep their copy.
 
-A viewer or operator sees the admin controls disabled, with the reason on hover. The [target guides](/guides/targets/) cover each type.
+Below the admin role, **New target** is not offered, and a target's admin controls are disabled with the reason on hover. The [target guides](/guides/targets/) cover each type.

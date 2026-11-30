@@ -14,7 +14,7 @@ Open the run. If the badge says **No usable result**, read the reason after it a
 Read the Overview's headline: **SLO-max RPS**, the most load held within every SLO, and the stages that bracket it.
 
 - A plain value is an answer.
-- `≥` in front means no stage failed: the real limit is higher. Extend the ladder before you rely on it or compare it.
+- "Stage N met every SLO and was the heaviest stage: a heavier one would find the limit" means no stage failed: the real limit is higher (an experiment page writes it `≥`). Extend the ladder before you rely on it or compare it.
 - No SLO-max means no stage could show the SLOs hold. Start lower or run longer stages.
 
 If the **knee** sits below SLO-max, latency is about to climb steeply: plan at or below the knee when latency must stay predictable. See [capacity](/results/capacity/).
