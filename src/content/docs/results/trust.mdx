@@ -1,0 +1,61 @@
+---
+title: Can you trust a run?
+description: How servtuner decides which stages of a run count, what valid, client-bound and excluded mean, and what to do about each.
+---
+
+A benchmark is only as good as the load it really applied. Before you read a number, check that the stage behind it is **valid**: bench sent the load it planned, on time, and was not itself the bottleneck. servtuner checks every stage and every run for you, and never uses a stage that fails a check for capacity or comparisons.
+
+## Where to look
+
+- **The status badge.** A finished run whose stages all failed their checks shows **No usable result** instead of **Succeeded**, with the first reason after it and on hover.
+- **The Validity column** of the stage tables on the Overview, Latency and Throughput tabs: `valid`, or `invalid` with `client-bound` and `excluded` when they apply.
+- **`analysis.json`** in the Files tab: `quality.grade`, the run-level `quality.issues`, and each stage's issues under `quality.stages`, each with a sentence that says what failed and by how much.
+
+## The stage checks
+
+A stage is valid when all of these hold. The first two thresholds are the RunSpec's `analysis.stage_validity`.
+
+| Check              | Passes when                                                                                                                                    | Issue code         |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| Achieved rate      | requests sent ≥ 97% of the requests the stage offered (`min_achieved_rps_ratio`); with poisson pacing, at most three standard deviations below | `achieved_rps_low` |
+| Send lag ceiling   | p99 send lag is below 50 ms (`max_send_lag_p99`)                                                                                               | `send_lag_high`    |
+| Client not bound   | send lag does not grow across the stage, and the bench pod stays below 90% of its CPU limit and 5% of CPU periods throttled                    | `client_bound`     |
+| Target keeping up  | the target did not fall behind with every one of the engine's request slots held                                                               | `target_saturated` |
+| Target not stalled | the server kept producing tokens while it held requests                                                                                        | `target_stalled`   |
+
+Send lag "grows" when the median lag of the last third of the stage's requests exceeds that of the first third by more than 10 ms. With no `kubernetes` catalog, the CPU part cannot be checked and the run notes that `client_bound` rests on send lag alone.
+
+Two more issues don't invalidate a stage but limit what it can say:
+
+- `low_resolution`: the stage is shorter than `max(10 × scrape interval, 60 s, the time its p95 needs, 10 × mean E2E)`, so server-side statistics are coarse.
+- `insufficient_samples`: a percentile was withheld for want of samples (see [metrics](/concepts/metrics/#percentiles-and-intervals)).
+
+## What each verdict means
+
+| You see            | It means                                                                                 | Do this                                                                                                           |
+| ------------------ | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `valid`            | The numbers describe the target at that load                                             | Use them                                                                                                          |
+| `client-bound`     | bench, not the target, was the limit: the stage says nothing about the target            | Give bench more CPU (the chart's `bench.resources`), use [shards](/concepts/engines/#sharding), or lower the rate |
+| `achieved_rps_low` | The stage applied less load than planned                                                 | Check errors and the engine's concurrency cap; see [client limits](/concepts/client-limits/)                      |
+| `target_saturated` | The target fell behind. The stage is excluded, and counts as a failing stage for SLO-max | Nothing: this is a capacity limit, and SLO-max is below this stage                                                |
+| `target_stalled`   | The server stopped producing output. The whole run is left out of experiment comparisons | Restart the target and run again                                                                                  |
+
+## The run's grade
+
+| Grade      | When                                                                                      |
+| ---------- | ----------------------------------------------------------------------------------------- |
+| `good`     | every stage is valid and no issue other than `insufficient_samples` was recorded          |
+| `degraded` | some stage is excluded, or another issue was recorded (a missing catalog, a short warmup) |
+| `unusable` | no stage survived: the run shows **No usable result**                                     |
+
+`degraded` is common and often harmless: a run without a `kubernetes` catalog, or with a warmup under 30 seconds, is degraded but its valid stages are still good measurements. Read the issues to decide.
+
+## Configuration checks
+
+- **Declared against actual knobs** (Config tab): each knob in the RunSpec is `Verified` when the captured target matches it, `Mismatch` when it differs, `Unverified` when it could not be captured. A mismatch means the change was not applied, so the run is left out of experiment comparisons.
+- **Drift**: when the target's snapshot after the load differs from the one before it (another image, other arguments, a restart), the stages after the change are excluded, because they measured a different configuration. The time of the change comes from the replica and restart series; without them every stage is excluded. A container that was OOMKilled during the run is reported as a finding (`oom_restart`).
+
+## Next steps
+
+- [Capacity](/results/capacity/): what the valid stages add up to.
+- [Client limits](/concepts/client-limits/): when bench itself is the bottleneck.

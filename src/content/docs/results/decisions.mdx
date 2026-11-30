@@ -1,0 +1,64 @@
+---
+title: Make decisions with results
+description: A playbook from a finished run to a decision - whether to trust it, which configuration to pick, how many replicas to run, and when to tune, follow up or watch for regressions.
+---
+
+Each question below names the number that answers it, where to find it, and when the answer is not strong enough yet.
+
+## 1. Can I use this run?
+
+Open the run. If the badge says **No usable result**, read the reason after it and fix the setup before reading anything else. Otherwise check the **Validity** column: decide only from `valid` stages. A `client-bound` stage measured bench, not your target. See [can you trust a run?](/results/trust/).
+
+## 2. How much load does it hold?
+
+Read the Overview's headline: **SLO-max RPS**, the most load held within every SLO, and the stages that bracket it.
+
+- A plain value is an answer.
+- `≥` in front means no stage failed: the real limit is higher. Extend the ladder before you rely on it or compare it.
+- No SLO-max means no stage could show the SLOs hold. Start lower or run longer stages.
+
+If the **knee** sits below SLO-max, latency is about to climb steeply: plan at or below the knee when latency must stay predictable. See [capacity](/results/capacity/).
+
+## 3. Why does it stop there?
+
+Open **Recommendations** first: each proposal names the rule that fired, the evidence from this run, and its confidence. To check it yourself, follow [server signals](/results/server-signals/) from the symptom (TTFT, ITL, errors) to the panel that explains it.
+
+A recommendation is a hypothesis. **Confirm with an experiment** creates the runs that test it ([follow-ups](/guides/follow-ups/)).
+
+## 4. Which configuration is better?
+
+One run per configuration can't tell you: SLO-max has no interval from a single run, and run-to-run noise is around 5%. Use an [experiment](/guides/experiments/):
+
+1. Give every run of the comparison the same `experiment`, the same workload, ladder, SLOs, target type and arrival process. Vary only the knobs. Otherwise servtuner still lists the configurations, but nothing wins.
+2. Run **three repeats** of each configuration. Fewer gives at most medium confidence.
+3. Pick the **objective**: the default is RPS per GPU for vLLM and SGLang, RPS per core for routers, SLO-max RPS otherwise. Choose a cost objective (cost per 1K requests, per 1M output tokens) when price decides; it needs [prices](/guides/costs/).
+4. Use **Compare configurations** and read the verdict:
+
+| Verdict                  | Means                                                                                                                                      |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Apply, high confidence   | The winner's 95% interval doesn't overlap the runner-up's, every configuration has 3 repeats, and every run collected the same server data |
+| Apply, medium confidence | It wins, but with fewer repeats, or some runs lack server data the others have                                                             |
+| No configuration wins    | Intervals overlap, a value is a lower bound, or the runs aren't comparable. The sentence says which: run more repeats or extend the ladder |
+
+With a single run per configuration, a configuration wins only by more than 10% (twice the noise floor).
+
+The **Pareto** column marks configurations that no other beats on both the objective and p95 TTFT. When the winner is slow to first token, a Pareto alternative may suit an interactive workload better. **Compare runs** (select runs in the list) lines runs up by stage and knob without ranking them: use it to look, not to decide.
+
+## 5. How many replicas do I need?
+
+Open the [planner](/guides/planner/) from analysed runs. Enter your **peak RPS** and SLOs; it plans replicas from each configuration's measured capacity per replica, with your **minimum replicas**, **zones**, **headroom** (20% spare capacity by default) and **burst factor**. Its **Checks** say when a plan rests on weak evidence, for example a run without a known replica count. Save it as a scenario to revisit; reopening recomputes it from the current runs.
+
+A model server's **Capacity** tab answers the simpler question directly: does one server hold **your traffic** within the SLOs.
+
+## 6. When should I tune instead?
+
+When you don't know which knobs matter, or the space is too large to sweep by hand, start a [tuning session](/guides/tuning-sessions/) on a managed server. It boots configurations, measures them on one workload preset, and ends with a result card: the leader, its gain over the first configuration, how confident it is, and the command line to run it.
+
+## 7. How do I keep it good?
+
+A [schedule](/guides/schedules/) reruns a spec on a timer. Give it a baseline run with an SLO-max and a regression tolerance: a run whose SLO-max drops below the baseline by more than the tolerance (10% by default) is marked **Regressed** on the schedule's page.
+
+## Next steps
+
+- [Metrics](/concepts/metrics/): what each number means.
+- [Sizing](/guides/sizing/): CPU and memory requests and limits from the same runs.

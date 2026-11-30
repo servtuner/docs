@@ -1,26 +1,71 @@
 ---
 title: Metrics
-description: The definitions of client and server metrics, and which one to trust.
+description: What each latency and throughput number means, how percentiles and their intervals are computed, and which numbers to watch for your workload.
 ---
 
-**Client metrics measure user experience. Server metrics explain it.** When they disagree, start from the client's.
+**Client metrics measure user experience. Server metrics explain it.** When they disagree, start from the client's. Every client number on a run's pages comes from the per-request records bench wrote (`requests.parquet`), never from the server's own counters.
 
-## Client metrics
+## Latency
 
-| Metric        | Definition                                                                       |
-| ------------- | -------------------------------------------------------------------------------- |
-| TTFB          | Send to response headers                                                         |
-| TTFT          | Send to the first generated token of any kind, including reasoning or tool calls |
-| First content | Send to the first visible content                                                |
-| ITL           | Time between stream chunks, excluding the first                                  |
-| TPOT          | (E2E − TTFT) ÷ (completion tokens − 1)                                           |
-| E2E           | Send to the end of the response                                                  |
-| Offered RPS   | Rate the schedule asked for                                                      |
-| Achieved RPS  | Requests attributed to the stage, per second                                     |
-| Goodput       | Rate of requests that met the SLOs                                               |
-| Send lag      | Actual minus scheduled send time                                                 |
+| Metric        | Definition                                                                       | What moves it                                                                          |
+| ------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| TTFB          | Send to response headers                                                         | The network, a router's own work, admission queues                                     |
+| TTFT          | Send to the first generated token of any kind, including reasoning or tool calls | Queueing for a slot and the prefill of the prompt: grows with load and prompt length   |
+| First content | Send to the first visible content                                                | TTFT plus any reasoning or tool-call tokens the user does not see                      |
+| ITL           | Time between stream chunks, excluding the first                                  | Decode speed and batching: grows as more requests share the server                     |
+| TPOT          | (E2E − TTFT) ÷ (completion tokens − 1)                                           | The same as ITL, per token instead of per chunk                                        |
+| E2E           | Send to the end of the response                                                  | TTFT plus decoding every output token: dominated by output length for long completions |
 
-A chunk can hold several tokens, so ITL is per chunk. Percentiles come with bootstrap 95% confidence intervals.
+A chunk can hold several tokens, so ITL is per chunk. A vLLM target with `--stream-interval` above 1 sends several tokens per chunk, and the run says so: its ITL then measures the gaps between chunks.
+
+Which to watch:
+
+- **A chat or assistant UI**: TTFT (how long until something appears) and ITL (whether the text streams smoothly).
+- **Batch jobs and agents that wait for the whole answer**: E2E, and output tokens per second.
+- **Routers and gateways** (LiteLLM, Bifrost): TTFB and the overhead they add over the upstream, then RPS.
+
+## Throughput
+
+| Metric            | Definition                                                                                                             |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Offered RPS       | The rate the stage's schedule asked for                                                                                |
+| Achieved RPS      | Requests sent in the stage, per second of the stage                                                                    |
+| Goodput           | Requests per second that succeeded and met every latency SLO, each judged on its own                                   |
+| Errors            | Failed requests per stage; `analysis.json` splits them by class: `http_<status>`, `no_response`, or the client's error |
+| Output tokens / s | Completion tokens per second of the stage                                                                              |
+| Send lag          | How late bench sent a request against its schedule; a large or growing lag means bench fell behind                     |
+
+Achieved RPS close to offered RPS says the stage really applied the load it planned. Goodput below achieved RPS says some requests were served too slowly or failed: at the limit, goodput stops growing while achieved RPS keeps rising.
+
+## Percentiles and intervals
+
+servtuner reports p50, p90, p95 and p99 of each latency, each with a bootstrap 95% confidence interval (1000 resamples, seeded from the run ID, so analysing a bundle again gives the same numbers). The interval is the small range printed after a value, for example `332 ms 332–376 ms`.
+
+A percentile needs enough samples to mean anything, about ten observations beyond it:
+
+| Percentile | Fewest requests in the stage |
+| ---------- | ---------------------------- |
+| p50        | 100                          |
+| p90        | 100                          |
+| p95        | 200                          |
+| p99        | 1000                         |
+
+With fewer, servtuner shows `n/a (n=…)` with the sample count instead of a number, and the reason on hover. A stage needs at least 200 requests for its p95, so at 4 RPS a stage must last at least 50 seconds. `servtuner validate` warns when a stage is too short for the percentiles its SLOs use.
+
+A wide interval means the stage is noisy or short. Two values whose intervals overlap are not shown to differ.
+
+## SLOs
+
+A RunSpec's `slos` are p95 targets plus an error budget:
+
+| SLO              | Met in a stage when                                       |
+| ---------------- | --------------------------------------------------------- |
+| `ttft_p95`       | the stage's p95 TTFT is at or below it                    |
+| `e2e_p95`        | the stage's p95 E2E is at or below it                     |
+| `itl_p95`        | the stage's p95 ITL is at or below it                     |
+| `max_error_rate` | failed requests ÷ requests is at or below it (0.01 is 1%) |
+
+A latency SLO whose p95 has too few samples has no observed value and counts as not met: servtuner never claims an SLO holds without the evidence. Goodput judges each request against the same thresholds. Choose SLOs from what your users need, not from what a first run shows; [set SLOs and find capacity](/guides/slos-and-capacity/) builds a ladder around them.
 
 ## Server catalogs
 
@@ -34,7 +79,7 @@ A catalog is a versioned set of PromQL queries.
 | `kubernetes` | CPU, memory, throttling and restarts of the target and bench pods |
 | `dcgm`       | GPU metrics, only when found                                      |
 
-A missing optional catalog never fails a run. It is recorded and lowers the confidence of advice that needs it.
+A missing optional catalog never fails a run. It is recorded and lowers the confidence of advice that needs it. [Server signals](/results/server-signals/) says what each one explains.
 
 ## Differences that mislead
 
@@ -47,3 +92,9 @@ A missing optional catalog never fails a run. It is recorded and lowers the conf
 ## Scrape resolution
 
 Server data is only as fine as its [scrape interval](/deployment/prometheus/). bench discovers intervals from Prometheus and records them. It does not assume them when it can ask.
+
+## Next steps
+
+- [Can you trust a run?](/results/trust/): which stages count, and why some are excluded.
+- [Capacity](/results/capacity/): SLO-max, the knee and RPS per replica.
+- [Make decisions with results](/results/decisions/).
