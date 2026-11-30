@@ -8,7 +8,7 @@ editUrl: false
 
 A named, versioned workload with suggested SLOs. Files live in schema/presets/&lt;name&gt;.v&lt;version&gt;.yaml. The workload block is immutable once released (a change is a new version), so a preset name always means one request mix; slos and rps\_hint are suggestions outside the workload hash and may be corrected in place.
 
-Schema file: `schema/json/workload-preset.schema.json`. Generated from servtuner commit `3908befd1fc4`.
+Schema file: `schema/json/workload-preset.schema.json`. Generated from servtuner commit `003982fcf9e0`.
 
 ## Top level
 
@@ -36,7 +36,8 @@ The workload fields a preset fixes. streaming is the RunSpec's choice, and seed 
 
 ### rpsHint
 
-| Field       | Type     | Required | Description                                   |
-| ----------- | -------- | -------- | --------------------------------------------- |
-| `gpu_class` | `string` | Yes      | A GPU class label such as a100-80gb.          |
-| `start_rps` | `number` | Yes      | Offered RPS of the first ladder stage. &gt; 0 |
+| Field         | Type     | Required | Description                                                                                                                                                                                                                        |
+| ------------- | -------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gpu_class`   | `string` | Yes      | A GPU class label such as a100-80gb.                                                                                                                                                                                               |
+| `start_rps`   | `number` | Yes      | Offered RPS of the first ladder stage. &gt; 0                                                                                                                                                                                      |
+| `scaled_from` | `string` | No       | When set, start\_rps was read off the named class or classes ("a", or "a and b" when interpolated between them) by memory bandwidth; servtuner presets fills it in from the GPU catalog. Absent, the preset gives the rate itself. |

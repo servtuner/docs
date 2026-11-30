@@ -8,7 +8,7 @@ editUrl: false
 
 `servtuner` is one Go binary. It runs as a Kubernetes Job or as a local process with the same command line.
 
-Generated from servtuner commit `3908befd1fc4`.
+Generated from servtuner commit `003982fcf9e0`.
 
 ## Exit codes
 
@@ -109,6 +109,20 @@ Flags:
 Use "servtuner completion [command] --help" for more information about a command.
 ```
 
+## servtuner gpus
+
+Print the GPU classes built into this bench, as JSON.
+
+```text wrap
+Prints the GPU catalog embedded in this binary (schema/gpus.yaml) as one GpuCatalog document: each class's memory and peak memory bandwidth as its vendor publishes them, with the source.
+
+Usage:
+  servtuner gpus [flags]
+
+Flags:
+  -h, --help   help for gpus
+```
+
 ## servtuner help
 
 Help about any command.
@@ -206,7 +220,7 @@ Flags:
 Print the workload presets built into this bench, as JSON.
 
 ```text wrap
-Prints every workload preset embedded in this binary as a JSON array of WorkloadPreset documents, sorted by name and version. The api serves them at GET /workload-presets, so the catalog has one source.
+Prints every workload preset embedded in this binary as a JSON array of WorkloadPreset documents, sorted by name and version, with a start rate for every GPU class in the catalog (servtuner gpus): the preset's own, else one read off its given classes by memory bandwidth and marked scaled_from. The api serves them at GET /workload-presets, so the catalog has one source.
 
 Usage:
   servtuner presets [flags]

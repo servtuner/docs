@@ -2559,6 +2559,482 @@
         "title": "ErrorClassCount",
         "type": "object"
       },
+      "EstimateRequest": {
+        "additionalProperties": false,
+        "description": "POST /managed-targets/estimate: the fields of a managed server the estimate needs.",
+        "properties": {
+          "gpus": {
+            "default": 1,
+            "maximum": 8,
+            "minimum": 0,
+            "title": "Gpus",
+            "type": "integer"
+          },
+          "hf_token": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EstimateRequest_SecretKeyRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "host_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Host Id"
+          },
+          "max_model_len": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Max Model Len"
+          },
+          "model": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Model",
+            "type": "string"
+          },
+          "model_source": {
+            "anyOf": [
+              {
+                "discriminator": {
+                  "mapping": {
+                    "hub": "#/components/schemas/HubModel",
+                    "mirror": "#/components/schemas/MirrorModel",
+                    "object_store": "#/components/schemas/EstimateRequest_ObjectStoreModel",
+                    "pvc": "#/components/schemas/PvcModel"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/HubModel"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MirrorModel"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PvcModel"
+                  },
+                  {
+                    "$ref": "#/components/schemas/EstimateRequest_ObjectStoreModel"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Model Source"
+          },
+          "node_selector": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Node Selector",
+            "type": "object"
+          },
+          "placement": {
+            "default": "kubernetes",
+            "enum": ["kubernetes", "host"],
+            "title": "Placement",
+            "type": "string"
+          },
+          "server": {
+            "default": "vllm",
+            "enum": ["vllm", "sglang"],
+            "title": "Server",
+            "type": "string"
+          },
+          "tensor_parallel_size": {
+            "anyOf": [
+              {
+                "maximum": 8,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Tensor Parallel Size"
+          },
+          "tolerations": {
+            "items": {
+              "$ref": "#/components/schemas/EstimateRequest_Toleration"
+            },
+            "maxItems": 64,
+            "title": "Tolerations",
+            "type": "array"
+          }
+        },
+        "required": ["model"],
+        "title": "EstimateRequest",
+        "type": "object"
+      },
+      "EstimateRequest_ObjectStoreModel": {
+        "additionalProperties": false,
+        "description": "Stream the weights from an object store someone else filled: vLLM's Run:ai\nModel Streamer reads safetensors from s3://, gs:// or az:// straight into GPU memory\n(--load-format runai_streamer, in the stock vllm-openai image). Without credentials vLLM uses\nthe pod's own identity (EKS Pod Identity, IRSA, GKE Workload Identity).",
+        "properties": {
+          "credentials": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ObjectStoreCredentials"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "endpoint": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "pattern": "^https?://\\S+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Endpoint"
+          },
+          "kind": {
+            "const": "object_store",
+            "title": "Kind",
+            "type": "string"
+          },
+          "uri": {
+            "maxLength": 1024,
+            "pattern": "^(s3|gs|az)://[^/\\s]+(/\\S*)?$",
+            "title": "Uri",
+            "type": "string"
+          }
+        },
+        "required": ["kind", "uri"],
+        "title": "ObjectStoreModel",
+        "type": "object"
+      },
+      "EstimateRequest_SecretKeyRef": {
+        "additionalProperties": false,
+        "description": "A key of a Secret in the managed namespace, by name only (root rule 4).",
+        "properties": {
+          "key": {
+            "maxLength": 253,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "pattern": "^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$",
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": ["name", "key"],
+        "title": "SecretKeyRef",
+        "type": "object"
+      },
+      "EstimateRequest_Toleration": {
+        "additionalProperties": false,
+        "description": "A pod toleration, as Kubernetes spells it (camelCase tolerationSeconds included).",
+        "properties": {
+          "effect": {
+            "anyOf": [
+              {
+                "enum": ["NoSchedule", "PreferNoSchedule", "NoExecute"],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Effect"
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Key"
+          },
+          "operator": {
+            "default": "Equal",
+            "enum": ["Exists", "Equal"],
+            "title": "Operator",
+            "type": "string"
+          },
+          "tolerationSeconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Tolerationseconds"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Value"
+          }
+        },
+        "title": "Toleration",
+        "type": "object"
+      },
+      "EstimateView": {
+        "additionalProperties": false,
+        "description": "The estimate, or why there is none (``readable`` False with ``reason``).",
+        "properties": {
+          "basis": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Basis",
+            "type": "array"
+          },
+          "context_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Context Tokens"
+          },
+          "dtype": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dtype"
+          },
+          "gpu_memory_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gpu Memory Bytes"
+          },
+          "gpu_memory_needed_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gpu Memory Needed Bytes"
+          },
+          "gpu_memory_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gpu Memory Source"
+          },
+          "gpus_used": {
+            "default": 1,
+            "title": "Gpus Used",
+            "type": "integer"
+          },
+          "is_tight": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Tight"
+          },
+          "kv_bytes_per_token": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kv Bytes Per Token"
+          },
+          "kv_cache_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kv Cache Reason"
+          },
+          "kv_is_upper_bound": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kv Is Upper Bound"
+          },
+          "max_context": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Context"
+          },
+          "minimum_cache": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimum Cache"
+          },
+          "parameters": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parameters"
+          },
+          "quantization": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantization"
+          },
+          "readable": {
+            "title": "Readable",
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "spare_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spare Bytes"
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "enum": ["fits", "may_not_fit", "does_not_fit"],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verdict"
+          },
+          "weights_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weights Bytes"
+          }
+        },
+        "required": ["readable"],
+        "title": "EstimateView",
+        "type": "object"
+      },
       "Event": {
         "additionalProperties": false,
         "properties": {
@@ -5540,7 +6016,7 @@
       },
       "ManagedTargetCreate_Toleration": {
         "additionalProperties": false,
-        "description": "A pod toleration, as Kubernetes spells it.",
+        "description": "A pod toleration, as Kubernetes spells it (camelCase tolerationSeconds included).",
         "properties": {
           "effect": {
             "anyOf": [
@@ -5572,6 +6048,18 @@
             "enum": ["Exists", "Equal"],
             "title": "Operator",
             "type": "string"
+          },
+          "tolerationSeconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Tolerationseconds"
           },
           "value": {
             "anyOf": [
@@ -8122,6 +8610,19 @@
             "title": "Gpu Class",
             "type": "string"
           },
+          "scaled_from": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When set, start_rps was read off the named class or classes (\"a\", or \"a and b\" when interpolated between them) by memory bandwidth; servtuner presets fills it in from the GPU catalog. Absent, the preset gives the rate itself.",
+            "title": "Scaled From"
+          },
           "start_rps": {
             "description": "Offered RPS of the first ladder stage.",
             "exclusiveMinimum": 0,
@@ -10405,6 +10906,7 @@
           },
           "stage_duration": {
             "default": "90s",
+            "pattern": "^([0-9]+(\\.[0-9]+)?(ns|us|ms|s|m|h))+$",
             "title": "Stage Duration",
             "type": "string"
           },
@@ -10415,6 +10917,7 @@
           },
           "warmup": {
             "default": "30s",
+            "pattern": "^([0-9]+(\\.[0-9]+)?(ns|us|ms|s|m|h))+$",
             "title": "Warmup",
             "type": "string"
           }
@@ -11177,7 +11680,7 @@
             "type": "boolean"
           },
           "is_valid": {
-            "description": "A trustworthy stage: achieved RPS, send lag and client_bound are all within thresholds.",
+            "description": "A usable stage: the client sent the offered rate on time (achieved RPS and send lag within thresholds) and was not the bottleneck (client_bound), and the target neither fell behind (target_saturated) nor stalled (target_stalled).",
             "title": "Is Valid",
             "type": "boolean"
           },
@@ -11235,7 +11738,7 @@
             "type": "boolean"
           },
           "is_valid": {
-            "description": "A trustworthy stage: achieved RPS, send lag and client_bound are all within thresholds.",
+            "description": "The client sent the offered rate on time (achieved RPS and send lag within thresholds) and was not the bottleneck (client_bound), with at least one request.",
             "title": "Is Valid",
             "type": "boolean"
           },
@@ -12973,7 +13476,7 @@
       },
       "Toleration": {
         "additionalProperties": false,
-        "description": "A pod toleration, as Kubernetes spells it.",
+        "description": "A pod toleration, as Kubernetes spells it (camelCase tolerationSeconds included).",
         "properties": {
           "effect": {
             "anyOf": [
@@ -13003,6 +13506,17 @@
             "enum": ["Exists", "Equal"],
             "title": "Operator",
             "type": "string"
+          },
+          "tolerationSeconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tolerationseconds"
           },
           "value": {
             "anyOf": [
@@ -15618,6 +16132,35 @@
         "summary": "Create Managed Target"
       }
     },
+    "/managed-targets/estimate": {
+      "post": {
+        "description": "Whether a model fits a managed server's GPUs, before it is saved or deployed: a lower\nbound read with servtuner model-size from where its weights come from. Nothing is stored.",
+        "operationId": "estimate_managed_target_managed_targets_estimate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EstimateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstimateView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Estimate Managed Target"
+      }
+    },
     "/managed-targets/{target_id}": {
       "delete": {
         "description": "Tear down what servtuner deployed for it (the model cache stays), then forget it.",
@@ -17099,6 +17642,58 @@
           }
         },
         "summary": "Create Followup"
+      }
+    },
+    "/runs/{run_id}/logs": {
+      "get": {
+        "description": "The end of bench's log while its runner has it: a running run's live log. After the Job\nis gone the lines are empty; the bundle's bench.log keeps the log.",
+        "operationId": "run_logs_runs__run_id__logs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tail_lines",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Tail Lines",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Run Logs"
       }
     },
     "/runs/{run_id}/recommendations": {

@@ -25,6 +25,11 @@
     "help": "Generate the autocompletion script for servtuner for the specified shell.\nSee each sub-command's help for details on how to use the generated script.\n\nUsage:\n  servtuner completion [command]\n\nAvailable Commands:\n  bash        Generate the autocompletion script for bash\n  fish        Generate the autocompletion script for fish\n  powershell  Generate the autocompletion script for powershell\n  zsh         Generate the autocompletion script for zsh\n\nFlags:\n  -h, --help   help for completion\n\nUse \"servtuner completion [command] --help\" for more information about a command.\n"
   },
   {
+    "name": "gpus",
+    "short": "Print the GPU classes built into this bench, as JSON",
+    "help": "Prints the GPU catalog embedded in this binary (schema/gpus.yaml) as one GpuCatalog document: each class's memory and peak memory bandwidth as its vendor publishes them, with the source.\n\nUsage:\n  servtuner gpus [flags]\n\nFlags:\n  -h, --help   help for gpus\n"
+  },
+  {
     "name": "help",
     "short": "Help about any command",
     "help": "Help provides help for any command in the application.\nSimply type servtuner help [path to command] for full details.\n\nUsage:\n  servtuner help [command] [flags]\n\nFlags:\n  -h, --help   help for help\n"
@@ -52,7 +57,7 @@
   {
     "name": "presets",
     "short": "Print the workload presets built into this bench, as JSON",
-    "help": "Prints every workload preset embedded in this binary as a JSON array of WorkloadPreset documents, sorted by name and version. The api serves them at GET /workload-presets, so the catalog has one source.\n\nUsage:\n  servtuner presets [flags]\n\nFlags:\n  -h, --help   help for presets\n"
+    "help": "Prints every workload preset embedded in this binary as a JSON array of WorkloadPreset documents, sorted by name and version, with a start rate for every GPU class in the catalog (servtuner gpus): the preset's own, else one read off its given classes by memory bandwidth and marked scaled_from. The api serves them at GET /workload-presets, so the catalog has one source.\n\nUsage:\n  servtuner presets [flags]\n\nFlags:\n  -h, --help   help for presets\n"
   },
   {
     "name": "propose",
