@@ -159,7 +159,7 @@ helmfile -f deploy/helmfile.yaml.gotmpl -e airgap \
   --state-values-set registry=registry.corp:5000 sync --skip-deps
 ```
 
-Use your registry's host, `<this-host>:5000` without one, or your ECR address. With a pull secret, add `--state-values-set 'imagePullSecrets={regcred}'`. To skip a prerequisite your cluster runs, add `install.<name>=false` as for [a connected install](/deployment/helm/#skip-a-prerequisite).
+Use your registry's host, `<this-host>:5000` without one, or your ECR address. With a pull secret, add `--state-values-set 'imagePullSecrets[0]=regcred'`. To skip a prerequisite your cluster runs, add `install.<name>=false` as for [a connected install](/deployment/helm/#skip-a-prerequisite).
 
 The `airgap` environment installs the charts from the bundle, rewrites every image to your registry through the charts' `global.imageRegistry`, and turns on offline mode.
 

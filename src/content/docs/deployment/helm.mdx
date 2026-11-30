@@ -100,7 +100,7 @@ helmfile -f deploy/helmfile.yaml.gotmpl -e eks sync
 
 On a cluster without a load balancer, add `--state-values-set gateway.serviceType=ClusterIP` and reach the Gateway as in [try it on kind](#try-it-on-kind).
 
-To use your own image registry, add `--state-values-set registry=registry.example:5000`. With a pull secret, also add `--state-values-set 'imagePullSecrets={regcred}'`.
+To use your own image registry, add `--state-values-set registry=registry.example:5000`. With a pull secret, also add `--state-values-set 'imagePullSecrets[0]=regcred'`.
 
 ### 5. Sign in
 
