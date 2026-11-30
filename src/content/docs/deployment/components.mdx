@@ -89,9 +89,9 @@ kubectl -n envoy-gateway-system get pods
 
 **What servtuner uses it for.** The Gateway that servtuner's HTTPRoutes attach to.
 
-**What the helmfile installs.** Plain manifests from `deploy/helmfile/manifests/gateway/`: a `servtuner` GatewayClass and a `servtuner` Gateway in servtuner's namespace, listening for plain HTTP on port 80. The servtuner release sets `gateway.enabled` and `gateway.parentRefs`. You set the hostname. `gateway.serviceType` chooses the proxy's Service: `LoadBalancer` by default, and `ClusterIP` on kind, which has no load balancer.
+**What the helmfile installs.** Plain manifests from `deploy/helmfile/manifests/gateway/`: a `servtuner` GatewayClass and a `servtuner` Gateway in servtuner's namespace, listening for HTTPS on port 443 (with the certificate the chart issues for your hostname from `servtuner-ca`) and plain HTTP on port 80. The servtuner release sets `gateway.enabled` and `gateway.parentRefs`. You set the hostname. `gateway.serviceType` chooses the proxy's Service: `LoadBalancer` by default, and `ClusterIP` on kind, which has no load balancer.
 
-Terminate browser TLS in front of the Gateway, or add an HTTPS listener with your certificate to the Gateway manifest.
+Sign-in needs the HTTPS listener: trust `servtuner-ca`, or bring your own certificate, as in [sign in](/deployment/helm/#5-sign-in).
 
 **Bring your own.** Set `install.gateway=false` and name your Gateway:
 
