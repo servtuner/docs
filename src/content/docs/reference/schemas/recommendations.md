@@ -8,7 +8,7 @@ editUrl: false
 
 recommendations.json: what to change, by how much and why. Every value links to a node of the derivation graph, which holds its formula with the inputs substituted. Recomputable from the raw files by servtuner analyze.
 
-Schema file: `schema/json/bundle/recommendations.schema.json`. Generated from servtuner commit `eb7993f8f871`.
+Schema file: `schema/json/bundle/recommendations.schema.json`. Generated from servtuner commit `288d0784b08c`.
 
 ## Top level
 
