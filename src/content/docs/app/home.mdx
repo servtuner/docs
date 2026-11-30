@@ -12,7 +12,7 @@ With no target, managed server or run yet, the Overview offers the two ways in:
 - **Benchmark an endpoint**: you already run a server, router or API. **Add a target** saves it, then **New run** starts a run against it. To try servtuner with nothing of your own, **New run** has a link that fills in the bundled mock server ([first run](/quickstart/first-run/)).
 - **Deploy and tune a server**: servtuner deploys a model server on Kubernetes or on a host, benchmarks it and finds its best flags. **Tune a model** does it in one step ([tuning](/app/tuning/)); **Add on Kubernetes** and **Add on a host** add a managed server first.
 
-The buttons are offered to admins only, since they save targets and servers. When the install can't deploy servers, the page says so with the reason, and the deploy buttons are disabled with it.
+**Add a target** and the deploy buttons are offered to admins, since they save targets and servers; **New run** to operators and admins. When the install can't deploy servers, the page says so with the reason, and the deploy buttons are disabled with it.
 
 ## After that
 
@@ -24,4 +24,4 @@ Three panels:
 | Tuning          | The 3 newest tuning sessions, with their server, workload preset, runs used and status                                                    | **New session**                              |
 | Recent runs     | The 5 newest runs with their status and SLO-max                                                                                           | **New run**                                  |
 
-Each name opens its page; the panel titles open the full lists. A run's status reads **No usable result** instead of **Succeeded** when none of its stages could be used ([can you trust a run?](/results/trust/)).
+The add buttons need the admin role and **New session** the operator role; below those roles they are disabled with the reason on hover. **New run** is shown to operators and admins. Each name opens its page; the panel titles open the full lists. A run's status reads **No usable result** instead of **Succeeded** when none of its stages could be used ([can you trust a run?](/results/trust/)).
