@@ -23,14 +23,16 @@ servtuner opens on **Overview**. On a new install it shows the two ways in: **Be
 2. Open a run. While it is active, the page polls and shows its current step.
 3. Start at **Overview**. It answers first: the SLO-max RPS, the most load the run held within its SLOs, with the stages that bracket it (the last that met every SLO and the first that missed one, by name). Then the top recommendation and what to do next: compare it in its experiment, or tune the managed server it measured. The stages with their validity follow. The ID, spec hash, labels, times and status timeline are under **Run details**. The overall grade is in `analysis.json`.
 
-<Image src={runsShot} alt="Runs list with nine sample runs of the gateway-concurrency experiment" />
+<Image src={runsShot} alt="Runs list with nine mock-server runs of the gateway-concurrency experiment" />
+
+_Mock data: a mock server stands in for a real model server, so the numbers show how to read the page, not what your hardware will do._
 
 <Image
   src={runShot}
-  alt="Run overview: 8.6 RPS, the most load it held within its SLOs, between stage 2 at 8 RPS and stage 3 at 16 RPS, then the stages with p95 TTFT and E2E"
+  alt="Run overview of a mock-server run: 8.6 RPS, the most load it held within its SLOs, between stage 2 at 8 RPS and stage 3 at 16 RPS, then the stages with p95 TTFT and E2E"
 />
 
-Screenshots show sample data from the mock server.
+_Mock data: a mock server stands in for a real model server, so the numbers show how to read the page, not what your hardware will do._
 
 | Tab             | Use it to                                                      |
 | --------------- | -------------------------------------------------------------- |
