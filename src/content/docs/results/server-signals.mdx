@@ -9,20 +9,20 @@ Stage bands on every time chart show which stage was running; excluded stages ar
 
 ## Server tab (vLLM and SGLang)
 
-| Panel                                               | Shows                                                     | Read it as                                                                                      |
-| --------------------------------------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Requests running                                    | Requests the scheduler is serving, summed across replicas | Flat at `max_num_seqs` (or SGLang's limit) means every slot is full                             |
-| Requests waiting                                    | Requests queued for a slot                                | Above zero, requests wait before prefill: TTFT grows with it                                    |
-| KV cache usage                                      | The fullest replica's KV cache, 0 to 1                    | Near 1, the server can't admit more context: expect waiting and preemptions                     |
-| Preemptions per second                              | Requests evicted to free KV cache, to be recomputed       | Any sustained rate wastes work and lifts tail latency: more KV cache or fewer sequences         |
-| Output / input tokens per second                    | Decode and prefill work done                              | Output tokens per second flattening while load grows is the throughput ceiling                  |
-| Prefix cache hit rate                               | Cached prompt tokens over prompt tokens                   | High means shared prefixes save prefill; it depends on the [workload](/concepts/workloads/)     |
-| Mean queue / prefill / decode time (server)         | vLLM's own means per scrape interval                      | Splits TTFT into waiting and prefill, and E2E into decode. Means, not tails                     |
-| GPU engine / SM / tensor core activity, utilization | DCGM, busiest GPU                                         | SM and tensor activity are the honest saturation signals; utilization counts any kernel as busy |
-| GPU memory used                                     | Framebuffer use against capacity                          | Flat by design: vLLM reserves its KV cache at start. Use KV cache usage for how much is in use  |
-| GPU memory controller utilization                   | Time the memory controller was busy                       | Decode is usually bound by it                                                                   |
-| GPU power, SM clock                                 | Board power; the slowest GPU's clock                      | A clock drop under load is power or thermal throttling                                          |
-| Ready target pods                                   | Ready pods of the target workload                         | A dip during the run explains a latency spike, and excludes later stages (drift)                |
+| Panel                                               | Shows                                                     | Read it as                                                                                                           |
+| --------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Requests running                                    | Requests the scheduler is serving, summed across replicas | Flat at `max_num_seqs` (or SGLang's limit) means every slot is full                                                  |
+| Requests waiting                                    | Requests queued for a slot                                | Above zero, requests wait before prefill: TTFT grows with it                                                         |
+| KV cache usage                                      | The fullest replica's KV cache, 0 to 1                    | Near 1, the server can't admit more context: expect waiting and preemptions                                          |
+| Preemptions per second                              | Requests evicted to free KV cache, to be recomputed       | Any sustained rate wastes work and lifts tail latency: more KV cache or fewer sequences                              |
+| Output / input tokens per second                    | Decode and prefill work done                              | Output tokens per second flattening while load grows is the throughput ceiling                                       |
+| Prefix cache hit rate                               | Cached prompt tokens over prompt tokens                   | High means shared prefixes save prefill; it depends on the [workload](/concepts/workloads/)                          |
+| Mean queue / prefill / decode time (server)         | vLLM's own means per scrape interval                      | Splits TTFT into waiting and prefill, and E2E into decode. Means, not tails                                          |
+| GPU engine / SM / tensor core activity, utilization | DCGM, busiest GPU                                         | SM and tensor activity are the honest saturation signals; utilization counts any kernel as busy                      |
+| GPU memory used                                     | Framebuffer use against capacity                          | Flat by design: vLLM reserves its KV cache at start. Use KV cache usage for how much is in use                       |
+| GPU memory controller utilization                   | Time the memory controller was busy                       | Decode is usually bound by it                                                                                        |
+| GPU power, SM clock                                 | Board power; the slowest GPU's clock                      | A clock drop under load is power or thermal throttling                                                               |
+| Ready target pods                                   | Ready pods of the target workload                         | A dip during the run explains a latency spike; when the target's snapshot changed, later stages are excluded (drift) |
 
 For Bifrost, **Router concurrency in use** is active requests against the provider's concurrency setting: near 1, the router queues requests itself.
 
@@ -42,7 +42,7 @@ These feed the [sizing](/guides/sizing/) recommendations: requests from the p95 
 
 ## From symptom to cause
 
-These follow the vLLM advisor's rules, so the Recommendations tab names the same causes with the run's own evidence.
+Most rows follow the vLLM advisor's rules, so the Recommendations tab names the same causes with the run's own evidence; the saturated-GPU row is simply where capacity ends.
 
 | Symptom                                                 | Look at                                      | Likely cause, and what the advisor proposes                                                            |
 | ------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------ |

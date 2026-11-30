@@ -16,7 +16,7 @@ description: The capacity planner - pick analysed runs, enter your traffic, SLOs
 
 ## Results
 
-- **Checks**: what the plan rests on, each marked **OK**, **Warning** or **Blocked** with the reason, for example a run with no known replica count, whose load can't be divided per replica. A blocked configuration gets no plan.
+- **Checks**: what the plan rests on, each marked **OK**, **Warning**, **Violates measured** (a value you pinned contradicts what the runs measured, for example fewer replicas than they call for) or **Blocked** with the reason, for example a run with no known replica count, whose load can't be divided per replica. A blocked configuration gets no plan.
 - One card per configuration: replicas at peak and at baseline, utilization and concurrency at peak, the limiting SLO, and for routers the queue per replica, with a confidence badge and the assumptions behind it (traffic shape, scale-out).
 - **How the plan is calculated**: every step with its value. Change a parameter, or pin a derived value, to see what follows; pinned values can be reset to the computed one. Values crossed out are the plan without your changes.
 

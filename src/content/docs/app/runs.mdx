@@ -14,7 +14,7 @@ description: The runs list and the New run page - filter and compare runs, and s
 | Experiment    | The experiment the run belongs to, if any                                                                                                                               |
 | Target type   | vLLM, SGLang, LiteLLM, Bifrost or OpenAI-compatible                                                                                                                     |
 | Status        | Pending, Launching, Running, Collecting, Awaiting config change, then Succeeded, Failed or Cancelled; **No usable result** when it succeeded but no stage could be used |
-| SLO-max (RPS) | The most load it held within its SLOs, `≥` when that is a lower bound, `–` when there is none                                                                           |
+| SLO-max (RPS) | The most load it held within its SLOs, `–` when there is none. A run that never failed shows its top stage's rate: open it to see whether it is a lower bound           |
 | Created       | In your local time                                                                                                                                                      |
 
 Filter by **Experiment**, **Target type** and **Status**. To line runs up side by side, select two or more with their checkboxes and **Compare runs** ([compare](/app/experiments/#compare-runs)). **New run** opens the form below; it needs the operator role.
@@ -35,7 +35,7 @@ A run sends a ladder of load at a target and measures the most it holds within y
 | Load     | **Engine** (loadgen or inference-perf), **Arrivals** (constant, poisson, linear or sine pacing), **Warmup**, and the **Stages**: RPS and duration each, **Add a stage** or × to remove one                                                                            |
 | SLOs     | **TTFT p95**, **ITL p95**, **E2E p95**: durations such as `500ms` or `2s`; leave one empty to have no such SLO                                                                                                                                                        |
 
-**Create run** validates the RunSpec with the same rules as `servtuner validate` and creates the run only when it passes; otherwise it lists what to fix under **Not created: fix these first**, and stage-length warnings say when a stage is too short for its percentiles. The run page opens as soon as the run starts.
+**Create run** validates the RunSpec with the same rules as `servtuner validate` and creates the run only when it passes; otherwise it lists what to fix under **Not created: fix these first**. To see warnings too (for example a stage too short for its percentiles), use **Check YAML** on the YAML tab first: it says **Valid**, **Valid, with warnings** or **Not valid**. The run page opens as soon as the run starts.
 
 [Write a RunSpec](/guides/runspecs/) explains every field, and [set SLOs and find capacity](/guides/slos-and-capacity/) how to choose the stages.
 

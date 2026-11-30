@@ -43,14 +43,14 @@ servtuner reports p50, p90, p95 and p99 of each latency, each with a bootstrap 9
 
 A percentile needs enough samples to mean anything, about ten observations beyond it:
 
-| Percentile | Fewest requests in the stage |
-| ---------- | ---------------------------- |
-| p50        | 100                          |
-| p90        | 100                          |
-| p95        | 200                          |
-| p99        | 1000                         |
+| Percentile | Fewest samples in the stage |
+| ---------- | --------------------------- |
+| p50        | 100                         |
+| p90        | 100                         |
+| p95        | 200                         |
+| p99        | 1000                        |
 
-With fewer, servtuner shows `n/a (n=…)` with the sample count instead of a number, and the reason on hover. A stage needs at least 200 requests for its p95, so at 4 RPS a stage must last at least 50 seconds. `servtuner validate` warns when a stage is too short for the percentiles its SLOs use.
+A sample is a successful request's latency (for ITL, a gap between chunks). With fewer, servtuner shows `n/a (n=…)` with the sample count instead of a number, and the reason on hover. A stage needs at least 200 requests for its p95, so at 4 RPS a stage must last at least 50 seconds. `servtuner validate` warns when a stage is too short for the percentiles its SLOs use.
 
 A wide interval means the stage is noisy or short. Two values whose intervals overlap are not shown to differ.
 

@@ -8,7 +8,7 @@ A benchmark is only as good as the load it really applied. Before you read a num
 ## Where to look
 
 - **The status badge.** A finished run whose stages all failed their checks shows **No usable result** instead of **Succeeded**, with the first reason after it and on hover.
-- **The Validity column** of the stage tables on the Overview, Latency and Throughput tabs: `valid`, or `invalid` with `client-bound` and `excluded` when they apply.
+- **Validity** next to each stage: on the Overview's stage table as text (`valid`, or `invalid` with `client-bound` and `excluded` when they apply); on the Latency and Throughput tabs as a badge (**Valid**, **Client-bound**, **Invalid** or **Excluded**) with the failed checks' sentences on hover.
 - **`analysis.json`** in the Files tab: `quality.grade`, the run-level `quality.issues`, and each stage's issues under `quality.stages`, each with a sentence that says what failed and by how much.
 
 ## The stage checks
@@ -23,7 +23,7 @@ A stage is valid when all of these hold. The first two thresholds are the RunSpe
 | Target keeping up  | the target did not fall behind with every one of the engine's request slots held                                                               | `target_saturated` |
 | Target not stalled | the server kept producing tokens while it held requests                                                                                        | `target_stalled`   |
 
-Send lag "grows" when the median lag of the last third of the stage's requests exceeds that of the first third by more than 10 ms. With no `kubernetes` catalog, the CPU part cannot be checked and the run notes that `client_bound` rests on send lag alone.
+Send lag "grows" when the median lag of the last third of the stage's requests exceeds that of the first third by 10 ms or more. With no `kubernetes` catalog, the CPU part cannot be checked and the run notes that `client_bound` rests on send lag alone.
 
 Two more issues don't invalidate a stage but limit what it can say:
 
