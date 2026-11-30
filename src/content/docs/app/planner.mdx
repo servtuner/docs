@@ -7,17 +7,18 @@ description: The capacity planner - pick analysed runs, enter your traffic, SLOs
 
 ## Inputs
 
-| Section                   | Fields                                                                                                                                                                                        |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Configurations            | Analysed runs; each becomes a tier, or an alternative for the same tier. **Start from a recent run** picks one in a click, and a run's **Capacity** tab links to the planner with that run    |
-| Traffic                   | **Peak RPS**, and **Baseline RPS** (optional; sets the HPA minimum)                                                                                                                           |
-| SLOs                      | TTFT p95 and p99, E2E p95 and p99, ITL p95. They start from the run's SLOs; capacity is recomputed for these SLOs from the measured curves, interpolating only between measured stages        |
-| Availability and headroom | **Minimum replicas**, **Zones** (replicas round up to a multiple), **Headroom** (spare capacity per replica, default 20%), **Burst factor** (default 1), **N+1: one replica beyond the peak** |
+| Section                                                      | Fields                                                                                                                                                                                     |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Configurations                                               | Analysed runs; each becomes a tier, or an alternative for the same tier. **Start from a recent run** picks one in a click, and a run's **Capacity** tab links to the planner with that run |
+| Traffic                                                      | **Peak RPS**, and **Baseline RPS** (optional; sets the HPA minimum)                                                                                                                        |
+| SLOs                                                         | TTFT p95 and p99, E2E p95 and p99, ITL p95. They start from the run's SLOs; capacity is recomputed for these SLOs from the measured curves, interpolating only between measured stages     |
+| Headroom (model servers)                                     | **Headroom** (spare capacity per replica, default 20%) and **Burst factor** (default 1)                                                                                                    |
+| Availability and headroom (with a router or API in the plan) | Also **Minimum replicas** (default 2), **Zones** (replicas round up to a multiple) and **N+1: one replica beyond the peak**                                                                |
 
 ## Results
 
 - **Checks**: what the plan rests on, each marked **OK**, **Warning**, **Violates measured** (a value you pinned contradicts what the runs measured, for example fewer replicas than they call for) or **Blocked** with the reason, for example a run with no known replica count, whose load can't be divided per replica. A blocked configuration gets no plan.
-- One card per configuration: replicas at peak and at baseline, utilization and concurrency at peak, the limiting SLO, and for routers the queue per replica, with a confidence badge and the assumptions behind it (traffic shape, scale-out).
+- One card per configuration: the limiting SLO and utilization at peak; for a model server, concurrency at peak; for a router or API, replicas at peak and at baseline and the router queue per replica; with a confidence badge and the assumptions behind it (traffic shape, scale-out).
 - **How the plan is calculated**: every step with its value. Change a parameter, or pin a derived value, to see what follows; pinned values can be reset to the computed one. Values crossed out are the plan without your changes.
 
 ## Scenarios

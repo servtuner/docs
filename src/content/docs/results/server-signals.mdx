@@ -3,7 +3,7 @@ title: Server signals
 description: The Server, Resources and Queueing tabs, what each panel shows, and which one explains a rise in latency or the end of capacity.
 ---
 
-Client metrics tell you what users saw. The Server, Resources and Queueing tabs tell you why. They need server-side data: Prometheus with the target's metrics (Server), the `kubernetes` catalog (Resources), and DCGM for GPU panels. A panel whose series were not collected is left out, never drawn as zero. Every panel's definition is on the page next to it.
+Client metrics tell you what users saw. The Server, Resources and Queueing tabs tell you why. Server and Resources need server-side data: Prometheus with the target's metrics (Server), the `kubernetes` catalog (Resources), and DCGM for GPU panels; Queueing is counted from the client's request records, so it is always there. A panel whose series were not collected is left out, never drawn as zero. Most panels carry their definition next to them.
 
 Stage bands on every time chart show which stage was running; excluded stages are hatched red.
 
@@ -28,7 +28,7 @@ For Bifrost, **Router concurrency in use** is active requests against the provid
 
 ## Resources tab
 
-- **CPU and memory working set** of each target container and the bench pod, against their requests and limits (reference lines).
+- **CPU and memory working set** of each target container, against its requests and limits (reference lines).
 - **Target CPU against its limit or request**: near 1 with a limit, the container is throttled.
 - **Bench pod CPU against its limit**: near 1, the client may be the bottleneck, and the stage is [client-bound](/results/trust/).
 

@@ -7,7 +7,7 @@ A tuning session searches a [managed server](/app/managed-servers/)'s flags for 
 
 ## The sessions list
 
-**Tuning** lists each **Session** with its **Target** (the managed server), **Workload** preset, **Runs** used, **Status** (Running, Awaiting approval, Done, Failed, Cancelled) and when it **Started**. **New session** and **Tune a model** start one.
+**Tuning** lists each **Session** with its **Target** (the managed server), **Workload** preset, **Runs** used, **Status** (Running, Awaiting approval, Done, Failed, Cancelled) and when it **Started**. **New session** starts one on a managed server; **Tune a model** (admins) adds a server and starts one in one go; **Add a host server** opens the managed-server form for a host.
 
 ## New session
 
@@ -29,7 +29,7 @@ Earlier sessions on the same server can seed this one: their boot results and ru
 
 ## Tune a model
 
-**Tune a model** (from Tuning or the Overview) does it in one step: choose the **Model server** (vLLM or SGLang), the **Model** (a Hugging Face model ID), **Where it runs** (Kubernetes, or a host with its **Launcher URL** and **Launcher token**), the **GPUs** and the **Workload preset**. **What servtuner will do** lists the steps, with an estimate of whether the model fits. **Start** creates the managed server and starts the session (**Start the session** once the server exists). Creating the server needs the admin role: an operator is told so and pointed at New session for a server an admin already added.
+**Tune a model** (admins, from Tuning or the Overview) does it in one step by answering four questions: **1. Which model?** (vLLM or SGLang, and a Hugging Face model ID), **2. Where does it run?** (Kubernetes with its **GPUs**, or a host with its **Launcher URL** and **Launcher token**), **3. What traffic?** (the **Workload preset**) and **4. How fast must it answer?** (TTFT, ITL and E2E p95). A line under the questions estimates whether the model fits, and **What servtuner will do** lists the steps. **Start** creates the managed server and starts the session (**Start the session** once the server exists). An operator who opens the page directly is told that adding a server needs an admin, and pointed at New session for a server an admin already added.
 
 ## A session's page
 

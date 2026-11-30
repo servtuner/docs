@@ -12,10 +12,10 @@ The bar at the top has:
 - **servtuner**: back to the [Overview](/app/home/).
 - **Runs**, **Targets**, **Managed Servers**, **Tuning**, **Experiments**, and **More** with **Planner** and **Schedules**. On a phone, the menu button opens them.
 - The **version** of the install (for example `v0.2.0`).
-- Your name and role. It opens the account menu: [Account](/app/account/), [Settings](/app/settings/), [Users](/app/users/) (admins only) and **Sign out**.
+- Your name and role (not shown when sign-in is off). It opens the account menu: [Account](/app/account/), [Settings](/app/settings/), [Users](/app/users/) (admins only) and **Sign out**.
 - The theme switch, light or dark.
 
-Every page opens with one sentence about what it is for and a **Learn more** link to the docs page that explains it: its page here, or the task guide.
+Each list and form page opens with one sentence about what it is for and a **Learn more** link to the docs page or guide that explains it. These pages cover every page, detail pages included.
 
 ## Pages
 
@@ -24,7 +24,7 @@ Every page opens with one sentence about what it is for and a **Learn more** lin
 | Overview        | servtuner (home)        | Where to start; your managed servers, tuning sessions and recent runs                              |
 | Runs            | Runs                    | Every run; start a new one; compare runs. See [runs](/app/runs/)                                   |
 | A run           | Runs → a run            | One run's results, tab by tab. See [the run page](/app/run-page/)                                  |
-| Targets         | Targets                 | Endpoints you benchmark that someone else runs. See [targets](/app/targets/)                       |
+| Targets         | Targets                 | Servers, routers and APIs you run yourself, to benchmark. See [targets](/app/targets/)             |
 | Managed Servers | Managed Servers         | Model servers servtuner deploys and tunes. See [managed servers](/app/managed-servers/)            |
 | Tuning          | Tuning                  | Tuning sessions and their results. See [tuning](/app/tuning/)                                      |
 | Experiments     | Experiments             | Groups of runs that vary knobs, and which configuration wins. See [experiments](/app/experiments/) |
@@ -36,7 +36,7 @@ Every page opens with one sentence about what it is for and a **Learn more** lin
 
 ## Roles
 
-Each user is a **viewer**, an **operator** or an **admin** ([roles](/app/users/#roles)). Every page is readable by everyone. A control your role can't use is either not offered (for example **New run** for a viewer, or **Delete run** below the admin role) or shown disabled, with the reason on hover, for example "Not available to you as a viewer". If the API refuses a request, the page shows its reason, for example "only admins can do this; you are signed in as an operator".
+Each user is a **viewer**, an **operator** or an **admin** ([roles](/app/users/#roles)). Every page is readable by everyone. A control your role can't use is usually either not offered (for example **New run** for a viewer, or **Delete run** below the admin role) or shown disabled, with the reason on hover, for example "Not available to you as a viewer". If the API refuses a request, the page shows its reason, for example "only admins can do this; you are signed in as an operator".
 
 ## Times, numbers and units
 
