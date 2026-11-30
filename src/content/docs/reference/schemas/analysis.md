@@ -8,7 +8,7 @@ editUrl: false
 
 analysis.json: data quality gate, per-stage client aggregates and the capacity model. Recomputable from the raw files by servtuner analyze.
 
-Schema file: `schema/json/bundle/analysis.schema.json`. Generated from servtuner commit `003982fcf9e0`.
+Schema file: `schema/json/bundle/analysis.schema.json`. Generated from servtuner commit `877152558e39`.
 
 ## Top level
 
