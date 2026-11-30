@@ -8,7 +8,7 @@ editUrl: false
 
 servtuner check-target's output: one entry per check, in order. A check that depends on a failed one is skipped. status is failed when any check failed, warning when any warned, else ok. Never carries a secret value.
 
-Schema file: `schema/json/check-target-result.schema.json`. Generated from servtuner commit `003982fcf9e0`.
+Schema file: `schema/json/check-target-result.schema.json`. Generated from servtuner commit `de5124f95f5f`.
 
 ## Top level
 
