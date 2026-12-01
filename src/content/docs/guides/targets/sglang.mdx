@@ -65,16 +65,22 @@ SGLang serves TLS (`--ssl-certfile`, `--ssl-keyfile`) but never asks for a clien
 
 ## Read the advisor
 
-| Rule | What it looks for                                                                                           | What it recommends                                                 |
-| ---- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| S1   | The KV pool at least 95% full while requests wait                                                           | Raise `--mem-fraction-static`, or lower the running cap            |
-| S2   | Running requests retracted to the queue at the operating point                                              | Lower `--max-running-requests`                                     |
-| S3   | Requests waiting while running sits at `--max-running-requests` and the KV pool has room                    | A cap: double the current one, at most C_kv                        |
-| S4   | A shared-prefix workload with low prefix reuse under a policy other than `lpm`, or with the radix cache off | Switch to `--schedule-policy lpm`, or drop `--disable-radix-cache` |
+| Rule | What it looks for                                                                                                                      | What it recommends                                                                             |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| S1   | The KV pool at least 95% full while requests wait                                                                                      | Raise `--mem-fraction-static`, or lower `--max-running-requests`                               |
+| S2   | Running requests retracted to the queue at the operating point                                                                         | Lower `--max-running-requests`, or raise `--mem-fraction-static`                               |
+| S3   | Requests waiting while running sits at `--max-running-requests` and the KV pool has room                                               | A new cap: double the current one, at most C_kv. Silent when that is not above the current cap |
+| S4   | A shared-prefix workload with low prefix reuse under a policy other than `lpm`, or any shared-prefix workload with the radix cache off | Try `--schedule-policy lpm`, or drop `--disable-radix-cache`                                   |
 
-C_kv is the number of requests the KV pool would hold at 90% usage, from the running requests and KV usage at the operating point. S1 and S2 give a direction only.
+C_kv is the number of requests the KV pool would hold at 90% usage, from the peak running requests and peak KV usage in the stage where S3 fired. S1 and S2 give a direction only.
 
-A [tuning session](/guides/tuning-sessions/) follows S1 to S3: it raises the running cap to S3's value and never past C_kv, lowers it on S2, and raises `mem_fraction_static` on S1 when its search space tunes that knob. S4 is advice for you to try; the session doesn't act on it.
+A [tuning session](/guides/tuning-sessions/) follows S1 to S3:
+
+- On S3 it raises `sglang.max_running_requests` to S3's value, within the search space's bounds, C_kv, and the KV pool the boot probe measured.
+- On S2 it lowers the cap.
+- On S1 it raises `sglang.mem_fraction_static` to the next listed value. The `sglang-single-gpu` space doesn't include that knob: add it as a scheduler knob with a list of values and a default, or the session only notes S1.
+
+The session doesn't follow S4, though the `sglang-single-gpu` space A/B-tests `schedule_policy` on its own.
 
 The Server tab charts running and waiting requests, KV pool usage, tokens per second, prefix cache hits and retractions. Scheduler series are read once per data-parallel group, so tensor-parallel ranks that report the same batch are not counted twice.
 
