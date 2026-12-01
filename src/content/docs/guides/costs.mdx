@@ -88,7 +88,7 @@ analysis:
     manual: { usd_per_1m_input_tokens: 0.15, usd_per_1m_output_tokens: 0.6 }
 ```
 
-- `token_pricing.source: datasheet` fetches the datasheet once at the start of the run and keeps it in the bundle. By default it takes the price book's (`from_price_book`), else a Bifrost target's own pricing URL, else Bifrost's public datasheet. An offline run never fetches the public one.
+- `token_pricing.source: datasheet` fetches the datasheet at the start of the run and keeps it in the bundle. By default it takes the price book's (`from_price_book`), else a Bifrost target's own pricing URL, else Bifrost's public datasheet. An offline run never fetches the public one. The price book's comes from the api, so a run keeps asking for up to two minutes while the api is unreachable, as during a restart; any other datasheet gets one try. A run whose fetch fails has no token cost, and its bench log says why.
 - `token_pricing.url` names a datasheet of your own instead.
 
 See every field in the [RunSpec reference](/reference/runspec/).
