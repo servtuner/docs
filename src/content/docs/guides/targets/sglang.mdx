@@ -65,12 +65,16 @@ SGLang serves TLS (`--ssl-certfile`, `--ssl-keyfile`) but never asks for a clien
 
 ## Read the advisor
 
-| Rule | What it looks for                                                                                           |
-| ---- | ----------------------------------------------------------------------------------------------------------- |
-| S1   | The KV pool at least 95% full while requests wait: raise `--mem-fraction-static` or lower the running cap   |
-| S2   | Running requests retracted to the queue at the operating point                                              |
-| S3   | Requests waiting while running sits at `--max-running-requests` and the KV pool has room                    |
-| S4   | A shared-prefix workload with low prefix reuse under a policy other than `lpm`, or with the radix cache off |
+| Rule | What it looks for                                                                                           | What it recommends                                                 |
+| ---- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| S1   | The KV pool at least 95% full while requests wait                                                           | Raise `--mem-fraction-static`, or lower the running cap            |
+| S2   | Running requests retracted to the queue at the operating point                                              | Lower `--max-running-requests`                                     |
+| S3   | Requests waiting while running sits at `--max-running-requests` and the KV pool has room                    | A cap: double the current one, at most C_kv                        |
+| S4   | A shared-prefix workload with low prefix reuse under a policy other than `lpm`, or with the radix cache off | Switch to `--schedule-policy lpm`, or drop `--disable-radix-cache` |
+
+C_kv is the number of requests the KV pool would hold at 90% usage, from the running requests and KV usage at the operating point. S1 and S2 give a direction only.
+
+A [tuning session](/guides/tuning-sessions/) follows S1 to S3: it raises the running cap to S3's value and never past C_kv, lowers it on S2, and raises `mem_fraction_static` on S1 when its search space tunes that knob. S4 is advice for you to try; the session doesn't act on it.
 
 The Server tab charts running and waiting requests, KV pool usage, tokens per second, prefix cache hits and retractions. Scheduler series are read once per data-parallel group, so tensor-parallel ranks that report the same batch are not counted twice.
 
