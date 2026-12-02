@@ -8,7 +8,7 @@ editUrl: false
 
 One benchmark run: what to test, how to load it and what to record.
 
-Schema file: `schema/json/runspec.schema.json`. Generated from servtuner commit `eb7993f8f871`.
+Schema file: `schema/json/runspec.schema.json`. Generated from servtuner commit `850e03b7e1ef`.
 
 ## Top level
 
@@ -393,7 +393,7 @@ Exactly which fields are allowed together is restricted further by the schema.
 
 ### tokenPricingPolicy
 
-Token cost for routers in front of priced providers. With datasheet, servtuner run fetches the pricing datasheet once and stores it in the bundle; the analysis prices only from that copy. With manual, the prices are given here (a private API no datasheet lists).
+Token cost for routers in front of priced providers. With datasheet, servtuner run fetches the pricing datasheet at the start of the run and stores it in the bundle; the analysis prices only from that copy. With manual, the prices are given here (a private API no datasheet lists).
 
 | Field             | Type                                                       | Required | Description                                                                                                                                                                                                                                                       |
 | ----------------- | ---------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

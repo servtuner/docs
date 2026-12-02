@@ -8,7 +8,7 @@ editUrl: false
 
 One row of requests.parquet. Optional fields are absent (null in Parquet) when not measured.
 
-Schema file: `schema/json/bundle/request-record.schema.json`. Generated from servtuner commit `eb7993f8f871`.
+Schema file: `schema/json/bundle/request-record.schema.json`. Generated from servtuner commit `850e03b7e1ef`.
 
 ## Top level
 

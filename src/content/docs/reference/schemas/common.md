@@ -8,7 +8,7 @@ editUrl: false
 
 Definitions shared by more than one servtuner schema.
 
-Schema file: `schema/json/common.schema.json`. Generated from servtuner commit `eb7993f8f871`.
+Schema file: `schema/json/common.schema.json`. Generated from servtuner commit `850e03b7e1ef`.
 
 ## Definitions
 
