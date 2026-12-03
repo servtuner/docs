@@ -8,7 +8,7 @@ editUrl: false
 
 manifest.json: written last, so the API never indexes a half-written bundle.
 
-Schema file: `schema/json/bundle/manifest.schema.json`. Generated from servtuner commit `f46cd607c414`.
+Schema file: `schema/json/bundle/manifest.schema.json`. Generated from servtuner commit `802daef76c64`.
 
 ## Top level
 

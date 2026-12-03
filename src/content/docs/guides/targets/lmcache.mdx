@@ -11,7 +11,7 @@ sidebar:
 
 - A vLLM 0.34 attached to an LMCache 0.5.8 server through `--kv-transfer-config` (LMCache's multiprocess server and its `LMCacheMPConnector`).
 - The vLLM prerequisites in [Benchmark vLLM](/guides/targets/vllm/#prerequisites).
-- LMCache's HTTP frontend (`lmcache server --http-port`) reachable from bench.
+- LMCache's HTTP frontend reachable from bench and Prometheus. It listens on 127.0.0.1 by default, so start the server with `--http-host 0.0.0.0` and `--http-port`, and on Kubernetes expose that port on the Service.
 - Prometheus scraping LMCache's metrics, which its frontend serves on `/metrics`. See [Collect LMCache's metrics](#collect-lmcaches-metrics).
 
 ## Configure the target
@@ -35,7 +35,7 @@ target:
   kv_offload:
     type: lmcache
     endpoint: http://vllm.inference.svc:8080
-    auth:
+    auth: # when the server has --api-key-file
       secretRef: { name: lmcache-key, key: token }
     tls: { enabled: false }
 engine: { type: loadgen }
@@ -58,18 +58,22 @@ prometheus:
   catalogs: [lmcache]
 ```
 
-- **Submit the file in New run**, or run `servtuner run --spec vllm-lmcache.yaml`. A saved target does not hold `kv_offload` yet.
 - **`kv_offload.endpoint`** is LMCache's HTTP frontend, not the request port vLLM connects to.
 - **Size the pool over the GPU's KV cache.** LMCache only helps when vLLM evicts what the workload reuses. Make `groups` × `tokens` larger than the KV cache in tokens, and smaller than LMCache's memory tier. See [measuring a cache](/concepts/workloads/#measuring-a-cache).
 - **Start vLLM with `--enable-prompt-tokens-details`** to get each request's cached prompt tokens, LMCache's included, in `requests.parquet` (`cached_input_tokens`).
+
+## Run it
+
+Submit the file in **New run**, or run `servtuner run --spec vllm-lmcache.yaml`. A saved target does not hold `kv_offload` yet.
 
 ## Collect LMCache's metrics
 
 LMCache serves its metrics on its frontend's port, and servtuner's `lmcache` catalog finds them with the run's selector, so they must carry the vLLM target's job, namespace and pod labels.
 
-- **In the same pod as vLLM:** annotate the pod with `servtuner.dev/lmcache-metrics-port` (the frontend's `--http-port`) and `servtuner.dev/metrics-port` (vLLM's port). The `servtuner-targets-lmcache` job in the [Prometheus snippet](/deployment/prometheus/) scrapes it under the vLLM job's labels. Without `servtuner.dev/metrics-port`, the main job scrapes every port, LMCache's included, and drops its series.
-- **Outside Kubernetes:** add LMCache's frontend to the `servtuner-external` job with the same labels as vLLM.
-- **With a key:** a frontend started with `--api-key-file` needs the key on `/metrics` too, so give the scrape job an `authorization` block.
+- **In the same pod as vLLM:** the pod keeps its `servtuner.dev/scrape: 'true'` label, and gains two annotations: `servtuner.dev/lmcache-metrics-port` (the frontend's `--http-port`) and `servtuner.dev/metrics-port` (vLLM's port). The `servtuner-targets-lmcache` job in `deploy/prometheus/servtuner-targets.values.yaml` (see [Prometheus](/deployment/prometheus/)) scrapes the frontend under the vLLM job's labels. Without `servtuner.dev/metrics-port`, the main job scrapes every port, LMCache's included, and drops its series. A frontend with a key needs an `authorization` block on that job.
+- **Outside Kubernetes:** add LMCache's frontend to the `servtuner-external` job with the same labels as vLLM. A frontend with a key needs a job of its own, with the `authorization` block and its `job` label relabelled to `servtuner-external`: a block on the shared job would send LMCache's key to vLLM too.
+
+A frontend started with `--api-key-file` needs the key on `/metrics` as well as on its other pages.
 
 ## What servtuner reads
 
@@ -77,14 +81,14 @@ The target snapshot (`target/snapshot-pre.json` and `snapshot-post.json`) gains 
 
 | Part        | From                                                                                             | Holds                                                                                                                                                                                                    |
 | ----------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `connector` | vLLM's `--kv-transfer-config` in the container's arguments, or `/server_info` in vLLM's dev mode | The connector, its module (LMCache's own or the copy vLLM vendors), its role, the server it reaches, and its tuning settings. Never where the server is listening or its auto-start arguments            |
+| `connector` | vLLM's `--kv-transfer-config` in the container's arguments, or `/server_info` in vLLM's dev mode | The connector, its module (LMCache's own or the copy vLLM vendors), its role, the server it reaches (`endpoint`), and its tuning settings (`options`, an allowlist: never auto-start arguments)          |
 | `server`    | LMCache's `/version`, `/config`, `/config/adapters` and `/status`                                | The version, negotiated chunk size, transfer mode, eviction policy, memory tier capacity and use, storage tier types, the engines registered with their KV bytes per token, and an allowlist of settings |
 
-servtuner never calls LMCache's `/env`, and copies no paths, hosts, key files or storage adapter settings, which can hold credentials. A frontend that can't be read leaves `server_absent_reason` in the snapshot, and the run carries on. `environment.json` records the frontend's connection as `transport.kv_offload`.
+servtuner never calls LMCache's `/env`. `server.config` is an allowlist of settings: it holds no paths, hosts, key files or storage adapter settings, which can hold credentials. The container's arguments, `--kv-transfer-config` among them, stay in the snapshot's pod section as every argument does. A frontend that can't be read leaves `server_absent_reason` in the snapshot, and the run carries on. `environment.json` records the frontend's connection as `transport.kv_offload`.
 
 ## Where prompt tokens came from
 
-vLLM 0.34 counts every prompt token by source. `analysis.json` turns that into `prompt_token_sources`, for each usable stage and for the run:
+vLLM 0.34 counts every prompt token by source. `analysis.json` turns that into `prompt_token_sources`, for each usable, not low-resolution stage whose server counted prompt tokens, and for the run:
 
 | Field                                                 | Is                                                                           |
 | ----------------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -94,9 +98,9 @@ vLLM 0.34 counts every prompt token by source. `analysis.json` turns that into `
 | `kv_offload_share`                                    | Loaded through the connector, from LMCache                                   |
 | `kv_offload_memory_share`, `kv_offload_storage_share` | `kv_offload_share` split between LMCache's memory tier and its storage tiers |
 
-The first three add up to 1. The tier split needs the `lmcache` catalog. It uses LMCache's own hit counters, which count at lookup rather than at prefill, so they set the proportion of the split, not its size. The counters are read inside each stage, trimmed by one mean end-to-end time at each end, so tokens from warmup or priming don't count.
+The three shares add up to 1, and the two tier shares to `kv_offload_share`. The tier split needs the `lmcache` catalog and appears only where LMCache served tokens. It uses LMCache's own hit counters, which count at lookup rather than at prefill, so they set the proportion of the split, not its size. The counters are read inside each stage, trimmed by one mean end-to-end time at each end, so tokens from warmup or priming don't count.
 
-With a cache that is still filling, a stage measures a different system: the [steady-state check](/results/trust/) excludes such stages.
+The [steady-state check](/results/trust/) excludes leading stages where vLLM's own prefix cache was still filling. It reads vLLM's prefix-cache counters only, so it does not see LMCache's memory tier filling: prime the run, and size the tier to hold the pool.
 
 ## Read the advisor
 

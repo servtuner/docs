@@ -8,19 +8,20 @@ editUrl: false
 
 analysis.json: data quality gate, per-stage client aggregates and the capacity model. Recomputable from the raw files by servtuner analyze.
 
-Schema file: `schema/json/bundle/analysis.schema.json`. Generated from servtuner commit `f46cd607c414`.
+Schema file: `schema/json/bundle/analysis.schema.json`. Generated from servtuner commit `802daef76c64`.
 
 ## Top level
 
-| Field                 | Type                                                                   | Required | Description                                                                                                                                                                                                         |
-| --------------------- | ---------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `analyzer_version`    | `string`                                                               | Yes      |                                                                                                                                                                                                                     |
-| `hardware_profile_id` | `string`                                                               | No       | The hardware profile the results are scoped to: hardware\_profile's id.                                                                                                                                             |
-| `hardware_profile`    | [hardwareProfile](/reference/schemas/target-snapshot/#hardwareprofile) | No       | The hardware the results are scoped to: the target's profile from the snapshot, or, for a target outside Kubernetes, one built from the RunSpec's target.hardware (hardware\_source). Absent when neither is known. |
-| `hardware_source`     | `"captured"`, `"declared"`                                             | No       | Where hardware\_profile came from: captured from the Kubernetes nodes the target runs on, or declared in the RunSpec.                                                                                               |
-| `quality`             | [runQuality](/reference/schemas/analysis/#runquality)                  | Yes      |                                                                                                                                                                                                                     |
-| `stages`              | array of [stageAggregate](/reference/schemas/analysis/#stageaggregate) | Yes      |                                                                                                                                                                                                                     |
-| `capacity`            | [capacityModel](/reference/schemas/analysis/#capacitymodel)            | Yes      |                                                                                                                                                                                                                     |
+| Field                  | Type                                                                   | Required | Description                                                                                                                                                                                                         |
+| ---------------------- | ---------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `analyzer_version`     | `string`                                                               | Yes      |                                                                                                                                                                                                                     |
+| `hardware_profile_id`  | `string`                                                               | No       | The hardware profile the results are scoped to: hardware\_profile's id.                                                                                                                                             |
+| `hardware_profile`     | [hardwareProfile](/reference/schemas/target-snapshot/#hardwareprofile) | No       | The hardware the results are scoped to: the target's profile from the snapshot, or, for a target outside Kubernetes, one built from the RunSpec's target.hardware (hardware\_source). Absent when neither is known. |
+| `hardware_source`      | `"captured"`, `"declared"`                                             | No       | Where hardware\_profile came from: captured from the Kubernetes nodes the target runs on, or declared in the RunSpec.                                                                                               |
+| `quality`              | [runQuality](/reference/schemas/analysis/#runquality)                  | Yes      |                                                                                                                                                                                                                     |
+| `stages`               | array of [stageAggregate](/reference/schemas/analysis/#stageaggregate) | Yes      |                                                                                                                                                                                                                     |
+| `prompt_token_sources` | [promptTokenSources](/reference/schemas/analysis/#prompttokensources)  | No       | Where the run's prompt tokens came from, over every stage that has its own prompt\_token\_sources.                                                                                                                  |
+| `capacity`             | [capacityModel](/reference/schemas/analysis/#capacitymodel)            | Yes      |                                                                                                                                                                                                                     |
 
 ## Definitions
 
@@ -143,6 +144,7 @@ Percentiles with bootstrap confidence intervals; the value of each is in seconds
 | `total_tokens_per_second`  | `number`                                                                 | No       | ≥ 0                                         |
 | `slo_results`              | array of [sloResult](/reference/schemas/analysis/#sloresult)             | No       |                                             |
 | `response_time_split`      | [responseTimeSplit](/reference/schemas/analysis/#responsetimesplit)      | No       |                                             |
+| `prompt_token_sources`     | [promptTokenSources](/reference/schemas/analysis/#prompttokensources)    | No       |                                             |
 
 ### responseTimeSplit
 
@@ -155,6 +157,19 @@ Where a stage's mean end-to-end time went, in seconds: the server's queue, prefi
 | `prefill_mean_seconds` | `number` | Yes      | ≥ 0                                                                       |
 | `decode_mean_seconds`  | `number` | Yes      | ≥ 0                                                                       |
 | `other_mean_seconds`   | `number` | Yes      |                                                                           |
+
+### promptTokenSources
+
+Where prompt tokens came from, from vLLM's prompt\_tokens\_by\_source counter (absent on a vLLM that does not export it, and on other servers): gpu\_cache\_share from vLLM's own prefix cache in GPU memory, kv\_offload\_share loaded through a KV connector (LMCache), recomputed\_share prefilled on the GPU. The three add up to 1. When the run collected the lmcache catalog and LMCache served tokens in the window, kv\_offload\_share is split by LMCache's own hit counters into kv\_offload\_memory\_share (its memory tier) and kv\_offload\_storage\_share (its storage tiers), which add up to kv\_offload\_share. On a stage, the counters are read between the first and last scrapes inside the stage trimmed by one mean end-to-end time at each end, so nothing from the phase before counts; present for a usable, not low-resolution stage whose server counted prompt tokens. On the run, it covers the same windows of every such stage.
+
+| Field                      | Type     | Required | Description                                               |
+| -------------------------- | -------- | -------- | --------------------------------------------------------- |
+| `prompt_tokens`            | `number` | Yes      | Prompt tokens the server counted in the windows read. ≥ 0 |
+| `gpu_cache_share`          | `number` | Yes      | ≥ 0; ≤ 1                                                  |
+| `kv_offload_share`         | `number` | Yes      | ≥ 0; ≤ 1                                                  |
+| `kv_offload_memory_share`  | `number` | No       | ≥ 0; ≤ 1                                                  |
+| `kv_offload_storage_share` | `number` | No       | ≥ 0; ≤ 1                                                  |
+| `recomputed_share`         | `number` | Yes      | ≥ 0; ≤ 1                                                  |
 
 ### sloMaxRps
 

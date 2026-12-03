@@ -8,7 +8,7 @@ editUrl: false
 
 environment.json: what ran the benchmark and how each hop was secured.
 
-Schema file: `schema/json/bundle/environment.schema.json`. Generated from servtuner commit `f46cd607c414`.
+Schema file: `schema/json/bundle/environment.schema.json`. Generated from servtuner commit `802daef76c64`.
 
 ## Top level
 
@@ -58,9 +58,10 @@ Type: `"1.1"`, `"2"`
 
 How every hop used by this run was secured. A hop that was not used is omitted. Bundle format version 1 recorded a mode string per hop (mtls, tls or platform); readers upgrade it when they load such a bundle.
 
-| Field          | Type                                                    | Required | Description |
-| -------------- | ------------------------------------------------------- | -------- | ----------- |
-| `target`       | [hopTransport](/reference/schemas/common/#hoptransport) | Yes      |             |
-| `prometheus`   | [hopTransport](/reference/schemas/common/#hoptransport) | No       |             |
-| `api`          | [hopTransport](/reference/schemas/common/#hoptransport) | No       |             |
-| `object_store` | [hopTransport](/reference/schemas/common/#hoptransport) | No       |             |
+| Field          | Type                                                    | Required | Description                                                                      |
+| -------------- | ------------------------------------------------------- | -------- | -------------------------------------------------------------------------------- |
+| `target`       | [hopTransport](/reference/schemas/common/#hoptransport) | Yes      |                                                                                  |
+| `prometheus`   | [hopTransport](/reference/schemas/common/#hoptransport) | No       |                                                                                  |
+| `api`          | [hopTransport](/reference/schemas/common/#hoptransport) | No       |                                                                                  |
+| `object_store` | [hopTransport](/reference/schemas/common/#hoptransport) | No       |                                                                                  |
+| `kv_offload`   | [hopTransport](/reference/schemas/common/#hoptransport) | No       | The KV offload layer's HTTP frontend (target.kv\_offload), read by the snapshot. |
