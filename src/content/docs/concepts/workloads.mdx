@@ -80,6 +80,18 @@ Every request sets `max_tokens` to its sampled output target. What happens next 
 - **Cache reuse.** A longer cut starts with every shorter one. Warmup requests, sized before calibration, share their first bytes with the stage requests, and stage requests at one ratio share the whole prefix byte for byte, so the server can cache it.
 - **Before 0.1.1.** A group's prefix was sized once, at its first use, and kept for the run. Groups first used before calibration kept a shorter prefix: against servtuner's mock server, `agent-prefix` came out about 5% under its 2,048 tokens, and 1% over with 0.1.1. The fix changed the workload hash of shared-prefix workloads only, so runs from before and after it are not compared.
 
+### Measuring a cache
+
+A prefix cache serves a shared prefix only after a request has filled it, so a cache that starts empty measures differently from one that is full. servtuner measures caches at steady state by default.
+
+- **Priming.** With `load.prime: auto` (the default), loadgen sends each prefix group once after warmup, with `max_tokens` 1, at the first stage's rate. The first stage starts when they have all finished. Priming requests are warmup rows in a phase named `prime`, and `phases.json` records how many groups were primed. A group that failed met the first stage cold.
+- **Runs never share a cache.** Every prompt starts with the run tag, so a later run never hits what an earlier one cached, and servtuner never needs to clear a cache. Priming is what fills it.
+- **The steady-state check.** With an LRU cache and a fixed pool of prefixes, every stage of a rate ladder should hit about the same share of prompt tokens. Leading stages whose hit share trails the median of the stages after the first by more than 15 points met a cache that was still filling. They are excluded with `cache_not_steady`, and when fewer than two counted stages remain, the run is left out of comparisons. The check needs the server's prefix-cache counters (vLLM's, or SGLang's cached prompt tokens).
+- **Cold start.** To measure an empty cache on purpose, set `load.prime: off` and `load.warmup: 0s`. Compare such a run only with other cold-start runs.
+- **Sizing the pool.** A pool that fits in the GPU's KV cache measures the cache's best case. To see eviction, or whether a KV offload layer such as LMCache helps, make the pool larger than the cache: `groups` × `tokens` above the KV cache in tokens. vLLM rule [V13](/guides/targets/vllm/#read-the-advisor) fires when it is.
+
+Only loadgen primes, and not in a sharded run (`engine.shards` above 1).
+
 ## Conversations
 
 `workload.conversation` builds multi-turn chat. `turns` is the conversation length and `concurrent`, 64 by default, is how many conversations interleave.

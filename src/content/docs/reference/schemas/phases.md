@@ -8,7 +8,7 @@ editUrl: false
 
 phases.json: exact UTC windows of warmup, each stage and cooldown.
 
-Schema file: `schema/json/bundle/phases.schema.json`. Generated from servtuner commit `eb7993f8f871`.
+Schema file: `schema/json/bundle/phases.schema.json`. Generated from servtuner commit `f46cd607c414`.
 
 ## Top level
 
@@ -16,6 +16,7 @@ Schema file: `schema/json/bundle/phases.schema.json`. Generated from servtuner c
 | ----------------- | ---------------------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `phases`          | array of [phase](/reference/schemas/phases/#phase)                           | Yes      |                                                                                                                                                                                                                                                                 |
 | `scrape_warnings` | array of [scrapeWarning](/reference/schemas/phases/#scrapewarning)           | No       | Relevant Prometheus scrape roles that have no job, found when the scrape interval was resolved (the structured form of the text warning servtuner validate prints). The run still ran; series of that role may be missing or scraped more slowly than reported. |
+| `prime`           | `object`                                                                     | No       | The priming phase's outcome, present when the run primed (load.prime): how many shared prefix groups it had to send and how many were answered without error. A group that failed, was shed or was never sent met the first stage cold.                         |
 | `warnings`        | array of [stageLengthWarning](/reference/schemas/phases/#stagelengthwarning) | No       | Stage-length rule violations found by servtuner validate. The run still ran; the analyzer marks the affected stages.                                                                                                                                            |
 
 ## Definitions
@@ -65,11 +66,11 @@ Type: `"warmup"`, `"stage"`, `"cooldown"`
 
 ### phase
 
-| Field         | Type                                                    | Required | Description                                 |
-| ------------- | ------------------------------------------------------- | -------- | ------------------------------------------- |
-| `name`        | `string`                                                | Yes      | warmup, stage-&lt;index&gt;, or cooldown.   |
-| `kind`        | [phaseKind](/reference/schemas/phases/#phasekind)       | Yes      |                                             |
-| `stage_index` | `integer`                                               | No       | Zero-based; present when kind is stage. ≥ 0 |
-| `offered_rps` | `number`                                                | No       | &gt; 0                                      |
-| `start`       | [utcTimestamp](/reference/schemas/common/#utctimestamp) | Yes      |                                             |
-| `end`         | [utcTimestamp](/reference/schemas/common/#utctimestamp) | Yes      |                                             |
+| Field         | Type                                                    | Required | Description                                                                                  |
+| ------------- | ------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------- |
+| `name`        | `string`                                                | Yes      | warmup, prime (kind warmup: each shared prefix sent once), stage-&lt;index&gt;, or cooldown. |
+| `kind`        | [phaseKind](/reference/schemas/phases/#phasekind)       | Yes      |                                                                                              |
+| `stage_index` | `integer`                                               | No       | Zero-based; present when kind is stage. ≥ 0                                                  |
+| `offered_rps` | `number`                                                | No       | &gt; 0                                                                                       |
+| `start`       | [utcTimestamp](/reference/schemas/common/#utctimestamp) | Yes      |                                                                                              |
+| `end`         | [utcTimestamp](/reference/schemas/common/#utctimestamp) | Yes      |                                                                                              |

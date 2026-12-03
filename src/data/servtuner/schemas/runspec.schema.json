@@ -253,6 +253,62 @@
           },
           "default": []
         },
+        "kv_offload": {
+          "$ref": "#/definitions/kvOffload"
+        },
+        "tls": {
+          "$ref": "#/definitions/tls"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "not": {
+              "properties": {
+                "type": {
+                  "const": "vllm"
+                }
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": ["kv_offload"]
+            }
+          }
+        }
+      ]
+    },
+    "kvOffloadType": {
+      "description": "lmcache: an LMCache server (lmcache server) that vLLM reaches through LMCacheMPConnector.",
+      "type": "string",
+      "enum": ["lmcache"]
+    },
+    "kvOffload": {
+      "description": "A KV cache offload layer the target's vLLM attaches to (LMCache, through --kv-transfer-config). servtuner reads the layer's version, configuration and status from its HTTP frontend into the target snapshot; its metrics come from Prometheus. Only on a vllm target (not on a vllm upstream behind a router). servtuner never clears the layer's cache: runs salt their prompts, so one run never hits another's entries.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "endpoint", "tls"],
+      "properties": {
+        "type": {
+          "$ref": "#/definitions/kvOffloadType"
+        },
+        "endpoint": {
+          "description": "The layer's HTTP frontend (lmcache server --http-host and --http-port), not the request port vLLM connects to.",
+          "type": "string",
+          "pattern": "^https?://"
+        },
+        "auth": {
+          "description": "The frontend's bearer key (lmcache server --api-key-file), when it has one. A reference by name; the value is never in the RunSpec.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["secretRef"],
+          "properties": {
+            "secretRef": {
+              "$ref": "#/definitions/secretKeyRef"
+            }
+          }
+        },
         "tls": {
           "$ref": "#/definitions/tls"
         }
@@ -431,6 +487,12 @@
           "description": "Excluded from summaries, kept in raw data.",
           "$ref": "common.schema.json#/definitions/duration",
           "default": "30s"
+        },
+        "prime": {
+          "description": "Priming, for a workload whose prompts share prefixes (dataset.shared_prefix), so a cache is measured at steady state instead of while it fills. auto: after warmup, send each prefix group once, with max_tokens 1, at the first stage's rate, and start the first stage when they have all finished; they are warmup rows and the phase is named prime. off: no priming, for measuring a cold start (set warmup to 0s as well for an empty cache). Runs never share a prefix (their prompts are salted per run), so priming is what fills a cache, never an earlier run. Only the loadgen engine primes, and not yet in a sharded run (engine.shards above 1: the shards would need a common end to priming); a workload without shared_prefix has nothing to prime. phases.json records how many prefixes were primed.",
+          "type": "string",
+          "enum": ["auto", "off"],
+          "default": "auto"
         },
         "pacing": {
           "description": "How requests are spaced inside a stage. profile says how stages are generated; pacing says how arrivals are scheduled. constant: evenly spaced at the stage rate. poisson: exponential gaps with the stage rate as mean. linear: the rate ramps from the previous stage's rate to this stage's rate across the stage; stage 0 has no previous stage and holds its rate. sine: the rate oscillates around the stage rate; requires sine.",
@@ -987,7 +1049,7 @@
       }
     },
     "tokenPricingPolicy": {
-      "description": "Token cost for routers in front of priced providers. With datasheet, servtuner run fetches the pricing datasheet once and stores it in the bundle; the analysis prices only from that copy. With manual, the prices are given here (a private API no datasheet lists).",
+      "description": "Token cost for routers in front of priced providers. With datasheet, servtuner run fetches the pricing datasheet at the start of the run and stores it in the bundle; the analysis prices only from that copy. With manual, the prices are given here (a private API no datasheet lists).",
       "type": "object",
       "additionalProperties": false,
       "properties": {
