@@ -8,13 +8,13 @@ editUrl: false
 
 Every serve flag of one model server (vLLM or SGLang) that is a knob (one value, not one servtuner sets itself), with its description, type, default and limits taken from the server's own source at the pinned version. servtuner knobs \[--server sglang\] prints it from the catalogs it embeds; the api serves it at GET /knobs\[?server=sglang\].
 
-Schema file: `schema/json/knob-catalog.schema.json`. Generated from servtuner commit `eb7993f8f871`.
+Schema file: `schema/json/knob-catalog.schema.json`. Generated from servtuner commit `f46cd607c414`.
 
 ## Top level
 
 | Field         | Type                                                                         | Required | Description                                                                                                                                                                                                                                          |
 | ------------- | ---------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `server`      | `"vllm"`, `"sglang"`                                                         | Yes      | The model server the catalog describes.                                                                                                                                                                                                              |
+| `server`      | [knobCatalogServer](/reference/schemas/knob-catalog/#knobcatalogserver)      | Yes      |                                                                                                                                                                                                                                                      |
 | `version`     | `string`                                                                     | Yes      | The server release the catalog was read from.                                                                                                                                                                                                        |
 | `commit`      | `string`                                                                     | Yes      | The server's source commit at that release. pattern `^[0-9a-f]{40}$`                                                                                                                                                                                 |
 | `knobs`       | array of [knobDescription](/reference/schemas/knob-catalog/#knobdescription) | Yes      |                                                                                                                                                                                                                                                      |
@@ -22,24 +22,30 @@ Schema file: `schema/json/knob-catalog.schema.json`. Generated from servtuner co
 
 ## Definitions
 
+### knobCatalogServer
+
+The model server the catalog describes. lmcache: the LMCache server's flags (lmcache.&lt;field&gt;) and the settings vLLM's LMCache connector reads from kv\_connector\_extra\_config (lmcache.mp.&lt;key&gt;, which have no flag).
+
+Type: `"vllm"`, `"sglang"`, `"lmcache"`
+
 ### knobDescription
 
-| Field            | Type                                                      | Required | Description                                                                                                                                                     |
-| ---------------- | --------------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`           | `string`                                                  | Yes      | The knob's name: &lt;server&gt;.&lt;the server's field name&gt;, as vllm.max\_num\_seqs or sglang.mem\_fraction\_static. pattern `^(vllm\|sglang)\.[a-z0-9_]+$` |
-| `label`          | `string`                                                  | Yes      | A short name for people ("Max sequences"), never the flag.                                                                                                      |
-| `flag`           | `string`                                                  | Yes      | vLLM's long flag; empty for a field set through --compilation-config.                                                                                           |
-| `aliases`        | array of `string`                                         | No       | Default: `[]`.                                                                                                                                                  |
-| `negative_flags` | array of `string`                                         | No       | The spellings that turn a boolean off (--no-x, --disable-x). Default: `[]`.                                                                                     |
-| `group`          | `string`                                                  | Yes      | vLLM's argument group, the config class the field belongs to.                                                                                                   |
-| `kind`           | [knobKind](/reference/schemas/knob-catalog/#knobkind)     | Yes      |                                                                                                                                                                 |
-| `default`        | `any`                                                     | No       | vLLM's argparse default; null when vLLM decides at start-up.                                                                                                    |
-| `choices`        | `array or null`                                           | No       | The values vLLM accepts, when it enforces a closed set. Default: `null`.                                                                                        |
-| `suggestions`    | `array or null`                                           | No       | Known values vLLM lists without enforcing them. Default: `null`.                                                                                                |
-| `help`           | `string`                                                  | Yes      | vLLM's own description of the field, as written in its source.                                                                                                  |
-| `limits`         | [knobLimits](/reference/schemas/knob-catalog/#knoblimits) | No       |                                                                                                                                                                 |
-| `built_in`       | `boolean`                                                 | Yes      | servtuner labels it and also reads it from a running target's /server\_info; every listed knob can be deployed, captured and tuned.                             |
-| `tuned_as_range` | `boolean`                                                 | Yes      | A search space may give it as min and max instead of values: the tuning advisors move it (servtuner propose).                                                   |
+| Field            | Type                                                      | Required | Description                                                                                                                                                                                   |
+| ---------------- | --------------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`           | `string`                                                  | Yes      | The knob's name: &lt;server&gt;.&lt;the server's field name&gt;, as vllm.max\_num\_seqs or sglang.mem\_fraction\_static. pattern `^((vllm\|sglang)\.[a-z0-9_]+\|lmcache\.(mp\.)?[a-z0-9_]+)$` |
+| `label`          | `string`                                                  | Yes      | A short name for people ("Max sequences"), never the flag.                                                                                                                                    |
+| `flag`           | `string`                                                  | Yes      | The server's long flag; empty for a field set through vLLM's --compilation-config or LMCache's connector settings (kv\_connector\_extra\_config).                                             |
+| `aliases`        | array of `string`                                         | No       | Default: `[]`.                                                                                                                                                                                |
+| `negative_flags` | array of `string`                                         | No       | The spellings that turn a boolean off (--no-x, --disable-x). Default: `[]`.                                                                                                                   |
+| `group`          | `string`                                                  | Yes      | vLLM's argument group, the config class the field belongs to.                                                                                                                                 |
+| `kind`           | [knobKind](/reference/schemas/knob-catalog/#knobkind)     | Yes      |                                                                                                                                                                                               |
+| `default`        | `any`                                                     | No       | vLLM's argparse default; null when vLLM decides at start-up.                                                                                                                                  |
+| `choices`        | `array or null`                                           | No       | The values vLLM accepts, when it enforces a closed set. Default: `null`.                                                                                                                      |
+| `suggestions`    | `array or null`                                           | No       | Known values vLLM lists without enforcing them. Default: `null`.                                                                                                                              |
+| `help`           | `string`                                                  | Yes      | vLLM's own description of the field, as written in its source.                                                                                                                                |
+| `limits`         | [knobLimits](/reference/schemas/knob-catalog/#knoblimits) | No       |                                                                                                                                                                                               |
+| `built_in`       | `boolean`                                                 | Yes      | servtuner labels it and also reads it from a running target's /server\_info; every listed knob can be deployed, captured and tuned.                                                           |
+| `tuned_as_range` | `boolean`                                                 | Yes      | A search space may give it as min and max instead of values: the tuning advisors move it (servtuner propose).                                                                                 |
 
 ### knobKind
 

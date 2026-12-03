@@ -8,7 +8,7 @@ editUrl: false
 
 analysis.json: data quality gate, per-stage client aggregates and the capacity model. Recomputable from the raw files by servtuner analyze.
 
-Schema file: `schema/json/bundle/analysis.schema.json`. Generated from servtuner commit `eb7993f8f871`.
+Schema file: `schema/json/bundle/analysis.schema.json`. Generated from servtuner commit `f46cd607c414`.
 
 ## Top level
 
@@ -30,9 +30,9 @@ Type: `"good"`, `"degraded"`, `"unusable"`
 
 ### qualityIssueCode
 
-The data quality checks.
+The data quality checks. cache\_not\_steady: a shared-prefix run whose first usable stage hit the prefix cache far less than the later ones, so the cache was still filling and the stages measured different caches; the run is excluded from comparisons.
 
-Type: `"achieved_rps_low"`, `"send_lag_high"`, `"client_bound"`, `"target_saturated"`, `"target_stalled"`, `"low_resolution"`, `"config_drift"`, `"knob_mismatch"`, `"insufficient_samples"`, `"catalog_missing"`, `"series_gaps"`, `"knob_unverified"`, `"oom_restart"`, `"burst_stage"`, `"stream_batched"`
+Type: `"achieved_rps_low"`, `"send_lag_high"`, `"client_bound"`, `"target_saturated"`, `"target_stalled"`, `"low_resolution"`, `"config_drift"`, `"knob_mismatch"`, `"insufficient_samples"`, `"catalog_missing"`, `"series_gaps"`, `"knob_unverified"`, `"oom_restart"`, `"burst_stage"`, `"stream_batched"`, `"cache_not_steady"`
 
 ### qualityIssue
 
@@ -142,6 +142,19 @@ Percentiles with bootstrap confidence intervals; the value of each is in seconds
 | `output_tokens_per_second` | `number`                                                                 | No       | ≥ 0                                         |
 | `total_tokens_per_second`  | `number`                                                                 | No       | ≥ 0                                         |
 | `slo_results`              | array of [sloResult](/reference/schemas/analysis/#sloresult)             | No       |                                             |
+| `response_time_split`      | [responseTimeSplit](/reference/schemas/analysis/#responsetimesplit)      | No       |                                             |
+
+### responseTimeSplit
+
+Where a stage's mean end-to-end time went, in seconds: the server's queue, prefill and decode means (vLLM's request-phase histograms, sum over count in the stage) and other, the rest of the client's mean end-to-end time (network, tokenization, a router, the HTTP server). Means, because means add up and percentiles do not, so comparing two runs' splits attributes a change in mean end-to-end time to each part. The client groups requests by when they were scheduled and the server's counters by when they finished, so the server means are read over the stage trimmed by one mean end-to-end time at each end; a stage whose queue keeps growing still leans its queue share into other. Present for a usable, not low-resolution stage whose server reported the three phases for about as many requests as the client saw succeed (aborted requests, a router answering itself or other traffic would break that); other can be slightly negative.
+
+| Field                  | Type     | Required | Description                                                               |
+| ---------------------- | -------- | -------- | ------------------------------------------------------------------------- |
+| `e2e_mean_seconds`     | `number` | Yes      | The client's mean end-to-end time of the stage's successful requests. ≥ 0 |
+| `queue_mean_seconds`   | `number` | Yes      | ≥ 0                                                                       |
+| `prefill_mean_seconds` | `number` | Yes      | ≥ 0                                                                       |
+| `decode_mean_seconds`  | `number` | Yes      | ≥ 0                                                                       |
+| `other_mean_seconds`   | `number` | Yes      |                                                                           |
 
 ### sloMaxRps
 

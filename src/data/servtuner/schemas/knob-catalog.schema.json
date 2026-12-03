@@ -8,9 +8,7 @@
   "required": ["server", "version", "commit", "knobs", "other_flags"],
   "properties": {
     "server": {
-      "description": "The model server the catalog describes.",
-      "type": "string",
-      "enum": ["vllm", "sglang"]
+      "$ref": "#/definitions/knobCatalogServer"
     },
     "version": {
       "description": "The server release the catalog was read from.",
@@ -38,6 +36,11 @@
     }
   },
   "definitions": {
+    "knobCatalogServer": {
+      "description": "The model server the catalog describes. lmcache: the LMCache server's flags (lmcache.<field>) and the settings vLLM's LMCache connector reads from kv_connector_extra_config (lmcache.mp.<key>, which have no flag).",
+      "type": "string",
+      "enum": ["vllm", "sglang", "lmcache"]
+    },
     "knobDescription": {
       "title": "KnobDescription",
       "type": "object",
@@ -47,7 +50,7 @@
         "name": {
           "description": "The knob's name: <server>.<the server's field name>, as vllm.max_num_seqs or sglang.mem_fraction_static.",
           "type": "string",
-          "pattern": "^(vllm|sglang)\\.[a-z0-9_]+$"
+          "pattern": "^((vllm|sglang)\\.[a-z0-9_]+|lmcache\\.(mp\\.)?[a-z0-9_]+)$"
         },
         "label": {
           "description": "A short name for people (\"Max sequences\"), never the flag.",
@@ -55,7 +58,7 @@
           "minLength": 1
         },
         "flag": {
-          "description": "vLLM's long flag; empty for a field set through --compilation-config.",
+          "description": "The server's long flag; empty for a field set through vLLM's --compilation-config or LMCache's connector settings (kv_connector_extra_config).",
           "type": "string"
         },
         "aliases": {

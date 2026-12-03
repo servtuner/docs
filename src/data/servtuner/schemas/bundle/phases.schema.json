@@ -20,6 +20,22 @@
         "$ref": "#/definitions/scrapeWarning"
       }
     },
+    "prime": {
+      "description": "The priming phase's outcome, present when the run primed (load.prime): how many shared prefix groups it had to send and how many were answered without error. A group that failed, was shed or was never sent met the first stage cold.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["groups", "primed"],
+      "properties": {
+        "groups": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "primed": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
     "warnings": {
       "description": "Stage-length rule violations found by servtuner validate. The run still ran; the analyzer marks the affected stages.",
       "type": "array",
@@ -160,7 +176,7 @@
       "required": ["name", "kind", "start", "end"],
       "properties": {
         "name": {
-          "description": "warmup, stage-<index>, or cooldown.",
+          "description": "warmup, prime (kind warmup: each shared prefix sent once), stage-<index>, or cooldown.",
           "type": "string",
           "minLength": 1
         },

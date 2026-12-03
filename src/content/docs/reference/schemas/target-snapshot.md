@@ -8,7 +8,7 @@ editUrl: false
 
 target/snapshot-pre.json and target/snapshot-post.json: the target workload and each upstream, read-only, before and after the load. The two files share this schema and differ in phase.
 
-Schema file: `schema/json/bundle/target-snapshot.schema.json`. Generated from servtuner commit `eb7993f8f871`.
+Schema file: `schema/json/bundle/target-snapshot.schema.json`. Generated from servtuner commit `f46cd607c414`.
 
 ## Top level
 
@@ -102,11 +102,77 @@ HorizontalPodAutoscaler of the workload. min\_replicas &lt;= max\_replicas is no
 
 What the workload reports about itself.
 
-| Field          | Type              | Required | Description                                                                                                    |
-| -------------- | ----------------- | -------- | -------------------------------------------------------------------------------------------------------------- |
-| `version`      | `string`          | No       | As the workload reports it, for example vLLM /version.                                                         |
-| `models`       | array of `string` | No       | Model ids from /v1/models.                                                                                     |
-| `cache_config` | map of `string`   | No       | vLLM cache\_config\_info labels, or SGLang's KV pool from /server\_info (max\_total\_num\_tokens, page\_size). |
+| Field          | Type                                                               | Required | Description                                                                                                    |
+| -------------- | ------------------------------------------------------------------ | -------- | -------------------------------------------------------------------------------------------------------------- |
+| `version`      | `string`                                                           | No       | As the workload reports it, for example vLLM /version.                                                         |
+| `models`       | array of `string`                                                  | No       | Model ids from /v1/models.                                                                                     |
+| `cache_config` | map of `string`                                                    | No       | vLLM cache\_config\_info labels, or SGLang's KV pool from /server\_info (max\_total\_num\_tokens, page\_size). |
+| `kv_offload`   | [kvOffloadInfo](/reference/schemas/target-snapshot/#kvoffloadinfo) | No       |                                                                                                                |
+
+### kvOffloadInfo
+
+The KV cache offload layer the target uses. connector is what vLLM was started with (--kv-transfer-config); server is what the layer reports about itself, when the RunSpec names its frontend (target.kv\_offload) and it answered; server\_absent\_reason says why it is absent otherwise. Exactly one of server and server\_absent\_reason is present when type is lmcache.
+
+| Field                  | Type                                                                   | Required | Description                                                                                  |
+| ---------------------- | ---------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------- |
+| `type`                 | [kvOffloadKind](/reference/schemas/target-snapshot/#kvoffloadkind)     | Yes      |                                                                                              |
+| `connector`            | [kvConnector](/reference/schemas/target-snapshot/#kvconnector)         | No       |                                                                                              |
+| `server`               | [kvOffloadServer](/reference/schemas/target-snapshot/#kvoffloadserver) | No       |                                                                                              |
+| `server_absent_reason` | `string`                                                               | No       | Why server is absent: the RunSpec names no frontend, or reading it failed (with the reason). |
+
+### kvOffloadKind
+
+lmcache: LMCache's connector (LMCacheMPConnector) and server. in\_process: the legacy in-process LMCache connector, recorded but not analysed. other: another KV connector (for example NixlConnector), recorded by its connector only.
+
+Type: `"lmcache"`, `"in_process"`, `"other"`
+
+### kvOffloadMemoryTier
+
+An offload server's memory tier (L1).
+
+| Field            | Type      | Required | Description          |
+| ---------------- | --------- | -------- | -------------------- |
+| `backend`        | `string`  | No       | dram, devdax or gds. |
+| `capacity_bytes` | `integer` | Yes      | ≥ 0                  |
+| `used_bytes`     | `integer` | No       | At capture time. ≥ 0 |
+
+### kvOffloadEngine
+
+An engine registered with an offload server.
+
+| Field                | Type      | Required | Description                                                             |
+| -------------------- | --------- | -------- | ----------------------------------------------------------------------- |
+| `model`              | `string`  | Yes      |                                                                         |
+| `kv_bytes_per_token` | `integer` | No       | cache\_size\_per\_token: turns the memory tier's bytes into tokens. ≥ 1 |
+| `gpu_blocks`         | `integer` | No       | ≥ 0                                                                     |
+| `tokens_per_block`   | `integer` | No       | ≥ 1                                                                     |
+
+### kvConnector
+
+vLLM's --kv-transfer-config, parsed.
+
+| Field         | Type                                              | Required | Description                                                                                                                                                                                                                                                                                                     |
+| ------------- | ------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`        | `string`                                          | Yes      | kv\_connector, for example LMCacheMPConnector.                                                                                                                                                                                                                                                                  |
+| `module_path` | `string`                                          | No       | kv\_connector\_module\_path, when set: the connector LMCache ships. Absent means vLLM loads the copy it vendors, which can lag LMCache's server protocol.                                                                                                                                                       |
+| `role`        | `string`                                          | No       | kv\_role, for example kv\_both.                                                                                                                                                                                                                                                                                 |
+| `endpoint`    | `string`                                          | No       | The LMCache request port the connector reaches (lmcache.mp.host and lmcache.mp.port, or lmcache.mp.server\_urls), as host:port with its scheme.                                                                                                                                                                 |
+| `options`     | map of [knobValue](/reference/runspec/#knobvalue) | No       | The known lmcache.mp.\* keys of kv\_connector\_extra\_config that are settings (an allowlist the snapshot writer holds: transfer mode, lazy offload and its policy, unfull chunks, decode cache, eager prefetch, timeouts), never hosts or credentials. Null values are left out; a list is joined with commas. |
+
+### kvOffloadServer
+
+What an LMCache server reports from its HTTP frontend (/version, /config, /config/adapters, /status).
+
+| Field               | Type                                                                            | Required | Description                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------- | ------------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `version`           | `string`                                                                        | Yes      | /version, for example 0.5.8-g651617ef.                                                                                                                                                                                                                                                                                                                                                       |
+| `chunk_size_tokens` | `integer`                                                                       | No       | The chunk size after the connector negotiated it (/status). ≥ 1                                                                                                                                                                                                                                                                                                                              |
+| `transfer_mode`     | `string`                                                                        | No       | The transfer paths the server accepts (--supported-transfer-mode): lmcache\_driven, engine\_driven or auto.                                                                                                                                                                                                                                                                                  |
+| `eviction_policy`   | `string`                                                                        | No       |                                                                                                                                                                                                                                                                                                                                                                                              |
+| `memory_tier`       | [kvOffloadMemoryTier](/reference/schemas/target-snapshot/#kvoffloadmemorytier)  | No       |                                                                                                                                                                                                                                                                                                                                                                                              |
+| `storage_tiers`     | array of `string`                                                               | No       | The storage adapters (L2), in cascade order: their types only, never their settings, which can hold credentials.                                                                                                                                                                                                                                                                             |
+| `engines`           | array of [kvOffloadEngine](/reference/schemas/target-snapshot/#kvoffloadengine) | No       | The engines registered with the server (/status cache\_context\_meta).                                                                                                                                                                                                                                                                                                                       |
+| `config`            | map of [knobValue](/reference/runspec/#knobvalue)                               | No       | The server's tunable flags as /config reports them, flattened to dotted names (mp.chunk\_size, storage\_manager.l1\_manager\_config.memory\_config.size\_in\_bytes). Only keys on an allowlist the snapshot writer holds are copied, so paths, hosts, key files and storage adapter settings, which can hold credentials, never are. Null values are left out; a list is joined with commas. |
 
 ### hardwareProfile
 

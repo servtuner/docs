@@ -30,6 +30,8 @@ Two more issues don't invalidate a stage but limit what it can say:
 - `low_resolution`: the stage is shorter than `max(10 × scrape interval, 60 s, the time its p95 needs, 10 × mean E2E)`, so server-side statistics are coarse.
 - `insufficient_samples`: a percentile was withheld for want of samples (see [metrics](/concepts/metrics/#percentiles-and-intervals)).
 
+A shared-prefix run has one more check. Leading stages that hit the prefix cache far less than the later stages are excluded with `cache_not_steady`: the cache was still filling, so they measured a different cache. See [measuring a cache](/concepts/workloads/#measuring-a-cache).
+
 ## What each verdict means
 
 The issue codes (`achieved_rps_low` and so on) are in `analysis.json`; the page shows their sentences on hover.

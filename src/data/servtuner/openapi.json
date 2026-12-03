@@ -1082,7 +1082,7 @@
         "type": "object"
       },
       "CatalogName": {
-        "enum": ["kubernetes", "bifrost", "vllm", "litellm", "sglang", "dcgm", "extra"],
+        "enum": ["kubernetes", "bifrost", "vllm", "litellm", "sglang", "dcgm", "lmcache", "extra"],
         "title": "CatalogName",
         "type": "string"
       },
@@ -4397,6 +4397,16 @@
             ],
             "title": "Host Id"
           },
+          "kv_offload": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KvOffloadSpec"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "launcher_token": {
             "anyOf": [
               {
@@ -4883,8 +4893,7 @@
             "type": "array"
           },
           "server": {
-            "$ref": "#/components/schemas/Server",
-            "description": "The model server the catalog describes."
+            "$ref": "#/components/schemas/KnobCatalogServer"
           },
           "version": {
             "description": "The server release the catalog was read from.",
@@ -4896,6 +4905,11 @@
         "required": ["server", "version", "commit", "knobs", "other_flags"],
         "title": "KnobCatalog",
         "type": "object"
+      },
+      "KnobCatalogServer": {
+        "enum": ["vllm", "sglang", "lmcache"],
+        "title": "KnobCatalogServer",
+        "type": "string"
       },
       "KnobCheck": {
         "additionalProperties": false,
@@ -5061,7 +5075,7 @@
             "title": "Default"
           },
           "flag": {
-            "description": "vLLM's long flag; empty for a field set through --compilation-config.",
+            "description": "The server's long flag; empty for a field set through vLLM's --compilation-config or LMCache's connector settings (kv_connector_extra_config).",
             "title": "Flag",
             "type": "string"
           },
@@ -5096,7 +5110,7 @@
           },
           "name": {
             "description": "The knob's name: <server>.<the server's field name>, as vllm.max_num_seqs or sglang.mem_fraction_static.",
-            "pattern": "^(vllm|sglang)\\.[a-z0-9_]+$",
+            "pattern": "^((vllm|sglang)\\.[a-z0-9_]+|lmcache\\.(mp\\.)?[a-z0-9_]+)$",
             "title": "Name",
             "type": "string"
           },
@@ -5239,6 +5253,401 @@
         ],
         "description": "A knob is a string, number or boolean.",
         "title": "KnobValue"
+      },
+      "KvConnector": {
+        "additionalProperties": false,
+        "properties": {
+          "endpoint": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The LMCache request port the connector reaches (lmcache.mp.host and lmcache.mp.port, or lmcache.mp.server_urls), as host:port with its scheme.",
+            "title": "Endpoint"
+          },
+          "module_path": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "kv_connector_module_path, when set: the connector LMCache ships. Absent means vLLM loads the copy it vendors, which can lag LMCache's server protocol.",
+            "title": "Module Path"
+          },
+          "name": {
+            "description": "kv_connector, for example LMCacheMPConnector.",
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "options": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/KnobValue"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The known lmcache.mp.* keys of kv_connector_extra_config that are settings (an allowlist the snapshot writer holds: transfer mode, lazy offload and its policy, unfull chunks, decode cache, eager prefetch, timeouts), never hosts or credentials. Null values are left out; a list is joined with commas.",
+            "title": "Options"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "kv_role, for example kv_both.",
+            "title": "Role"
+          }
+        },
+        "required": ["name"],
+        "title": "KvConnector",
+        "type": "object"
+      },
+      "KvOffload": {
+        "additionalProperties": false,
+        "properties": {
+          "auth": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Auth"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The frontend's bearer key (lmcache server --api-key-file), when it has one. A reference by name; the value is never in the RunSpec."
+          },
+          "endpoint": {
+            "description": "The layer's HTTP frontend (lmcache server --http-host and --http-port), not the request port vLLM connects to.",
+            "pattern": "^https?://",
+            "title": "Endpoint",
+            "type": "string"
+          },
+          "tls": {
+            "$ref": "#/components/schemas/Tls"
+          },
+          "type": {
+            "$ref": "#/components/schemas/KvOffloadType"
+          }
+        },
+        "required": ["type", "endpoint", "tls"],
+        "title": "KvOffload",
+        "type": "object"
+      },
+      "KvOffloadEngine": {
+        "additionalProperties": false,
+        "properties": {
+          "gpu_blocks": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gpu Blocks"
+          },
+          "kv_bytes_per_token": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "cache_size_per_token: turns the memory tier's bytes into tokens.",
+            "title": "Kv Bytes Per Token"
+          },
+          "model": {
+            "minLength": 1,
+            "title": "Model",
+            "type": "string"
+          },
+          "tokens_per_block": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tokens Per Block"
+          }
+        },
+        "required": ["model"],
+        "title": "KvOffloadEngine",
+        "type": "object"
+      },
+      "KvOffloadInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "connector": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KvConnector"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "server": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KvOffloadServer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "server_absent_reason": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why server is absent: the RunSpec names no frontend, or reading it failed (with the reason).",
+            "title": "Server Absent Reason"
+          },
+          "type": {
+            "$ref": "#/components/schemas/KvOffloadKind"
+          }
+        },
+        "required": ["type"],
+        "title": "KvOffloadInfo",
+        "type": "object"
+      },
+      "KvOffloadKind": {
+        "enum": ["lmcache", "in_process", "other"],
+        "title": "KvOffloadKind",
+        "type": "string"
+      },
+      "KvOffloadMemoryTier": {
+        "additionalProperties": false,
+        "properties": {
+          "backend": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "dram, devdax or gds.",
+            "title": "Backend"
+          },
+          "capacity_bytes": {
+            "minimum": 0,
+            "title": "Capacity Bytes",
+            "type": "integer"
+          },
+          "used_bytes": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "At capture time.",
+            "title": "Used Bytes"
+          }
+        },
+        "required": ["capacity_bytes"],
+        "title": "KvOffloadMemoryTier",
+        "type": "object"
+      },
+      "KvOffloadServer": {
+        "additionalProperties": false,
+        "properties": {
+          "chunk_size_tokens": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The chunk size after the connector negotiated it (/status).",
+            "title": "Chunk Size Tokens"
+          },
+          "config": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/KnobValue"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The server's tunable flags as /config reports them, flattened to dotted names (mp.chunk_size, storage_manager.l1_manager_config.memory_config.size_in_bytes). Only keys on an allowlist the snapshot writer holds are copied, so paths, hosts, key files and storage adapter settings, which can hold credentials, never are. Null values are left out; a list is joined with commas.",
+            "title": "Config"
+          },
+          "engines": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/KvOffloadEngine"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The engines registered with the server (/status cache_context_meta).",
+            "title": "Engines"
+          },
+          "eviction_policy": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eviction Policy"
+          },
+          "memory_tier": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KvOffloadMemoryTier"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "storage_tiers": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/StorageTier"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The storage adapters (L2), in cascade order: their types only, never their settings, which can hold credentials.",
+            "title": "Storage Tiers"
+          },
+          "transfer_mode": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The transfer paths the server accepts (--supported-transfer-mode): lmcache_driven, engine_driven or auto.",
+            "title": "Transfer Mode"
+          },
+          "version": {
+            "description": "/version, for example 0.5.8-g651617ef.",
+            "minLength": 1,
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": ["version"],
+        "title": "KvOffloadServer",
+        "type": "object"
+      },
+      "KvOffloadSpec": {
+        "additionalProperties": false,
+        "description": "A KV offload layer beside vLLM: an LMCache server, its memory tier, and on Kubernetes the\nimage and CPU of the container it runs in beside vLLM. Every deployment starts its cache empty.",
+        "properties": {
+          "cpu": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cpu"
+          },
+          "image": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "pattern": "^[a-z0-9][a-z0-9._/:-]*[a-z0-9](:[A-Za-z0-9_][A-Za-z0-9_.-]{0,127})?(@sha256:[a-f0-9]{64})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image"
+          },
+          "kind": {
+            "const": "lmcache",
+            "default": "lmcache",
+            "title": "Kind",
+            "type": "string"
+          },
+          "memory_tier_gb": {
+            "exclusiveMinimum": 0,
+            "maximum": 4096,
+            "title": "Memory Tier Gb",
+            "type": "number"
+          }
+        },
+        "required": ["memory_tier_gb"],
+        "title": "KvOffloadSpec",
+        "type": "object"
+      },
+      "KvOffloadType": {
+        "enum": ["lmcache"],
+        "title": "KvOffloadType",
+        "type": "string"
       },
       "LatencyHistograms": {
         "additionalProperties": false,
@@ -5434,6 +5843,11 @@
             "default": "constant",
             "description": "How requests are spaced inside a stage. profile says how stages are generated; pacing says how arrivals are scheduled. constant: evenly spaced at the stage rate. poisson: exponential gaps with the stage rate as mean. linear: the rate ramps from the previous stage's rate to this stage's rate across the stage; stage 0 has no previous stage and holds its rate. sine: the rate oscillates around the stage rate; requires sine."
           },
+          "prime": {
+            "$ref": "#/components/schemas/Prime",
+            "default": "auto",
+            "description": "Priming, for a workload whose prompts share prefixes (dataset.shared_prefix), so a cache is measured at steady state instead of while it fills. auto: after warmup, send each prefix group once, with max_tokens 1, at the first stage's rate, and start the first stage when they have all finished; they are warmup rows and the phase is named prime. off: no priming, for measuring a cold start (set warmup to 0s as well for an empty cache). Runs never share a prefix (their prompts are salted per run), so priming is what fills a cache, never an earlier run. Only the loadgen engine primes, and not yet in a sharded run (engine.shards above 1: the shards would need a common end to priming); a workload without shared_prefix has nothing to prime. phases.json records how many prefixes were primed."
+          },
           "profile": {
             "$ref": "#/components/schemas/LoadProfile",
             "default": "stages"
@@ -5618,6 +6032,17 @@
             "default": null,
             "title": "Host Id"
           },
+          "kv_offload": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ManagedTargetCreate_KvOffloadSpec"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "launcher_token": {
             "anyOf": [
               {
@@ -5681,6 +6106,54 @@
         "title": "HostTargetSpec",
         "type": "object"
       },
+      "ManagedTargetCreate_KvOffloadSpec": {
+        "additionalProperties": false,
+        "description": "A KV offload layer beside vLLM: an LMCache server, its memory tier, and on Kubernetes the\nimage and CPU of the container it runs in beside vLLM. Every deployment starts its cache empty.",
+        "properties": {
+          "cpu": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cpu"
+          },
+          "image": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "pattern": "^[a-z0-9][a-z0-9._/:-]*[a-z0-9](:[A-Za-z0-9_][A-Za-z0-9_.-]{0,127})?(@sha256:[a-f0-9]{64})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Image"
+          },
+          "kind": {
+            "const": "lmcache",
+            "default": "lmcache",
+            "title": "Kind",
+            "type": "string"
+          },
+          "memory_tier_gb": {
+            "exclusiveMinimum": 0,
+            "maximum": 4096,
+            "title": "Memory Tier Gb",
+            "type": "number"
+          }
+        },
+        "required": ["memory_tier_gb"],
+        "title": "KvOffloadSpec",
+        "type": "object"
+      },
       "ManagedTargetCreate_ManagedTargetSpec": {
         "additionalProperties": false,
         "description": "A model server (vLLM, or SGLang) on Kubernetes: the image, model and resources the\ndeployer creates, and the flags never tuned.",
@@ -5726,6 +6199,17 @@
             "pattern": "^[a-z0-9][a-z0-9._/:-]*[a-z0-9](:[A-Za-z0-9_][A-Za-z0-9_.-]{0,127})?(@sha256:[a-f0-9]{64})?$",
             "title": "Image",
             "type": "string"
+          },
+          "kv_offload": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ManagedTargetCreate_KvOffloadSpec"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           },
           "memory": {
             "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
@@ -6220,6 +6704,16 @@
             "pattern": "^[a-z0-9][a-z0-9._/:-]*[a-z0-9](:[A-Za-z0-9_][A-Za-z0-9_.-]{0,127})?(@sha256:[a-f0-9]{64})?$",
             "title": "Image",
             "type": "string"
+          },
+          "kv_offload": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KvOffloadSpec"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "memory": {
             "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
@@ -8067,6 +8561,11 @@
         "title": "PriceBookResource",
         "type": "object"
       },
+      "Prime": {
+        "enum": ["auto", "off"],
+        "title": "Prime",
+        "type": "string"
+      },
       "ProbeRp": {
         "exclusiveMinimum": 0,
         "title": "ProbeRp",
@@ -8179,7 +8678,8 @@
           "knob_unverified",
           "oom_restart",
           "burst_stage",
-          "stream_batched"
+          "stream_batched",
+          "cache_not_steady"
         ],
         "title": "QualityIssueCode",
         "type": "string"
@@ -8584,6 +9084,45 @@
       "ResourceQuantitiesAdditionalProperty": {
         "minLength": 1,
         "type": "string"
+      },
+      "ResponseTimeSplit": {
+        "additionalProperties": false,
+        "properties": {
+          "decode_mean_seconds": {
+            "minimum": 0,
+            "title": "Decode Mean Seconds",
+            "type": "number"
+          },
+          "e2e_mean_seconds": {
+            "description": "The client's mean end-to-end time of the stage's successful requests.",
+            "minimum": 0,
+            "title": "E2E Mean Seconds",
+            "type": "number"
+          },
+          "other_mean_seconds": {
+            "title": "Other Mean Seconds",
+            "type": "number"
+          },
+          "prefill_mean_seconds": {
+            "minimum": 0,
+            "title": "Prefill Mean Seconds",
+            "type": "number"
+          },
+          "queue_mean_seconds": {
+            "minimum": 0,
+            "title": "Queue Mean Seconds",
+            "type": "number"
+          }
+        },
+        "required": [
+          "e2e_mean_seconds",
+          "queue_mean_seconds",
+          "prefill_mean_seconds",
+          "decode_mean_seconds",
+          "other_mean_seconds"
+        ],
+        "title": "ResponseTimeSplit",
+        "type": "object"
       },
       "RevokedSessions": {
         "properties": {
@@ -9539,6 +10078,38 @@
         "title": "DeclaredHardware",
         "type": "object"
       },
+      "RunSpec_KvOffload": {
+        "additionalProperties": false,
+        "properties": {
+          "auth": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunSpec_Auth"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The frontend's bearer key (lmcache server --api-key-file), when it has one. A reference by name; the value is never in the RunSpec."
+          },
+          "endpoint": {
+            "description": "The layer's HTTP frontend (lmcache server --http-host and --http-port), not the request port vLLM connects to.",
+            "pattern": "^https?://",
+            "title": "Endpoint",
+            "type": "string"
+          },
+          "tls": {
+            "$ref": "#/components/schemas/RunSpec_Tls"
+          },
+          "type": {
+            "$ref": "#/components/schemas/KvOffloadType"
+          }
+        },
+        "required": ["type", "endpoint", "tls"],
+        "title": "KvOffload",
+        "type": "object"
+      },
       "RunSpec_Target": {
         "additionalProperties": false,
         "properties": {
@@ -9574,6 +10145,17 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/RunSpec_DeclaredHardware"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "kv_offload": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunSpec_KvOffload"
               },
               {
                 "type": "null"
@@ -11496,6 +12078,16 @@
             "title": "Requests",
             "type": "integer"
           },
+          "response_time_split": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResponseTimeSplit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "send_lag_max_seconds": {
             "anyOf": [
               {
@@ -12013,6 +12605,11 @@
         "title": "Storage",
         "type": "object"
       },
+      "StorageTier": {
+        "minLength": 1,
+        "title": "StorageTier",
+        "type": "string"
+      },
       "Subject": {
         "additionalProperties": false,
         "properties": {
@@ -12090,6 +12687,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/DeclaredHardware"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kv_offload": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KvOffload"
               },
               {
                 "type": "null"
@@ -12404,6 +13011,38 @@
         "title": "DeclaredHardware",
         "type": "object"
       },
+      "TargetCreate_KvOffload": {
+        "additionalProperties": false,
+        "properties": {
+          "auth": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TargetCreate_Auth"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The frontend's bearer key (lmcache server --api-key-file), when it has one. A reference by name; the value is never in the RunSpec."
+          },
+          "endpoint": {
+            "description": "The layer's HTTP frontend (lmcache server --http-host and --http-port), not the request port vLLM connects to.",
+            "pattern": "^https?://",
+            "title": "Endpoint",
+            "type": "string"
+          },
+          "tls": {
+            "$ref": "#/components/schemas/TargetCreate_Tls"
+          },
+          "type": {
+            "$ref": "#/components/schemas/KvOffloadType"
+          }
+        },
+        "required": ["type", "endpoint", "tls"],
+        "title": "KvOffload",
+        "type": "object"
+      },
       "TargetCreate_NodeTypeHourly": {
         "additionalProperties": false,
         "description": "Priced as the GPUs it holds on a node type from the price book (node price ÷ its GPUs,\nor the GPU model's own price when the book has one).",
@@ -12478,6 +13117,17 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/TargetCreate_DeclaredHardware"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "kv_offload": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TargetCreate_KvOffload"
               },
               {
                 "type": "null"
@@ -12747,6 +13397,16 @@
             ],
             "description": "vLLM cache_config_info labels, or SGLang's KV pool from /server_info (max_total_num_tokens, page_size).",
             "title": "Cache Config"
+          },
+          "kv_offload": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KvOffloadInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "models": {
             "anyOf": [
@@ -14039,6 +14699,38 @@
         "title": "DeclaredHardware",
         "type": "object"
       },
+      "UnsavedTargetCheck_KvOffload": {
+        "additionalProperties": false,
+        "properties": {
+          "auth": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UnsavedTargetCheck_Auth"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The frontend's bearer key (lmcache server --api-key-file), when it has one. A reference by name; the value is never in the RunSpec."
+          },
+          "endpoint": {
+            "description": "The layer's HTTP frontend (lmcache server --http-host and --http-port), not the request port vLLM connects to.",
+            "pattern": "^https?://",
+            "title": "Endpoint",
+            "type": "string"
+          },
+          "tls": {
+            "$ref": "#/components/schemas/UnsavedTargetCheck_Tls"
+          },
+          "type": {
+            "$ref": "#/components/schemas/KvOffloadType"
+          }
+        },
+        "required": ["type", "endpoint", "tls"],
+        "title": "KvOffload",
+        "type": "object"
+      },
       "UnsavedTargetCheck_Prometheus": {
         "additionalProperties": false,
         "properties": {
@@ -14120,6 +14812,17 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/UnsavedTargetCheck_DeclaredHardware"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "kv_offload": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UnsavedTargetCheck_KvOffload"
               },
               {
                 "type": "null"
@@ -16045,7 +16748,7 @@
     },
     "/knobs": {
       "get": {
-        "description": "Every flag of a model server (vllm, the default, or sglang) as a knob: label, kind,\ndefault, limits and the server's own description, read from its source at the pinned\nversion. Built-in knobs are the ones servtuner captures from a running target.",
+        "description": "Every flag of a server (vllm, the default, sglang, or lmcache: the KV offload layer vLLM\nattaches to, with its connector's settings) as a knob: label, kind,\ndefault, limits and the server's own description, read from its source at the pinned\nversion. Built-in knobs are the ones servtuner captures from a running target.",
         "operationId": "knob_catalog_knobs_get",
         "parameters": [
           {
@@ -16053,7 +16756,7 @@
             "name": "server",
             "required": false,
             "schema": {
-              "$ref": "#/components/schemas/Server",
+              "$ref": "#/components/schemas/KnobCatalogServer",
               "default": "vllm"
             }
           }

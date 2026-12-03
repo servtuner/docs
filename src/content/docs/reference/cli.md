@@ -8,7 +8,7 @@ editUrl: false
 
 `servtuner` is one Go binary. It runs as a Kubernetes Job or as a local process with the same command line.
 
-Generated from servtuner commit `eb7993f8f871`.
+Generated from servtuner commit `f46cd607c414`.
 
 ## Exit codes
 
@@ -143,14 +143,14 @@ Flags:
 Print every flag of a model server as a knob, with the server's own description and limits, as JSON.
 
 ```text wrap
-Prints a knob catalog embedded in this binary as one KnobCatalog document: every flag of vllm serve (the default) or of SGLang's server (--server sglang) that is a knob, with its label, kind, default, choices and limits, read from the server's source at the pinned version, marking the knobs servtuner captures and tunes. The api serves it at GET /knobs[?server=sglang], so each catalog has one source.
+Prints a knob catalog embedded in this binary as one KnobCatalog document: every flag of vllm serve (the default), of SGLang's server (--server sglang) or of the LMCache server vLLM can attach to (--server lmcache, with its connector's lmcache.mp.* settings) that is a knob, with its label, kind, default, choices and limits, read from the server's source at the pinned version, marking the knobs servtuner captures and tunes. The api serves it at GET /knobs[?server=sglang|lmcache], so each catalog has one source.
 
 Usage:
-  servtuner knobs [--server vllm|sglang] [flags]
+  servtuner knobs [--server vllm|sglang|lmcache] [flags]
 
 Flags:
   -h, --help            help for knobs
-      --server string   the model server: vllm or sglang (default "vllm")
+      --server string   the server: vllm, sglang or lmcache (default "vllm")
 ```
 
 ## servtuner launcher
@@ -164,19 +164,21 @@ Usage:
   servtuner launcher [--config FILE] [--listen ADDR --token-file FILE --tls true|false [--client-auth required|optional|none]] [flags]
 
 Flags:
-      --api-key-file string         file holding the server's API key: given to vLLM as VLLM_API_KEY, to SGLang in a --config file (api_key_file)
-      --client-auth string          client certificates with --tls true: required, optional or none (client_auth)
-      --config string               YAML config file (default: $SERVTUNER_LAUNCHER_CONFIG, $XDG_CONFIG_HOME/servtuner/launcher.yaml, /etc/servtuner/launcher.yaml)
-  -h, --help                        help for launcher
-      --listen string               address to serve the launcher API on (listen) (default ":9123")
-      --log-dir string              directory for server.log (log_dir) (default "servtuner-launcher")
-      --sglang string               the Python of SGLang's virtualenv; empty runs no SGLang (sglang)
-      --tls string                  serve over TLS: true or false; required (tls)
-      --tls-cert-file string        server certificate, with --tls true (tls_cert_file)
-      --tls-client-ca-file string   CA that signs client certificates, with --client-auth required or optional (tls_client_ca_file)
-      --tls-key-file string         server key, with --tls true (tls_key_file)
-      --token-file string           file holding the bearer token every request must carry (token_file)
-      --vllm string                 the vllm executable (vllm) (default "vllm")
+      --api-key-file string           file holding the server's API key: given to vLLM as VLLM_API_KEY, to SGLang in a --config file (api_key_file)
+      --client-auth string            client certificates with --tls true: required, optional or none (client_auth)
+      --config string                 YAML config file (default: $SERVTUNER_LAUNCHER_CONFIG, $XDG_CONFIG_HOME/servtuner/launcher.yaml, /etc/servtuner/launcher.yaml)
+  -h, --help                          help for launcher
+      --listen string                 address to serve the launcher API on (listen) (default ":9123")
+      --lmcache string                the lmcache executable, for a KV offload layer beside vLLM; empty runs none (lmcache)
+      --lmcache-api-key-file string   file holding LMCache's frontend key, given to it as --api-key-file (lmcache_api_key_file)
+      --log-dir string                directory for server.log and lmcache.log (log_dir) (default "servtuner-launcher")
+      --sglang string                 the Python of SGLang's virtualenv; empty runs no SGLang (sglang)
+      --tls string                    serve over TLS: true or false; required (tls)
+      --tls-cert-file string          server certificate, with --tls true (tls_cert_file)
+      --tls-client-ca-file string     CA that signs client certificates, with --client-auth required or optional (tls_client_ca_file)
+      --tls-key-file string           server key, with --tls true (tls_key_file)
+      --token-file string             file holding the bearer token every request must carry (token_file)
+      --vllm string                   the vllm executable (vllm) (default "vllm")
 ```
 
 ## servtuner model-size

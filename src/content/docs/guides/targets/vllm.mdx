@@ -82,6 +82,9 @@ Set these on a vLLM you benchmark:
 | V10    | Server percentiles inside the first histogram bucket             |
 | V11    | Requests refused by vLLM's admission limits                      |
 | V12    | Logging options that cost CPU or remove metrics                  |
+| V13    | Shared prefixes that overflow the KV cache and are evicted       |
+
+V13 fires when the workload's shared prefixes add up to more tokens than the GPU's KV cache holds (read from vLLM's `cache_config_info`), every prefix had the chance to come back at least three times, and the prefix cache hit rate is below half the shared share of the prompt. The cache evicts prefixes before they are reused, so they are prefilled again. A KV offload layer such as LMCache could keep them in CPU memory; V13 says how many tokens its memory tier would need. Whether offload pays depends on how fast the layer loads against how fast the GPU prefills, so compare a run with it. V13 stays silent when vLLM already runs a KV connector or `--kv-offloading-size`, and when it fires, V6 does not.
 
 A single run gives a hypothesis. Confirm it with a [follow-up](/guides/follow-ups/) or an [experiment](/guides/experiments/).
 

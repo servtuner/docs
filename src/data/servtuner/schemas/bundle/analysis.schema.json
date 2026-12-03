@@ -44,7 +44,7 @@
       "enum": ["good", "degraded", "unusable"]
     },
     "qualityIssueCode": {
-      "description": "The data quality checks.",
+      "description": "The data quality checks. cache_not_steady: a shared-prefix run whose first usable stage hit the prefix cache far less than the later ones, so the cache was still filling and the stages measured different caches; the run is excluded from comparisons.",
       "type": "string",
       "enum": [
         "achieved_rps_low",
@@ -61,7 +61,8 @@
         "knob_unverified",
         "oom_restart",
         "burst_stage",
-        "stream_batched"
+        "stream_batched",
+        "cache_not_steady"
       ]
     },
     "qualityIssue": {
@@ -344,6 +345,43 @@
           "items": {
             "$ref": "#/definitions/sloResult"
           }
+        },
+        "response_time_split": {
+          "$ref": "#/definitions/responseTimeSplit"
+        }
+      }
+    },
+    "responseTimeSplit": {
+      "description": "Where a stage's mean end-to-end time went, in seconds: the server's queue, prefill and decode means (vLLM's request-phase histograms, sum over count in the stage) and other, the rest of the client's mean end-to-end time (network, tokenization, a router, the HTTP server). Means, because means add up and percentiles do not, so comparing two runs' splits attributes a change in mean end-to-end time to each part. The client groups requests by when they were scheduled and the server's counters by when they finished, so the server means are read over the stage trimmed by one mean end-to-end time at each end; a stage whose queue keeps growing still leans its queue share into other. Present for a usable, not low-resolution stage whose server reported the three phases for about as many requests as the client saw succeed (aborted requests, a router answering itself or other traffic would break that); other can be slightly negative.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "e2e_mean_seconds",
+        "queue_mean_seconds",
+        "prefill_mean_seconds",
+        "decode_mean_seconds",
+        "other_mean_seconds"
+      ],
+      "properties": {
+        "e2e_mean_seconds": {
+          "description": "The client's mean end-to-end time of the stage's successful requests.",
+          "type": "number",
+          "minimum": 0
+        },
+        "queue_mean_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "prefill_mean_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "decode_mean_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "other_mean_seconds": {
+          "type": "number"
         }
       }
     },
