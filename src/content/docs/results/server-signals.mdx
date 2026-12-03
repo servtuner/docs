@@ -24,9 +24,11 @@ Stage bands on every time chart show which stage was running; excluded stages ar
 | GPU power, SM clock                                 | Board power; the slowest GPU's clock                      | A clock drop under load is power or thermal throttling                                                               |
 | Ready target pods                                   | Ready pods of the target workload                         | A dip during the run explains a latency spike; when the target's snapshot changed, later stages are excluded (drift) |
 
+For Bifrost, **Router concurrency in use** is active requests against the provider's concurrency setting: near 1, the router queues requests itself.
+
 ### Where end-to-end time went
 
-For a vLLM target, `analysis.json` splits each stage's mean end-to-end time into parts, under `response_time_split`:
+When Prometheus collected vLLM's request-phase histograms, `analysis.json` splits each stage's mean end-to-end time into parts, under `response_time_split` (SGLang has no such histograms, so its runs get none):
 
 | Field                  | Is                                                                                   |
 | ---------------------- | ------------------------------------------------------------------------------------ |
@@ -36,9 +38,7 @@ For a vLLM target, `analysis.json` splits each stage's mean end-to-end time into
 | `decode_mean_seconds`  | vLLM's mean decode time                                                              |
 | `other_mean_seconds`   | The rest: network, tokenization, a router, the HTTP server. Can be slightly negative |
 
-These are means, because means add up and percentiles do not: comparing two runs' splits attributes a change in mean end-to-end time to each part. The server means come from vLLM's request-phase histograms over the stage trimmed by one mean end-to-end time at each end. A stage gets a split only when it is usable, not low-resolution, and the server finished about as many requests as the client saw succeed: aborted requests, a router answering itself or other traffic would mix in requests the client never waited for.
-
-For Bifrost, **Router concurrency in use** is active requests against the provider's concurrency setting: near 1, the router queues requests itself.
+These are means, because means add up and percentiles do not: comparing two runs' splits attributes a change in mean end-to-end time to each part. The server means come from vLLM's request-phase histograms over the stage trimmed by one mean end-to-end time at each end. A stage gets a split only when it is usable, not low-resolution, and the server finished within 25% of as many requests as the client saw succeed: aborted requests, a router answering itself or other traffic would mix in requests the client never waited for. In a stage whose queue keeps growing, part of the queue time lands in `other`.
 
 ## Resources tab
 
