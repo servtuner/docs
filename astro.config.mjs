@@ -88,6 +88,7 @@ export default defineConfig({
               items: [
                 'guides/targets',
                 'guides/targets/vllm',
+                'guides/targets/lmcache',
                 'guides/targets/sglang',
                 'guides/targets/litellm',
                 'guides/targets/bifrost',
