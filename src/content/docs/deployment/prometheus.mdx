@@ -41,6 +41,8 @@ metadata:
 
 servtuner's target catalogs select the job `servtuner-targets`. A separate job is needed for each target that requires credentials.
 
+An LMCache server beside vLLM in the same pod serves its metrics on its frontend's port. Annotate the pod with `servtuner.dev/lmcache-metrics-port` as well: the `servtuner-targets-lmcache` job scrapes that port under the job name `servtuner-targets` and the pod's labels, and keeps LMCache's `lmcache_mp_` series, which the main job drops. See [Benchmark vLLM with LMCache](/guides/targets/lmcache/#collect-lmcaches-metrics).
+
 ## Prometheus Operator
 
 Create a PodMonitor or ServiceMonitor with a 5-second interval for your own targets. Give the pods the label `servtuner.dev/scrape-job: servtuner-targets` and use it as `jobLabel`, so the series land in the expected job:
