@@ -1,0 +1,109 @@
+---
+title: Benchmark vLLM with LMCache
+description: Point servtuner at a vLLM that offloads its KV cache to LMCache, collect LMCache's metrics, and read where prompt tokens came from.
+sidebar:
+  label: vLLM with LMCache
+---
+
+[LMCache](https://docs.lmcache.ai/) keeps KV cache that vLLM evicts in CPU memory, or on storage, and loads it back instead of recomputing it. servtuner measures a vLLM that runs it and shows how much each cache served. A vLLM without LMCache is benchmarked exactly as in [Benchmark vLLM](/guides/targets/vllm/); everything on this page is optional.
+
+## Prerequisites
+
+- A vLLM 0.34 attached to an LMCache 0.5.8 server through `--kv-transfer-config` (LMCache's multiprocess server and its `LMCacheMPConnector`).
+- The vLLM prerequisites in [Benchmark vLLM](/guides/targets/vllm/#prerequisites).
+- LMCache's HTTP frontend (`lmcache server --http-port`) reachable from bench.
+- Prometheus scraping LMCache's metrics, which its frontend serves on `/metrics`. See [Collect LMCache's metrics](#collect-lmcaches-metrics).
+
+## Configure the target
+
+Name LMCache's frontend in `target.kv_offload`, and ask for the `lmcache` catalog. The frontend is its own connection, with its own `tls` and, when the server has `--api-key-file`, its own key:
+
+{/* schema: runspec */}
+
+```yaml title="vllm-lmcache.yaml"
+apiVersion: servtuner.dev/v2
+kind: RunSpec
+name: vllm-lmcache
+target:
+  type: vllm
+  endpoint: http://vllm.inference.svc:8000/v1
+  model: example/model
+  workload:
+    namespace: inference
+    selector: { app: vllm }
+  tls: { enabled: false }
+  kv_offload:
+    type: lmcache
+    endpoint: http://vllm.inference.svc:8080
+    auth:
+      secretRef: { name: lmcache-key, key: token }
+    tls: { enabled: false }
+engine: { type: loadgen }
+workload:
+  api: chat
+  streaming: true
+  dataset:
+    type: synthetic
+    input_tokens: { mean: 2048, stddev: 128 }
+    output_tokens: { mean: 128, stddev: 16 }
+    shared_prefix: { tokens: 1536, groups: 96 }
+load:
+  stages:
+    - { rate: 2, duration: 120s }
+    - { rate: 4, duration: 120s }
+    - { rate: 8, duration: 120s }
+prometheus:
+  url: http://prometheus.monitoring.svc:9090
+  tls: { enabled: false }
+  catalogs: [lmcache]
+```
+
+- **Submit the file in New run**, or run `servtuner run --spec vllm-lmcache.yaml`. A saved target does not hold `kv_offload` yet.
+- **`kv_offload.endpoint`** is LMCache's HTTP frontend, not the request port vLLM connects to.
+- **Size the pool over the GPU's KV cache.** LMCache only helps when vLLM evicts what the workload reuses. Make `groups` × `tokens` larger than the KV cache in tokens, and smaller than LMCache's memory tier. See [measuring a cache](/concepts/workloads/#measuring-a-cache).
+- **Start vLLM with `--enable-prompt-tokens-details`** to get each request's cached prompt tokens, LMCache's included, in `requests.parquet` (`cached_input_tokens`).
+
+## Collect LMCache's metrics
+
+LMCache serves its metrics on its frontend's port, and servtuner's `lmcache` catalog finds them with the run's selector, so they must carry the vLLM target's job, namespace and pod labels.
+
+- **In the same pod as vLLM:** annotate the pod with `servtuner.dev/lmcache-metrics-port` (the frontend's `--http-port`) and `servtuner.dev/metrics-port` (vLLM's port). The `servtuner-targets-lmcache` job in the [Prometheus snippet](/deployment/prometheus/) scrapes it under the vLLM job's labels. Without `servtuner.dev/metrics-port`, the main job scrapes every port, LMCache's included, and drops its series.
+- **Outside Kubernetes:** add LMCache's frontend to the `servtuner-external` job with the same labels as vLLM.
+- **With a key:** a frontend started with `--api-key-file` needs the key on `/metrics` too, so give the scrape job an `authorization` block.
+
+## What servtuner reads
+
+The target snapshot (`target/snapshot-pre.json` and `snapshot-post.json`) gains `target_info.kv_offload`:
+
+| Part        | From                                                                                             | Holds                                                                                                                                                                                                    |
+| ----------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `connector` | vLLM's `--kv-transfer-config` in the container's arguments, or `/server_info` in vLLM's dev mode | The connector, its module (LMCache's own or the copy vLLM vendors), its role, the server it reaches, and its tuning settings. Never where the server is listening or its auto-start arguments            |
+| `server`    | LMCache's `/version`, `/config`, `/config/adapters` and `/status`                                | The version, negotiated chunk size, transfer mode, eviction policy, memory tier capacity and use, storage tier types, the engines registered with their KV bytes per token, and an allowlist of settings |
+
+servtuner never calls LMCache's `/env`, and copies no paths, hosts, key files or storage adapter settings, which can hold credentials. A frontend that can't be read leaves `server_absent_reason` in the snapshot, and the run carries on. `environment.json` records the frontend's connection as `transport.kv_offload`.
+
+## Where prompt tokens came from
+
+vLLM 0.34 counts every prompt token by source. `analysis.json` turns that into `prompt_token_sources`, for each usable stage and for the run:
+
+| Field                                                 | Is                                                                           |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `prompt_tokens`                                       | The prompt tokens the server counted in the stage                            |
+| `recomputed_share`                                    | Prefilled on the GPU                                                         |
+| `gpu_cache_share`                                     | Served by vLLM's own prefix cache                                            |
+| `kv_offload_share`                                    | Loaded through the connector, from LMCache                                   |
+| `kv_offload_memory_share`, `kv_offload_storage_share` | `kv_offload_share` split between LMCache's memory tier and its storage tiers |
+
+The first three add up to 1. The tier split needs the `lmcache` catalog. It uses LMCache's own hit counters, which count at lookup rather than at prefill, so they set the proportion of the split, not its size. The counters are read inside each stage, trimmed by one mean end-to-end time at each end, so tokens from warmup or priming don't count.
+
+With a cache that is still filling, a stage measures a different system: the [steady-state check](/results/trust/) excludes such stages.
+
+## Read the advisor
+
+[V13](/guides/targets/vllm/#read-the-advisor) recommends trying KV offload when a vLLM without it evicts shared prefixes before they are reused. It stays silent when servtuner sees that vLLM already offloads: `--kv-transfer-config` or `--kv-offloading-size` in the container's arguments, or `kv_offloading_size` in vLLM's `cache_config_info`.
+
+To see how LMCache changes response times, compare each stage's [response time split](/results/server-signals/#where-end-to-end-time-went) with a run of the same workload without it.
+
+## Next steps
+
+Compare a run with LMCache against one without it in an [experiment](/guides/experiments/), keeping the workload, model and GPU the same.

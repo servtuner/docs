@@ -24,6 +24,8 @@ Save a target once, then use it in New run. A connection check tells you whether
 | [`bifrost`](/guides/targets/bifrost/)                     | Yes            | Bifrost rules | `api_key`, `admin` |
 | [`openai-compatible`](/guides/targets/openai-compatible/) | No catalog     | None          | `api_key`          |
 
+A vLLM that offloads its KV cache to LMCache is a `vllm` target with `target.kv_offload` in its RunSpec: see [Benchmark vLLM with LMCache](/guides/targets/lmcache/).
+
 ## Steps
 
 <Steps>
