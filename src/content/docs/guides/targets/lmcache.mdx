@@ -118,27 +118,28 @@ The **Server** tab of a run with LMCache shows three tables above its charts:
 
 On a vLLM with LMCache, the LMCache advisor reads the prompt tokens by source, LMCache's counters and the snapshot, over the usable stages up to the knee. Each rule names its evidence and, where it can, a value:
 
-| Rule                        | Fires when                                                                                                                                               | Says                                                                                           |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| K1 Offload idle             | LMCache loads under 1% of prompt tokens while vLLM's own prefix cache serves nearly all the workload can reuse, and LMCache still stores chunks          | LMCache costs copies here and returns nothing: compare a run without it                        |
-| K2 Memory tier too small    | LMCache evicts from its memory tier while serving under half of the reuse vLLM's cache left it, or, for conversations, the pool is larger than the tier  | Raise `lmcache.l1_size_gb` to the whole GB that holds every reuse below the eviction watermark |
-| K3 Memory tier failing      | The memory tier had no room to allocate chunks, or loads from storage found no room                                                                      | Raise the tier; for failed loads, lower `--l2-prefetch-inflight-watermark`                     |
-| K4 Chunks waste the prefix  | The negotiated chunk is longer than a quarter of the shared prefix: the chunk where the prefix ends also holds each request's own text and never matches | Lower `lmcache.chunk_size`, to at most a quarter of the prefix                                 |
-| K5 Storing costs throughput | The run reached its knee, and LMCache read back under a tenth of what the workload could reuse                                                           | Turn on `lmcache.mp.lazy_offload`: it stores only what vLLM is about to evict                  |
-| K6 Storage tier too slow    | Storage adds a quarter of LMCache's hits and loads at under a quarter of the memory tier's speed to the GPU                                              | A larger memory tier; `lmcache.mp.eager_prefetch` when requests queue                          |
-| K7 Slow transfer path       | The connector moves KV `engine_driven` with a memory tier that allocates lazily, so there is no shared-memory pool                                       | `--shm-name` with `--no-l1-use-lazy` and a shared `/dev/shm`, or both in one container         |
-| K8 Set-up risks             | vLLM runs the connector it vendors; lazy offload with prefix caching off; a frontend without a key                                                       | One line each, without a direction                                                             |
+| Rule                        | Fires when                                                                                                                                                       | Says                                                                                           |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| K1 Offload idle             | LMCache loads under 1% of prompt tokens while vLLM's own prefix cache serves nearly all the workload can reuse, unless LMCache's counters show it stored nothing | LMCache costs copies here and returns nothing: compare a run without it                        |
+| K2 Memory tier too small    | LMCache evicts from its memory tier and either serves under half of the reuse vLLM's cache left it or, for conversations, the pool is larger than the tier       | Raise `lmcache.l1_size_gb` to the whole GB that holds every reuse below the eviction watermark |
+| K3 Memory tier failing      | The memory tier had no room to allocate chunks, or loads from storage found no room                                                                              | Raise the tier; for failed loads, lower `--l2-prefetch-inflight-watermark`                     |
+| K4 Chunks waste the prefix  | The negotiated chunk is longer than a quarter of the shared prefix: the chunk where the prefix ends also holds each request's own text and never matches         | Lower `lmcache.chunk_size`, to at most a quarter of the prefix                                 |
+| K5 Storing costs throughput | The run reached its knee, and LMCache read back under a tenth of what the workload could reuse                                                                   | Turn on `lmcache.mp.lazy_offload`: it stores only what vLLM is about to evict                  |
+| K6 Storage tier too slow    | Storage adds a quarter of LMCache's hits and loads at under a quarter of the memory tier's speed to the GPU                                                      | A larger memory tier; `lmcache.mp.eager_prefetch` when requests queue                          |
+| K7 Slow transfer path       | The connector moves KV `engine_driven` with a memory tier that allocates lazily, so there is no shared-memory pool                                               | `--shm-name` with `--no-l1-use-lazy` and a shared `/dev/shm`, or both in one container         |
+| K8 Set-up risks             | vLLM runs the connector it vendors; lazy offload with prefix caching off; a frontend without a key                                                               | One line each, without a direction                                                             |
 
-K2 is silent where K1 fires or the chunk is too long for the prefix (K4), and K3 and K6 point at K2's size rather than repeat it.
+K1, K2 and K5 are silent where the chunk is too long for the prefix (K4's condition): the chunk explains an idle or missed cache better. K2 is also silent where vLLM's own cache already holds nearly all the reuse (K1's finding). K3 and K6 point at K2's size rather than repeat it.
 
 ## Compare runs with and without it
 
 In an [experiment](/guides/experiments/), KV offload is a compared dimension, like the server: a run with LMCache and one without, on the same workload, model, GPU and SLOs, are two configurations of one comparison.
 
 - `kv_offload` is `lmcache` or `none`, from the snapshot or the RunSpec.
-- LMCache's memory tier size, chunk size and storage tiers, as its frontend reported them, are compared settings too, under their knob names.
+- LMCache's memory tier size and chunk size, as its frontend reported them, are compared settings too where they differ, under their knob names (`lmcache.l1_size_gb`, `lmcache.chunk_size`); its storage tiers are compared as `kv_offload.storage_tiers`.
 - An LMCache run whose frontend was not read, among runs whose settings differ, is excluded with the reason: its configuration is unknown.
-- A run that primed its caches and one that started cold are not comparable when the workload shares prefixes (`priming_differs`).
+
+In any comparison, an experiment's or a tuning session's, a run that primed its caches and one that started cold are not comparable when the workload shares prefixes (`priming_differs`).
 
 To see how LMCache changes response times, compare each stage's response time split between the two runs.
 

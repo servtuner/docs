@@ -167,7 +167,7 @@ A Kubernetes vLLM server can offload its KV cache to [LMCache](/guides/targets/l
 - **The frontend's key.** `api_key` names a Secret in the managed namespace. LMCache's frontend listens on the pod's network for Prometheus and bench, and without a key anyone who reaches the pod could change the cache. servtuner copies the key into the runs' namespace for bench, and removes the copy when the server is torn down.
 - **Metrics.** The deploy adds a second PodMonitor endpoint that scrapes the frontend with the key. A server with `kv_offload` needs the Prometheus Operator: `tuning.monitor: scrape-annotations` is refused.
 - **Knobs.** `lmcache.*` knobs set LMCache's flags at deploy (`servtuner knobs --server lmcache`), and `lmcache.mp.*` knobs set vLLM's connector. `lmcache.l1_size_gb` overrides `memory_tier_gb` for one deploy. servtuner sets the connector itself, so `--kv-transfer-config` and `--num-gpu-blocks-override` are refused as base flags.
-- **Not yet.** A host server stores `kv_offload` but does not start LMCache, and a tuning session refuses a server with `kv_offload`. Deploy it and run benchmarks against it.
+- **Not yet.** A host server stores `kv_offload`, but its deploy is refused until you remove it from the spec: servtuner does not start LMCache on a host yet. A tuning session refuses a server with `kv_offload`. On Kubernetes, deploy it and run benchmarks against it.
 
 LMCache's usage statistics are off (`DO_NOT_TRACK=1`). The runs of the server name its frontend in `target.kv_offload`, so they read LMCache as the [LMCache guide](/guides/targets/lmcache/#what-servtuner-reads) describes.
 
