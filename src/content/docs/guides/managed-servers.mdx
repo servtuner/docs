@@ -174,10 +174,10 @@ LMCache's usage statistics are off (`DO_NOT_TRACK=1`). The runs of a Kubernetes 
 On a host:
 
 - **The launcher starts it.** Start [`servtuner launcher`](/deployment/launcher/) with `--lmcache` (the `lmcache` executable) and `--lmcache-api-key-file`. A deploy asks it to start LMCache first and vLLM once LMCache's frontend answers; stopping or redeploying stops both.
-- **The frontend's key.** Give servtuner a copy of the launcher's LMCache key: the form's **LMCache key** field, or `PUT /managed-targets/{id}/credentials/lmcache_api_key`. Leave `api_key` out of the spec; the credential fills it. With the key, the launcher opens LMCache's frontend on the host's network behind it at the next deploy, so Prometheus and bench can read it. Without it the frontend stays on the host's loopback.
+- **The frontend's key.** Give servtuner a copy of the launcher's LMCache key: paste it in the form's **LMCache key** field, name a Secret holding it in **LMCache key Secret**, or use `PUT /managed-targets/{id}/credentials/lmcache_api_key`. Leave `api_key` out of the spec; the credential fills it. With the key, the launcher opens LMCache's frontend on the host's network behind it at the next deploy, so Prometheus and bench can read it. Without it the frontend stays on the host's loopback.
 - **Ports.** LMCache listens on 5555 for vLLM's connector, always on the host's loopback, and on 8080 for its frontend. Set `kv_offload.port` or `kv_offload.http_port` when those are taken; both must differ from vLLM's port.
 - **Memory.** The launcher refuses a memory tier larger than the memory the host has free.
-- **What runs read.** With the key, a host server's runs name its frontend in `target.kv_offload` and read LMCache as a Kubernetes server's do. Scrape the frontend with the key in the `servtuner-external` job's own LMCache job, as the [LMCache guide](/guides/targets/lmcache/#collect-lmcaches-metrics) shows. Without the key, runs get vLLM's prompt tokens by source but no LMCache series or server snapshot, and a tuning session refuses the server.
+- **What runs read.** With the key, a host server's runs name its frontend in `target.kv_offload` and read LMCache as a Kubernetes server's do. Scrape the frontend with the key in a job of its own, relabelled to `servtuner-external`, as the [LMCache guide](/guides/targets/lmcache/#collect-lmcaches-metrics) shows. Without the key, runs get vLLM's prompt tokens by source but no LMCache series or server snapshot, and a tuning session refuses the server.
 
 ## Hosts
 
