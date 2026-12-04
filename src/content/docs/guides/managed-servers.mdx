@@ -135,6 +135,42 @@ A boot that fails is read from SGLang's log: an empty KV pool, CUDA graph captur
 
 Kubernetes targets also take plain environment variables (`env`, never a secret) and a `/dev/shm` size (`shm_size`) for tensor-parallel workers.
 
+## KV offload (LMCache)
+
+A Kubernetes vLLM server can offload its KV cache to [LMCache](/guides/targets/lmcache/). Set `kv_offload` in the server's spec through the API; the form has no section for it yet.
+
+{/* schema: openapi:ManagedTargetCreate */}
+
+```json title="POST /managed-targets"
+{
+  "name": "demo-vllm-lmcache",
+  "spec": {
+    "placement": "kubernetes",
+    "image": "registry.example/vllm-lmcache:v0.34.0-0.5.8",
+    "model": "example/model",
+    "gpus": 1,
+    "cpu": "8",
+    "memory": "32Gi",
+    "model_cache": { "size": "100Gi" },
+    "transport": { "enabled": false },
+    "kv_offload": {
+      "kind": "lmcache",
+      "memory_tier_gb": 16,
+      "api_key": { "name": "lmcache-key", "key": "token" }
+    }
+  }
+}
+```
+
+- **One container.** `lmcache server` runs as a second process in vLLM's own container. LMCache reaches vLLM's KV cache through the GPU and `/dev/shm`, and the device plugin gives a GPU to one container only. The image must hold vLLM 0.34 and LMCache 0.5.8, installed in that order. The container starts LMCache, waits for its frontend to answer, then starts vLLM. When either process ends the container ends, so the pair restarts together with an empty cache.
+- **Memory.** `memory_tier_gb` is host memory LMCache pins, in GB of 1024³ bytes. The container's memory is the server's `memory`, plus the tier, plus 2 GiB for the LMCache server. Size the node for all three.
+- **The frontend's key.** `api_key` names a Secret in the managed namespace. LMCache's frontend listens on the pod's network for Prometheus and bench, and without a key anyone who reaches the pod could change the cache. servtuner copies the key into the runs' namespace for bench, and removes the copy when the server is torn down.
+- **Metrics.** The deploy adds a second PodMonitor endpoint that scrapes the frontend with the key. A server with `kv_offload` needs the Prometheus Operator: `tuning.monitor: scrape-annotations` is refused.
+- **Knobs.** `lmcache.*` knobs set LMCache's flags at deploy (`servtuner knobs --server lmcache`), and `lmcache.mp.*` knobs set vLLM's connector. `lmcache.l1_size_gb` overrides `memory_tier_gb` for one deploy. servtuner sets the connector itself, so `--kv-transfer-config` and `--num-gpu-blocks-override` are refused as base flags.
+- **Not yet.** A host server stores `kv_offload` but does not start LMCache, and a tuning session refuses a server with `kv_offload`. Deploy it and run benchmarks against it.
+
+LMCache's usage statistics are off (`DO_NOT_TRACK=1`). The runs of the server name its frontend in `target.kv_offload`, so they read LMCache as the [LMCache guide](/guides/targets/lmcache/#what-servtuner-reads) describes.
+
 ## Hosts
 
 A **host** records a GPU machine outside Kubernetes: its hardware and its price. Hosts are listed under **Settings**, each with its own page; admins change them and everyone can read them.

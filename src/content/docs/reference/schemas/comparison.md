@@ -8,7 +8,7 @@ editUrl: false
 
 comparison.json, written by servtuner compare: the experiment comparison. Runs with the same knobs are repeats of one configuration; each configuration's objectives carry a confidence interval across repeats (throughput objectives) or a bootstrap interval over the pooled per-request records (latency objectives). A configuration wins only when its interval does not overlap the runner-up's, or, with single samples, when it leads by more than twice the noise floor. Recomputable from the bundles.
 
-Schema file: `schema/json/comparison.schema.json`. Generated from servtuner commit `802daef76c64`.
+Schema file: `schema/json/comparison.schema.json`. Generated from servtuner commit `fbade58ae660`.
 
 ## Top level
 
@@ -46,7 +46,7 @@ Type: `"high"`, `"medium"`, `"low"`
 
 ### comparisonIssueCode
 
-Type: `"workload_differs"`, `"target_type_differs"`, `"hardware_differs"`, `"arrival_differs"`, `"ladder_differs"`, `"slos_differ"`, `"experiment_differs"`, `"too_few_configurations"`, `"coverage_incomplete"`
+Type: `"workload_differs"`, `"target_type_differs"`, `"hardware_differs"`, `"arrival_differs"`, `"ladder_differs"`, `"slos_differ"`, `"experiment_differs"`, `"too_few_configurations"`, `"coverage_incomplete"`, `"priming_differs"`
 
 ### comparisonIssue
 
@@ -57,7 +57,7 @@ Type: `"workload_differs"`, `"target_type_differs"`, `"hardware_differs"`, `"arr
 
 ### comparability
 
-Whether the runs measured the same thing. Different workloads, target types, arrival processes, ladders or SLOs make the comparison not comparable, and no configuration is recommended. Different hardware is an issue but stays comparable, because the hardware may be the knob.
+Whether the runs measured the same thing. Different workloads, target types, arrival processes, ladders or SLOs make the comparison not comparable, and no configuration is recommended, as does a cold start (load.prime off) beside a primed run of a workload that reuses KV cache. Different hardware is an issue but stays comparable, because the hardware may be the knob. A KV offload layer is never an issue: it is the varied knob kv\_offload (none or lmcache), with LMCache's memory tier, chunk size and storage tiers as varied knobs too.
 
 | Field             | Type                                                                       | Required | Description                                                                         |
 | ----------------- | -------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------- |

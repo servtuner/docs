@@ -14,6 +14,8 @@ sidebar:
 - LMCache's HTTP frontend reachable from bench and Prometheus. It listens on 127.0.0.1 by default, so start the server with `--http-host 0.0.0.0` and `--http-port`, and on Kubernetes expose that port on the Service.
 - Prometheus scraping LMCache's metrics, which its frontend serves on `/metrics`. See [Collect LMCache's metrics](#collect-lmcaches-metrics).
 
+To let servtuner deploy vLLM with LMCache instead, see [Manage a server](/guides/managed-servers/#kv-offload-lmcache).
+
 ## Configure the target
 
 Name LMCache's frontend in `target.kv_offload`, and ask for the `lmcache` catalog. The frontend is its own connection, with its own `tls` and, when the server has `--api-key-file`, its own key:
@@ -102,11 +104,43 @@ The three shares add up to 1, and the two tier shares to `kv_offload_share`. The
 
 The [steady-state check](/results/trust/) excludes leading stages where vLLM's own prefix cache was still filling. It reads vLLM's prefix-cache counters only, so it does not see LMCache's memory tier filling: prime the run, and size the tier to hold the pool.
 
+## Read the run report
+
+The **Server** tab of a run with LMCache shows three tables above its charts:
+
+- **Where prompt tokens came from:** each stage's prompt tokens and the share prefilled on the GPU, served by vLLM's prefix cache, and loaded through KV offload, with the memory and storage tier split and LMCache's mean store and load speed when the `lmcache` catalog was collected.
+- **Where end-to-end time went:** each stage's mean end-to-end time split into queue, prefill, decode and the rest ([response time split](/results/server-signals/#where-end-to-end-time-went)).
+- **Reused KV cache against the caches:** what the workload reuses (`kv_cache_fit`), against vLLM's KV cache and LMCache's memory tier, in tokens. The memory tier counts up to its eviction watermark.
+
 ## Read the advisor
 
 [V13](/guides/targets/vllm/#read-the-advisor) recommends trying KV offload when a vLLM without it evicts shared prefixes before they are reused. It stays silent when servtuner sees that vLLM already offloads: `--kv-transfer-config` or `--kv-offloading-size` in the container's arguments, or `kv_offloading_size` in vLLM's `cache_config_info`.
 
-To see how LMCache changes response times, compare each stage's [response time split](/results/server-signals/#where-end-to-end-time-went) with a run of the same workload without it.
+On a vLLM with LMCache, the LMCache advisor reads the prompt tokens by source, LMCache's counters and the snapshot, over the usable stages up to the knee. Each rule names its evidence and, where it can, a value:
+
+| Rule                        | Fires when                                                                                                                                               | Says                                                                                           |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| K1 Offload idle             | LMCache loads under 1% of prompt tokens while vLLM's own prefix cache serves nearly all the workload can reuse, and LMCache still stores chunks          | LMCache costs copies here and returns nothing: compare a run without it                        |
+| K2 Memory tier too small    | LMCache evicts from its memory tier while serving under half of the reuse vLLM's cache left it, or, for conversations, the pool is larger than the tier  | Raise `lmcache.l1_size_gb` to the whole GB that holds every reuse below the eviction watermark |
+| K3 Memory tier failing      | The memory tier had no room to allocate chunks, or loads from storage found no room                                                                      | Raise the tier; for failed loads, lower `--l2-prefetch-inflight-watermark`                     |
+| K4 Chunks waste the prefix  | The negotiated chunk is longer than a quarter of the shared prefix: the chunk where the prefix ends also holds each request's own text and never matches | Lower `lmcache.chunk_size`, to at most a quarter of the prefix                                 |
+| K5 Storing costs throughput | The run reached its knee, and LMCache read back under a tenth of what the workload could reuse                                                           | Turn on `lmcache.mp.lazy_offload`: it stores only what vLLM is about to evict                  |
+| K6 Storage tier too slow    | Storage adds a quarter of LMCache's hits and loads at under a quarter of the memory tier's speed to the GPU                                              | A larger memory tier; `lmcache.mp.eager_prefetch` when requests queue                          |
+| K7 Slow transfer path       | The connector moves KV `engine_driven` with a memory tier that allocates lazily, so there is no shared-memory pool                                       | `--shm-name` with `--no-l1-use-lazy` and a shared `/dev/shm`, or both in one container         |
+| K8 Set-up risks             | vLLM runs the connector it vendors; lazy offload with prefix caching off; a frontend without a key                                                       | One line each, without a direction                                                             |
+
+K2 is silent where K1 fires or the chunk is too long for the prefix (K4), and K3 and K6 point at K2's size rather than repeat it.
+
+## Compare runs with and without it
+
+In an [experiment](/guides/experiments/), KV offload is a compared dimension, like the server: a run with LMCache and one without, on the same workload, model, GPU and SLOs, are two configurations of one comparison.
+
+- `kv_offload` is `lmcache` or `none`, from the snapshot or the RunSpec.
+- LMCache's memory tier size, chunk size and storage tiers, as its frontend reported them, are compared settings too, under their knob names.
+- An LMCache run whose frontend was not read, among runs whose settings differ, is excluded with the reason: its configuration is unknown.
+- A run that primed its caches and one that started cold are not comparable when the workload shares prefixes (`priming_differs`).
+
+To see how LMCache changes response times, compare each stage's response time split between the two runs.
 
 ## Next steps
 

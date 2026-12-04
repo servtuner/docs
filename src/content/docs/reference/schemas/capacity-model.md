@@ -8,7 +8,7 @@ editUrl: false
 
 capacity\_model.json: everything the planner needs from one run, so servtuner plan never reads raw data. Per-stage curves are per replica: the run's achieved RPS over its ready replicas.
 
-Schema file: `schema/json/bundle/capacity-model.schema.json`. Generated from servtuner commit `802daef76c64`.
+Schema file: `schema/json/bundle/capacity-model.schema.json`. Generated from servtuner commit `fbade58ae660`.
 
 ## Top level
 
