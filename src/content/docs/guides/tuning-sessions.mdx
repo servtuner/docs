@@ -72,7 +72,7 @@ A Kubernetes server with [KV offload](/guides/managed-servers/#kv-offload-lmcach
 - With `kv_offload: none`, LMCache's knobs do not apply: configurations that differ only in them are one configuration, run once.
 - A memory tier the host cannot pin, or that no node has the memory for, is an infeasible boot. It rules out that tier and larger ones, and the session moves on.
 - A configuration LMCache would refuse to start, such as lazy offload with partial chunks, is never proposed.
-- A run whose caches were still filling, LMCache's memory tier included, fails the [steady-state check](/results/trust/) and is not ranked; the proposal names the configuration and why.
+- Leading stages whose caches were still filling, LMCache's memory tier included, are excluded by the [steady-state check](/results/trust/). When fewer than two steady stages remain, the run is left out of comparisons, and a configuration with no other run is not ranked; the proposal names the configuration and why.
 - A space with LMCache's knobs or `kv_offload` needs a target with `kv_offload`. A host server with `kv_offload` cannot be tuned yet: its LMCache frontend is on loopback, so its runs give the advisor nothing to read.
 
 ## Objectives
