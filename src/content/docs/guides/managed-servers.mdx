@@ -137,7 +137,7 @@ Kubernetes targets also take plain environment variables (`env`, never a secret)
 
 ## KV offload (LMCache)
 
-A Kubernetes vLLM server can offload its KV cache to [LMCache](/guides/targets/lmcache/). Set `kv_offload` in the server's spec through the API; the form has no section for it yet.
+A vLLM server can offload its KV cache to [LMCache](/guides/targets/lmcache/), on Kubernetes or on a host. Set `kv_offload` in the server's spec through the API; the form has no section for it yet. On Kubernetes:
 
 {/* schema: openapi:ManagedTargetCreate */}
 
@@ -167,9 +167,17 @@ A Kubernetes vLLM server can offload its KV cache to [LMCache](/guides/targets/l
 - **The frontend's key.** `api_key` names a Secret in the managed namespace. LMCache's frontend listens on the pod's network for Prometheus and bench, and without a key anyone who reaches the pod could change the cache. servtuner copies the key into the runs' namespace for bench, and removes the copy when the server is torn down.
 - **Metrics.** The deploy adds a second PodMonitor endpoint that scrapes the frontend with the key. A server with `kv_offload` needs the Prometheus Operator: `tuning.monitor: scrape-annotations` is refused.
 - **Knobs.** `lmcache.*` knobs set LMCache's flags at deploy (`servtuner knobs --server lmcache`), and `lmcache.mp.*` knobs set vLLM's connector. `lmcache.l1_size_gb` overrides `memory_tier_gb` for one deploy. servtuner sets the connector itself, so `--kv-transfer-config` and `--num-gpu-blocks-override` are refused as base flags.
-- **Not yet.** A host server stores `kv_offload`, but its deploy is refused until you remove it from the spec: servtuner does not start LMCache on a host yet. A tuning session refuses a server with `kv_offload`. On Kubernetes, deploy it and run benchmarks against it.
+- **Not yet.** A tuning session refuses a server with `kv_offload`. Deploy it and run benchmarks against it.
 
-LMCache's usage statistics are off (`DO_NOT_TRACK=1`). The runs of the server name its frontend in `target.kv_offload`, so they read LMCache as the [LMCache guide](/guides/targets/lmcache/#what-servtuner-reads) describes.
+LMCache's usage statistics are off (`DO_NOT_TRACK=1`). The runs of a Kubernetes server name its frontend in `target.kv_offload`, so they read LMCache as the [LMCache guide](/guides/targets/lmcache/#what-servtuner-reads) describes.
+
+On a host:
+
+- **The launcher starts it.** Start [`servtuner launcher`](/deployment/launcher/) with `--lmcache` (the `lmcache` executable) and `--lmcache-api-key-file`. A deploy asks it to start LMCache first and vLLM once LMCache's frontend answers; stopping or redeploying stops both.
+- **Leave out `api_key`.** The launcher keeps the frontend's key itself.
+- **Ports.** LMCache listens on the host's loopback, on 5555 for vLLM's connector and 8080 for its frontend. Set `kv_offload.port` or `kv_offload.http_port` when those are taken; both must differ from vLLM's port.
+- **Memory.** The launcher refuses a memory tier larger than the memory the host has free.
+- **What runs read.** The frontend is on loopback, so a host server's runs get vLLM's prompt tokens by source but no LMCache series or server snapshot.
 
 ## Hosts
 

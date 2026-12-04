@@ -8,7 +8,7 @@ editUrl: false
 
 target/snapshot-pre.json and target/snapshot-post.json: the target workload and each upstream, read-only, before and after the load. The two files share this schema and differ in phase.
 
-Schema file: `schema/json/bundle/target-snapshot.schema.json`. Generated from servtuner commit `fbade58ae660`.
+Schema file: `schema/json/bundle/target-snapshot.schema.json`. Generated from servtuner commit `14ef1c693e20`.
 
 ## Top level
 
