@@ -18,7 +18,7 @@ To let servtuner deploy vLLM with LMCache instead, see [Manage a server](/guides
 
 ## Configure the target
 
-Name LMCache's frontend in `target.kv_offload`, and ask for the `lmcache` catalog. The frontend is its own connection, with its own `tls` and, when the server has `--api-key-file`, its own key:
+Name LMCache's frontend in `target.kv_offload`; a run with it collects the `lmcache` catalog without naming it. The frontend is its own connection, with its own `tls` and, when the server has `--api-key-file`, its own key:
 
 {/* schema: runspec */}
 
@@ -57,7 +57,6 @@ load:
 prometheus:
   url: http://prometheus.monitoring.svc:9090
   tls: { enabled: false }
-  catalogs: [lmcache]
 ```
 
 - **`kv_offload.endpoint`** is LMCache's HTTP frontend, not the request port vLLM connects to.
