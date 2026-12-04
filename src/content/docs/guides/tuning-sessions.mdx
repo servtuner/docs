@@ -56,7 +56,24 @@ A challenger leads only when it beats the leader by more than the noise floor (5
 
 ## Starting spaces
 
-`servtuner spaces` lists the starting spaces built into servtuner, and `GET /search-spaces` serves them. Each says which targets it fits (placement and GPU count), and New session offers only those. The space stays editable; servtuner checks it when the session starts.
+`servtuner spaces` lists the starting spaces built into servtuner, and `GET /search-spaces` serves them. Each says which targets it fits (placement, GPU count, and whether the target has KV offload), and New session offers only those. The space stays editable; servtuner checks it when the session starts.
+
+## KV offload (LMCache)
+
+A Kubernetes server with [KV offload](/guides/managed-servers/#kv-offload-lmcache) is tuned from the `lmcache-offload` starting space:
+
+| Knob                      | Tier       | What the session does                                                                                                      |
+| ------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `kv_offload`              | Structural | A/Bs `lmcache` (as the spec has it) against `none` (the same server as plain vLLM): does offload help this workload at all |
+| `lmcache.l1_size_gb`      | Scheduler  | [K2](/guides/targets/lmcache/#read-the-advisor) raises the memory tier to the size it names, within the space              |
+| `lmcache.chunk_size`      | Scheduler  | K4 lowers the chunk to the size it names                                                                                   |
+| `lmcache.mp.lazy_offload` | Scheduler  | K5 turns lazy offload on when storing costs throughput                                                                     |
+
+- With `kv_offload: none`, LMCache's knobs do not apply: configurations that differ only in them are one configuration, run once.
+- A memory tier the host cannot pin, or that no node has the memory for, is an infeasible boot. It rules out that tier and larger ones, and the session moves on.
+- A configuration LMCache would refuse to start, such as lazy offload with partial chunks, is never proposed.
+- A run whose caches were still filling, LMCache's memory tier included, fails the [steady-state check](/results/trust/) and is not ranked; the proposal names the configuration and why.
+- A space with LMCache's knobs or `kv_offload` needs a target with `kv_offload`. A host server with `kv_offload` cannot be tuned yet: its LMCache frontend is on loopback, so its runs give the advisor nothing to read.
 
 ## Objectives
 
