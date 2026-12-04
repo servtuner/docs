@@ -102,7 +102,7 @@ vLLM 0.34 counts every prompt token by source. `analysis.json` turns that into `
 
 The three shares add up to 1, and the two tier shares to `kv_offload_share`. The tier split needs the `lmcache` catalog and appears only where LMCache served tokens. It uses LMCache's own hit counters, which count at lookup rather than at prefill, so they set the proportion of the split, not its size. The counters are read inside each stage, trimmed by one mean end-to-end time at each end, so tokens from warmup or priming don't count.
 
-The [steady-state check](/results/trust/) excludes leading stages where vLLM's own prefix cache was still filling. It reads vLLM's prefix-cache counters only, so it does not see LMCache's memory tier filling: prime the run, and size the tier to hold the pool.
+The [steady-state check](/results/trust/) excludes leading stages where the caches were still filling. When LMCache served prompt tokens, it reads what vLLM's own cache and LMCache served together, so it sees LMCache's memory tier filling too; otherwise it reads vLLM's prefix-cache counters. Prime the run, and size the tier to hold the pool.
 
 ## Read the run report
 
