@@ -295,6 +295,17 @@
             ],
             "description": "Where hardware_profile came from: captured from the Kubernetes nodes the target runs on, or declared in the RunSpec."
           },
+          "kv_cache_fit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KvCacheFit"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a workload that reuses KV cache (shared prefixes or conversations)."
+          },
           "prompt_token_sources": {
             "anyOf": [
               {
@@ -1377,7 +1388,8 @@
           "slos_differ",
           "experiment_differs",
           "too_few_configurations",
-          "coverage_incomplete"
+          "coverage_incomplete",
+          "priming_differs"
         ],
         "title": "ComparisonIssueCode",
         "type": "string"
@@ -5276,6 +5288,46 @@
         "description": "A knob is a string, number or boolean.",
         "title": "KnobValue"
       },
+      "KvCacheFit": {
+        "additionalProperties": false,
+        "properties": {
+          "gpu_kv_capacity_tokens": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gpu Kv Capacity Tokens"
+          },
+          "memory_tier_capacity_tokens": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Memory Tier Capacity Tokens"
+          },
+          "reuse": {
+            "$ref": "#/components/schemas/Reuse"
+          },
+          "reused_pool_tokens": {
+            "exclusiveMinimum": 0,
+            "title": "Reused Pool Tokens",
+            "type": "number"
+          }
+        },
+        "required": ["reuse", "reused_pool_tokens"],
+        "title": "KvCacheFit",
+        "type": "object"
+      },
       "KvConnector": {
         "additionalProperties": false,
         "properties": {
@@ -5622,32 +5674,17 @@
       },
       "KvOffloadSpec": {
         "additionalProperties": false,
-        "description": "A KV offload layer beside vLLM: an LMCache server, its memory tier, and on Kubernetes the\nimage and CPU of the container it runs in beside vLLM. Every deployment starts its cache empty.",
+        "description": "A KV offload layer beside vLLM: an LMCache server and its memory tier. On Kubernetes the\nserver runs in vLLM's own container, from the target's image, which must carry LMCache: it\nreaches vLLM's KV cache through the GPU and /dev/shm the two share. Every deployment starts\nits cache empty.",
         "properties": {
-          "cpu": {
+          "api_key": {
             "anyOf": [
               {
-                "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
-                "type": "string"
+                "$ref": "#/components/schemas/servtuner_api__managed_targets__spec__SecretKeyRef"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Cpu"
-          },
-          "image": {
-            "anyOf": [
-              {
-                "maxLength": 512,
-                "pattern": "^[a-z0-9][a-z0-9._/:-]*[a-z0-9](:[A-Za-z0-9_][A-Za-z0-9_.-]{0,127})?(@sha256:[a-f0-9]{64})?$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Image"
+            ]
           },
           "kind": {
             "const": "lmcache",
@@ -5664,6 +5701,39 @@
         },
         "required": ["memory_tier_gb"],
         "title": "KvOffloadSpec",
+        "type": "object"
+      },
+      "KvOffloadTransfer": {
+        "additionalProperties": false,
+        "properties": {
+          "load_mean_gb_per_second": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Memory tier to GPU.",
+            "title": "Load Mean Gb Per Second"
+          },
+          "store_mean_gb_per_second": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "GPU to memory tier.",
+            "title": "Store Mean Gb Per Second"
+          }
+        },
+        "title": "KvOffloadTransfer",
         "type": "object"
       },
       "KvOffloadType": {
@@ -6130,34 +6200,18 @@
       },
       "ManagedTargetCreate_KvOffloadSpec": {
         "additionalProperties": false,
-        "description": "A KV offload layer beside vLLM: an LMCache server, its memory tier, and on Kubernetes the\nimage and CPU of the container it runs in beside vLLM. Every deployment starts its cache empty.",
+        "description": "A KV offload layer beside vLLM: an LMCache server and its memory tier. On Kubernetes the\nserver runs in vLLM's own container, from the target's image, which must carry LMCache: it\nreaches vLLM's KV cache through the GPU and /dev/shm the two share. Every deployment starts\nits cache empty.",
         "properties": {
-          "cpu": {
+          "api_key": {
             "anyOf": [
               {
-                "pattern": "^[0-9]+(\\.[0-9]+)?(m|k|M|G|T|P|E|Ki|Mi|Gi|Ti|Pi|Ei)?$",
-                "type": "string"
+                "$ref": "#/components/schemas/ManagedTargetCreate_SecretKeyRef"
               },
               {
                 "type": "null"
               }
             ],
-            "default": null,
-            "title": "Cpu"
-          },
-          "image": {
-            "anyOf": [
-              {
-                "maxLength": 512,
-                "pattern": "^[a-z0-9][a-z0-9._/:-]*[a-z0-9](:[A-Za-z0-9_][A-Za-z0-9_.-]{0,127})?(@sha256:[a-f0-9]{64})?$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "title": "Image"
+            "default": null
           },
           "kind": {
             "const": "lmcache",
@@ -9204,6 +9258,11 @@
         "title": "ResponseTimeSplit",
         "type": "object"
       },
+      "Reuse": {
+        "enum": ["shared_prefix", "conversation"],
+        "title": "Reuse",
+        "type": "string"
+      },
       "RevokedSessions": {
         "properties": {
           "revoked": {
@@ -12130,6 +12189,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/LatencySummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kv_offload_transfer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KvOffloadTransfer"
               },
               {
                 "type": "null"

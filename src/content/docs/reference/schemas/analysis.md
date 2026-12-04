@@ -8,7 +8,7 @@ editUrl: false
 
 analysis.json: data quality gate, per-stage client aggregates and the capacity model. Recomputable from the raw files by servtuner analyze.
 
-Schema file: `schema/json/bundle/analysis.schema.json`. Generated from servtuner commit `802daef76c64`.
+Schema file: `schema/json/bundle/analysis.schema.json`. Generated from servtuner commit `fbade58ae660`.
 
 ## Top level
 
@@ -21,6 +21,7 @@ Schema file: `schema/json/bundle/analysis.schema.json`. Generated from servtuner
 | `quality`              | [runQuality](/reference/schemas/analysis/#runquality)                  | Yes      |                                                                                                                                                                                                                     |
 | `stages`               | array of [stageAggregate](/reference/schemas/analysis/#stageaggregate) | Yes      |                                                                                                                                                                                                                     |
 | `prompt_token_sources` | [promptTokenSources](/reference/schemas/analysis/#prompttokensources)  | No       | Where the run's prompt tokens came from, over every stage that has its own prompt\_token\_sources.                                                                                                                  |
+| `kv_cache_fit`         | [kvCacheFit](/reference/schemas/analysis/#kvcachefit)                  | No       | For a workload that reuses KV cache (shared prefixes or conversations).                                                                                                                                             |
 | `capacity`             | [capacityModel](/reference/schemas/analysis/#capacitymodel)            | Yes      |                                                                                                                                                                                                                     |
 
 ## Definitions
@@ -145,6 +146,7 @@ Percentiles with bootstrap confidence intervals; the value of each is in seconds
 | `slo_results`              | array of [sloResult](/reference/schemas/analysis/#sloresult)             | No       |                                             |
 | `response_time_split`      | [responseTimeSplit](/reference/schemas/analysis/#responsetimesplit)      | No       |                                             |
 | `prompt_token_sources`     | [promptTokenSources](/reference/schemas/analysis/#prompttokensources)    | No       |                                             |
+| `kv_offload_transfer`      | [kvOffloadTransfer](/reference/schemas/analysis/#kvoffloadtransfer)      | No       |                                             |
 
 ### responseTimeSplit
 
@@ -157,6 +159,26 @@ Where a stage's mean end-to-end time went, in seconds: the server's queue, prefi
 | `prefill_mean_seconds` | `number` | Yes      | ≥ 0                                                                       |
 | `decode_mean_seconds`  | `number` | Yes      | ≥ 0                                                                       |
 | `other_mean_seconds`   | `number` | Yes      |                                                                           |
+
+### kvOffloadTransfer
+
+How fast LMCache moved KV cache between the GPU and its memory tier in a stage: its l0\_l1 store and load throughput histograms (GB/s per transfer, as LMCache reports it), sum over count over the stage trimmed by one mean end-to-end time at each end. Means, because the histograms' buckets are 5 GB/s wide. Each is present when LMCache made such a transfer in the window; the object is present for a usable, not low-resolution stage with either.
+
+| Field                      | Type     | Required | Description             |
+| -------------------------- | -------- | -------- | ----------------------- |
+| `store_mean_gb_per_second` | `number` | No       | GPU to memory tier. ≥ 0 |
+| `load_mean_gb_per_second`  | `number` | No       | Memory tier to GPU. ≥ 0 |
+
+### kvCacheFit
+
+The KV cache a workload reuses against the caches that could hold it, in tokens. reused\_pool\_tokens is what a cache must hold for every reuse to hit: the shared prefixes together (dataset.shared\_prefix groups x tokens), or, for conversations, what every conversation in progress has sent before its last turn (conversation.concurrent x ((turns - 1) x mean input + (turns - 2) x mean output tokens): the last turn resends the turn before's prompt, and its last reply is new). gpu\_kv\_capacity\_tokens is vLLM's KV cache (num\_gpu\_blocks x block\_size in cache\_config\_info). memory\_tier\_capacity\_tokens is what LMCache's memory tier holds before it starts evicting: its capacity in bytes times its eviction watermark (trigger\_watermark in the snapshot's server config, else LMCache's default of 0.8), over the KV bytes per token of the engine serving the run's model (or the one size all its engines agree on). Each is present when the snapshot holds it. A pool above the GPU's capacity is evicted before it is reused; a memory tier holding it can serve it instead.
+
+| Field                         | Type                                | Required | Description |
+| ----------------------------- | ----------------------------------- | -------- | ----------- |
+| `reuse`                       | `"shared_prefix"`, `"conversation"` | Yes      |             |
+| `reused_pool_tokens`          | `number`                            | Yes      | &gt; 0      |
+| `gpu_kv_capacity_tokens`      | `number`                            | No       | &gt; 0      |
+| `memory_tier_capacity_tokens` | `number`                            | No       | &gt; 0      |
 
 ### promptTokenSources
 

@@ -8,7 +8,7 @@ editUrl: false
 
 `servtuner` is one Go binary. It runs as a Kubernetes Job or as a local process with the same command line.
 
-Generated from servtuner commit `802daef76c64`.
+Generated from servtuner commit `fbade58ae660`.
 
 ## Exit codes
 
@@ -179,6 +179,23 @@ Flags:
       --tls-key-file string           server key, with --tls true (tls_key_file)
       --token-file string             file holding the bearer token every request must carry (token_file)
       --vllm string                   the vllm executable (vllm) (default "vllm")
+```
+
+## servtuner lmcache-args
+
+Print a managed LMCache's server args and vLLM's connector arg, as JSON.
+
+```text wrap
+Reads a JSON object of LMCache knobs (lmcache.l1_size_gb: 20, lmcache.mp.lazy_offload: true) and prints {server_args, vllm_args}: the lmcache server flags that set the lmcache.* knobs, and the one --kv-transfer-config vLLM connects with, LMCache's own connector reaching --server-url with the lmcache.mp.* knobs. --shared-memory-pool says the server gets a shared-memory segment for engine-driven transfer, so lazy memory allocation is turned off. The api's deployer uses it for managed targets. Exits 2 listing every knob it cannot spell and every combination LMCache refuses.
+
+Usage:
+  servtuner lmcache-args --knobs <knobs.json> --server-url <url> [--shared-memory-pool] [flags]
+
+Flags:
+  -h, --help                 help for lmcache-args
+      --knobs string         path to a JSON object of LMCache knobs
+      --server-url string    where vLLM's connector reaches the LMCache server, for example tcp://127.0.0.1:6555
+      --shared-memory-pool   the server gets a shared-memory segment for engine-driven transfer
 ```
 
 ## servtuner model-size
