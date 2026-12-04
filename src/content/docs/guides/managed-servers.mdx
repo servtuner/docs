@@ -137,7 +137,7 @@ Kubernetes targets also take plain environment variables (`env`, never a secret)
 
 ## KV offload (LMCache)
 
-A vLLM server can offload its KV cache to [LMCache](/guides/targets/lmcache/), on Kubernetes or on a host. Set `kv_offload` in the server's spec through the API; the form has no section for it yet. On Kubernetes:
+A vLLM server can offload its KV cache to [LMCache](/guides/targets/lmcache/), on Kubernetes or on a host. Turn on **KV offload with LMCache** in the form, or set `kv_offload` in the server's spec through the API. On Kubernetes:
 
 {/* schema: openapi:ManagedTargetCreate */}
 
@@ -146,7 +146,7 @@ A vLLM server can offload its KV cache to [LMCache](/guides/targets/lmcache/), o
   "name": "demo-vllm-lmcache",
   "spec": {
     "placement": "kubernetes",
-    "image": "registry.example/vllm-lmcache:v0.34.0-0.5.8",
+    "image": "ghcr.io/servtuner/servtuner-vllm-lmcache:0.4.0",
     "model": "example/model",
     "gpus": 1,
     "cpu": "8",
@@ -162,7 +162,7 @@ A vLLM server can offload its KV cache to [LMCache](/guides/targets/lmcache/), o
 }
 ```
 
-- **One container.** `lmcache server` runs as a second process in vLLM's own container. LMCache reaches vLLM's KV cache through the GPU and `/dev/shm`, and the device plugin gives a GPU to one container only. The image must hold vLLM 0.34 and LMCache 0.5.8, installed in that order. The container starts LMCache, waits for its frontend to answer, then starts vLLM. When either process ends the container ends, so the pair restarts together with an empty cache.
+- **One container.** `lmcache server` runs as a second process in vLLM's own container. LMCache reaches vLLM's KV cache through the GPU and `/dev/shm`, and the device plugin gives a GPU to one container only. The image must hold vLLM 0.34 and LMCache 0.5.8, installed in that order. Each release publishes one: `ghcr.io/servtuner/servtuner-vllm-lmcache:<version>`, vLLM's own image with LMCache added, so it keeps vLLM's GPU kernels. Turning KV offload on in the form sets it, under the install's registry when it has one. Your own image works too. The container starts LMCache, waits for its frontend to answer, then starts vLLM. When either process ends the container ends, so the pair restarts together with an empty cache.
 - **Memory.** `memory_tier_gb` is host memory LMCache pins, in GB of 1024³ bytes. The container's memory is the server's `memory`, plus the tier, plus 2 GiB for the LMCache server. Size the node for all three.
 - **The frontend's key.** `api_key` names a Secret in the managed namespace. LMCache's frontend listens on the pod's network for Prometheus and bench, and without a key anyone who reaches the pod could change the cache. servtuner copies the key into the runs' namespace for bench, and removes the copy when the server is torn down.
 - **Metrics.** The deploy adds a second PodMonitor endpoint that scrapes the frontend with the key. A server with `kv_offload` needs the Prometheus Operator: `tuning.monitor: scrape-annotations` is refused.
@@ -174,10 +174,10 @@ LMCache's usage statistics are off (`DO_NOT_TRACK=1`). The runs of a Kubernetes 
 On a host:
 
 - **The launcher starts it.** Start [`servtuner launcher`](/deployment/launcher/) with `--lmcache` (the `lmcache` executable) and `--lmcache-api-key-file`. A deploy asks it to start LMCache first and vLLM once LMCache's frontend answers; stopping or redeploying stops both.
-- **Leave out `api_key`.** The launcher keeps the frontend's key itself.
-- **Ports.** LMCache listens on the host's loopback, on 5555 for vLLM's connector and 8080 for its frontend. Set `kv_offload.port` or `kv_offload.http_port` when those are taken; both must differ from vLLM's port.
+- **The frontend's key.** Give servtuner a copy of the launcher's LMCache key: the form's **LMCache key** field, or `PUT /managed-targets/{id}/credentials/lmcache_api_key`. Leave `api_key` out of the spec; the credential fills it. With the key, the launcher opens LMCache's frontend on the host's network behind it at the next deploy, so Prometheus and bench can read it. Without it the frontend stays on the host's loopback.
+- **Ports.** LMCache listens on 5555 for vLLM's connector, always on the host's loopback, and on 8080 for its frontend. Set `kv_offload.port` or `kv_offload.http_port` when those are taken; both must differ from vLLM's port.
 - **Memory.** The launcher refuses a memory tier larger than the memory the host has free.
-- **What runs read.** The frontend is on loopback, so a host server's runs get vLLM's prompt tokens by source but no LMCache series or server snapshot. A tuning session refuses a host server with `kv_offload` for the same reason.
+- **What runs read.** With the key, a host server's runs name its frontend in `target.kv_offload` and read LMCache as a Kubernetes server's do. Scrape the frontend with the key in the `servtuner-external` job's own LMCache job, as the [LMCache guide](/guides/targets/lmcache/#collect-lmcaches-metrics) shows. Without the key, runs get vLLM's prompt tokens by source but no LMCache series or server snapshot, and a tuning session refuses the server.
 
 ## Hosts
 
