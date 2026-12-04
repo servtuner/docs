@@ -24,6 +24,7 @@ listen: 0.0.0.0:9123
 tls: false # true serves tls_cert_file and tls_key_file, with client_auth: none
 vllm: /opt/vllm/bin/vllm # the executable, when it is not on PATH
 # sglang: /opt/sglang/bin/python # the Python of SGLang's virtualenv, to run SGLang too
+# lmcache: /opt/vllm/bin/lmcache # the lmcache executable, to start LMCache beside vLLM
 log_dir: /var/lib/servtuner-launcher
 # token_file and api_key_file name files that hold the secrets. Under systemd, leave them unset.
 ```
@@ -31,6 +32,8 @@ log_dir: /var/lib/servtuner-launcher
 The launcher reads the first of: `--config <file>`, `$SERVTUNER_LAUNCHER_CONFIG`, `$XDG_CONFIG_HOME/servtuner/launcher.yaml` (`~/.config/servtuner/launcher.yaml` by default) and `/etc/servtuner/launcher.yaml`. A file named by `--config` or the variable must exist; the other two are skipped when absent.
 
 The config never holds a secret, only the paths of files that do. Under systemd, the units pass the token and vLLM's API key as systemd credentials (`LoadCredential=`), and the launcher reads them from `$CREDENTIALS_DIRECTORY`, a directory only that service can read.
+
+With `lmcache` set, a host server with [KV offload](/guides/managed-servers/#kv-offload-lmcache) runs LMCache beside vLLM. Install LMCache into vLLM's virtualenv, after vLLM. The frontend's key is `lmcache_api_key_file`, or the `lmcache-api-key` credential under systemd. The launcher passes LMCache only the flags servtuner's LMCache knobs render, keeps its frontend on loopback, and turns its usage statistics off.
 
 ## GPU kernels
 
@@ -99,14 +102,14 @@ The managed target then uses port 9123 for the launcher and 8080 for vLLM. Allow
 
 ## What the API asks of it
 
-| Request                       | What it does                                                                                                      |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `PUT /server`                 | Starts the server named in the request (`vllm`, or `sglang`) with the target's arguments, replacing a running one |
-| `GET /server`                 | Reports which server runs and whether it is starting, ready or stopped                                            |
-| `DELETE /server`              | Stops it and frees the GPU                                                                                        |
-| `GET /server/log`             | The tail of its log, for the target's log panel                                                                   |
-| `GET /server/version?server=` | The installed vLLM's (or SGLang's) version                                                                        |
-| `GET /machine`                | The host's GPUs, CPU and memory, for its [host record](/guides/managed-servers/#hosts)                            |
+| Request                       | What it does                                                                                                                                        |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PUT /server`                 | Starts the server named in the request (`vllm`, or `sglang`) with the target's arguments, replacing a running one; with `kv_offload`, LMCache first |
+| `GET /server`                 | Reports which server runs and whether it is starting, ready or stopped                                                                              |
+| `DELETE /server`              | Stops it and frees the GPU                                                                                                                          |
+| `GET /server/log`             | The tail of its log, for the target's log panel                                                                                                     |
+| `GET /server/version?server=` | The installed vLLM's (or SGLang's) version                                                                                                          |
+| `GET /machine`                | The host's GPUs, CPU and memory, for its [host record](/guides/managed-servers/#hosts)                                                              |
 
 These replace servtuner 0.1's `/vllm` routes; a launcher and an API of different versions do not talk to each other.
 

@@ -8,7 +8,7 @@ editUrl: false
 
 `servtuner` is one Go binary. It runs as a Kubernetes Job or as a local process with the same command line.
 
-Generated from servtuner commit `fbade58ae660`.
+Generated from servtuner commit `14ef1c693e20`.
 
 ## Exit codes
 

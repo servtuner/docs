@@ -8,7 +8,7 @@ editUrl: false
 
 One benchmark run: what to test, how to load it and what to record.
 
-Schema file: `schema/json/runspec.schema.json`. Generated from servtuner commit `fbade58ae660`.
+Schema file: `schema/json/runspec.schema.json`. Generated from servtuner commit `14ef1c693e20`.
 
 ## Top level
 
