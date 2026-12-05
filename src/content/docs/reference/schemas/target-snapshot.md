@@ -8,7 +8,7 @@ editUrl: false
 
 target/snapshot-pre.json and target/snapshot-post.json: the target workload and each upstream, read-only, before and after the load. The two files share this schema and differ in phase.
 
-Schema file: `schema/json/bundle/target-snapshot.schema.json`. Generated from servtuner commit `e89cf3cdb823`.
+Schema file: `schema/json/bundle/target-snapshot.schema.json`. Generated from servtuner commit `5e700af92fbd`.
 
 ## Top level
 
@@ -140,12 +140,13 @@ An offload server's memory tier (L1).
 
 An engine registered with an offload server.
 
-| Field                | Type      | Required | Description                                                             |
-| -------------------- | --------- | -------- | ----------------------------------------------------------------------- |
-| `model`              | `string`  | Yes      |                                                                         |
-| `kv_bytes_per_token` | `integer` | No       | cache\_size\_per\_token: turns the memory tier's bytes into tokens. ≥ 1 |
-| `gpu_blocks`         | `integer` | No       | ≥ 0                                                                     |
-| `tokens_per_block`   | `integer` | No       | ≥ 1                                                                     |
+| Field                | Type      | Required | Description                                                                                                                                                                    |
+| -------------------- | --------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `model`              | `string`  | Yes      |                                                                                                                                                                                |
+| `kv_bytes_per_token` | `integer` | No       | cache\_size\_per\_token: one GPU's KV bytes per token (per tensor parallel rank). Times world\_size, it turns the memory tier's bytes into tokens. ≥ 1                         |
+| `world_size`         | `integer` | No       | The engine's tensor parallel ranks, each with its own share of every token's KV cache, all held in the one memory tier. Absent from servers that do not report it: then 1. ≥ 1 |
+| `gpu_blocks`         | `integer` | No       | ≥ 0                                                                                                                                                                            |
+| `tokens_per_block`   | `integer` | No       | ≥ 1                                                                                                                                                                            |
 
 ### kvConnector
 

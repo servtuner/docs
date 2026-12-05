@@ -8,7 +8,7 @@ editUrl: false
 
 environment.json: what ran the benchmark and how each hop was secured.
 
-Schema file: `schema/json/bundle/environment.schema.json`. Generated from servtuner commit `e89cf3cdb823`.
+Schema file: `schema/json/bundle/environment.schema.json`. Generated from servtuner commit `5e700af92fbd`.
 
 ## Top level
 
@@ -36,11 +36,12 @@ Schema file: `schema/json/bundle/environment.schema.json`. Generated from servtu
 
 The generated workload, so RPS is only compared between runs with the same hash.
 
-| Field             | Type     | Required | Description                                 |
-| ----------------- | -------- | -------- | ------------------------------------------- |
-| `hash`            | `string` | Yes      |                                             |
-| `generator`       | `string` | Yes      | Name and version of the workload generator. |
-| `chars_per_token` | `number` | No       | Calibrated from usage during warmup. &gt; 0 |
+| Field                 | Type                       | Required | Description                                                                                                                                                                                                                                                                                                                       |
+| --------------------- | -------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hash`                | `string`                   | Yes      |                                                                                                                                                                                                                                                                                                                                   |
+| `generator`           | `string`                   | Yes      | Name and version of the workload generator.                                                                                                                                                                                                                                                                                       |
+| `chars_per_token`     | `number`                   | No       | Calibrated from usage during warmup. &gt; 0                                                                                                                                                                                                                                                                                       |
+| `conversation_layout` | `"aligned"`, `"staggered"` | No       | How a conversation workload's slots line up: staggered (slot s starts at turn s mod turns, so conversations are at mixed depths) or aligned (every slot at the same turn, all restarting together). Absent from workloads without a conversation; a conversation bundle without it was aligned, the only layout before staggered. |
 
 ### httpVersion
 

@@ -8,7 +8,7 @@ editUrl: false
 
 One benchmark run: what to test, how to load it and what to record.
 
-Schema file: `schema/json/runspec.schema.json`. Generated from servtuner commit `e89cf3cdb823`.
+Schema file: `schema/json/runspec.schema.json`. Generated from servtuner commit `5e700af92fbd`.
 
 ## Top level
 
@@ -433,7 +433,7 @@ Token prices as given, per million tokens, for every model the requests name.
 
 ### conversation
 
-Multi-turn chat. Request i is turn (i / concurrent) mod turns of the conversation in slot i mod concurrent, so this many conversations interleave and each restarts after its last turn. A turn sends the whole history: the earlier user messages (input\_tokens each) and synthetic assistant replies (output\_tokens each), the same text every turn, so the server sees a growing, repeated prefix. The replies are stand-ins, not the server's own, so a turn does not wait for the previous one: pacing stays RPS-driven. Chat only.
+Multi-turn chat. Request i goes to slot i mod concurrent, so this many conversations interleave and each restarts after its last turn. Slot s starts at turn s mod turns, so request i is turn (i / concurrent + s mod turns) mod turns of its slot's conversation: conversations are at mixed depths, and each slot's first conversation starts partway through, with the turns before it as history. A turn sends the whole history: the earlier user messages (input\_tokens each) and synthetic assistant replies (output\_tokens each), the same text every turn, so the server sees a growing, repeated prefix. The replies are stand-ins, not the server's own, so a turn does not wait for the previous one: pacing stays RPS-driven. Chat only.
 
 | Field        | Type      | Required | Description                                           |
 | ------------ | --------- | -------- | ----------------------------------------------------- |

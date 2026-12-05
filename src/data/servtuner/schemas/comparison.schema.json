@@ -74,6 +74,18 @@
     },
     "recommendation": {
       "$ref": "#/definitions/knobRecommendation"
+    },
+    "workload_reuses_kv_cache": {
+      "description": "Whether the workload reuses KV cache (a shared prefix or a conversation), present with kv_offload_changes. False means the layer can serve no prompt token, so its changes are what it costs: storing every request's KV cache and the connector's own work, with nothing back; runs salt their prompts, so nothing hits by chance either. The same pair on a workload that reuses, on the same model and GPU, gives the benefit.",
+      "type": "boolean"
+    },
+    "kv_offload_changes": {
+      "description": "What KV offload changed in mean response time: one entry for each configuration with a KV offload layer that has a baseline, the configuration with the same knobs but no layer. Read at reference_stage_index, so both offered the same rate. Absent when the runs are not comparable, there is no reference stage, or no configuration with a layer has a baseline.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/definitions/kvOffloadChange"
+      }
     }
   },
   "definitions": {
@@ -175,7 +187,7 @@
       }
     },
     "intervalMethod": {
-      "description": "repeats: mean across runs with a Student t interval; bootstrap: percentile bootstrap over the pooled per-request records; single_sample: one run, no interval.",
+      "description": "repeats: mean across runs with a Student t interval (for a change between two configurations, Welch's); bootstrap: percentile bootstrap over the pooled per-request records; single_sample: one run, no interval.",
       "type": "string",
       "enum": ["repeats", "bootstrap", "single_sample"]
     },
@@ -331,6 +343,144 @@
           "minLength": 1
         }
       }
+    },
+    "kvOffloadChange": {
+      "description": "Each part is the configuration's mean minus its baseline's, in seconds, at the reference stage (analysis.json): e2e from the stage's own e2e.mean_seconds (the client's, so present without the server's phases), and queue, prefill, decode and other from the runs' response_time_split. Configurations without a layer that differ only in a layer knob are one baseline, under the first one's id, with all their runs. The parts' changes add up to the end-to-end change, because means add up. Negative is faster with the layer.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "configuration_id",
+        "baseline_configuration_id",
+        "e2e",
+        "queue",
+        "prefill",
+        "decode",
+        "other",
+        "paired_ttft",
+        "paired_e2e",
+        "slo_max_rps"
+      ],
+      "properties": {
+        "configuration_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseline_configuration_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "e2e": {
+          "$ref": "#/definitions/changeInterval"
+        },
+        "queue": {
+          "$ref": "#/definitions/changeInterval"
+        },
+        "prefill": {
+          "$ref": "#/definitions/changeInterval"
+        },
+        "decode": {
+          "$ref": "#/definitions/changeInterval"
+        },
+        "other": {
+          "$ref": "#/definitions/changeInterval"
+        },
+        "paired_ttft": {
+          "$ref": "#/definitions/pairedDifference"
+        },
+        "paired_e2e": {
+          "$ref": "#/definitions/pairedDifference"
+        },
+        "slo_max_rps": {
+          "description": "The change in each run's SLO-max rate (analysis.json capacity.slo_max.rps), in requests per second: the highest load that holds the SLOs, with the layer against without. Load is offered at a rate, so this is the capacity answer; requests in flight are an outcome of the rate and the response time, and fall when the layer makes responses faster. Positive is more capacity with the layer. A lower bound when some run with the layer held its SLOs at every stage, an upper bound when some baseline run did, unavailable when both did.",
+          "$ref": "#/definitions/changeInterval"
+        }
+      }
+    },
+    "pairedDifference": {
+      "description": "The mean of per-request differences, in seconds, between requests with the same request_index at the reference stage: requests of the same shape, so the difference leaves out the spread that comes from requests being different. Each index's value on a side is its mean over that side's runs that sent it there and had it succeed. A Student t 95% interval over the pairs, which describes these runs' requests only: requests in one stage share the server's queues, so they are not independent and the interval is narrower than the truth under load, and the variation from one run to the next is not in it (the Welch interval on e2e is the one across runs). Negative is faster with the layer. Unavailable when a run has no request records or does not number its requests, or fewer than two indices pair.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pairs"],
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "ci_low": {
+          "type": "number"
+        },
+        "ci_high": {
+          "type": "number"
+        },
+        "pairs": {
+          "description": "The request indices sent at the reference stage on both sides.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "unavailable_reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "oneOf": [
+        {
+          "required": ["value", "ci_low", "ci_high"]
+        },
+        {
+          "required": ["unavailable_reason"]
+        }
+      ]
+    },
+    "changeInterval": {
+      "description": "A difference of two configurations' means across their runs, with a 95% Welch interval when each has at least two runs (method repeats), or no interval (method single_sample); or the reason it is unavailable, never both.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["samples", "baseline_samples"],
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "ci_low": {
+          "type": "number"
+        },
+        "ci_high": {
+          "type": "number"
+        },
+        "method": {
+          "$ref": "#/definitions/intervalMethod"
+        },
+        "samples": {
+          "description": "The configuration's runs.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "baseline_samples": {
+          "description": "The baseline's runs, with those of baselines pooled under its id.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "is_lower_bound": {
+          "description": "True when the true change may be higher: a capacity the configuration's runs never reached the limit of.",
+          "type": "boolean",
+          "default": false
+        },
+        "is_upper_bound": {
+          "description": "True when the true change may be lower: a capacity the baseline's runs never reached the limit of.",
+          "type": "boolean",
+          "default": false
+        },
+        "unavailable_reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "oneOf": [
+        {
+          "required": ["value", "method"]
+        },
+        {
+          "required": ["unavailable_reason"]
+        }
+      ]
     },
     "knobRecommendation": {
       "description": "The knob values to apply: the winner on the primary objective. Absent when the runs are not comparable or no configuration wins significantly.",
