@@ -812,6 +812,56 @@
         "title": "BundleFileResource",
         "type": "object"
       },
+      "CachedShareLatency": {
+        "additionalProperties": false,
+        "properties": {
+          "e2e": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LatencySummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mean_cached_input_tokens": {
+            "description": "Mean of the group's cached prompt tokens.",
+            "minimum": 0,
+            "title": "Mean Cached Input Tokens",
+            "type": "number"
+          },
+          "mean_input_tokens": {
+            "description": "Mean prompt tokens of the group's requests. Prompt length moves TTFT too (a conversation's later turns are both longer and more cached), so groups are compared with it in view.",
+            "minimum": 0,
+            "title": "Mean Input Tokens",
+            "type": "number"
+          },
+          "requests": {
+            "description": "Successful requests in the group.",
+            "minimum": 1,
+            "title": "Requests",
+            "type": "integer"
+          },
+          "share": {
+            "$ref": "#/components/schemas/Share",
+            "description": "none: at most 64 cached tokens, the lead every prompt of a run shares (chat template and run salt, a few 16-token vLLM blocks), so a miss; some: more than that and under half the prompt; most: half the prompt or more. A prompt under 128 tokens is therefore never some."
+          },
+          "ttft": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LatencySummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": ["share", "requests", "mean_input_tokens", "mean_cached_input_tokens"],
+        "title": "CachedShareLatency",
+        "type": "object"
+      },
       "Capabilities": {
         "additionalProperties": false,
         "description": "What this install can do, so the UI never offers an action that would only fail. Each\nis None when available, else why not (for an admin to fix).",
@@ -1145,6 +1195,19 @@
             "minLength": 1,
             "title": "Endpoint",
             "type": "string"
+          },
+          "kv_capacity_tokens": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A vLLM or SGLang target's KV cache in tokens, as a boot probe reads it (vLLM's num_gpu_blocks x block_size, SGLang's max_total_num_tokens). New run sizes a sized preset's pool against it. Absent when the target was not reached or does not say.",
+            "title": "Kv Capacity Tokens"
           },
           "status": {
             "$ref": "#/components/schemas/CheckStatus"
@@ -2069,6 +2132,17 @@
             },
             "title": "Knobs",
             "type": "object"
+          },
+          "lmcache_frontend_open": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lmcache Frontend Open"
           },
           "scaled_down_at": {
             "anyOf": [
@@ -5786,6 +5860,19 @@
               }
             ]
           },
+          "disk_tier_gb": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "maximum": 4096,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disk Tier Gb"
+          },
           "http_port": {
             "anyOf": [
               {
@@ -6064,7 +6151,7 @@
           "prime": {
             "$ref": "#/components/schemas/Prime",
             "default": "auto",
-            "description": "Priming, for a workload whose prompts share prefixes (dataset.shared_prefix), so a cache is measured at steady state instead of while it fills. auto: after warmup, send each prefix group once, with max_tokens 1, at the first stage's rate, and start the first stage when they have all finished; they are warmup rows and the phase is named prime. off: no priming, for measuring a cold start (set warmup to 0s as well for an empty cache). Runs never share a prefix (their prompts are salted per run), so priming is what fills a cache, never an earlier run. Only the loadgen engine primes, and not yet in a sharded run (engine.shards above 1: the shards would need a common end to priming); a workload without shared_prefix has nothing to prime. phases.json records how many prefixes were primed."
+            "description": "Priming, for a workload that reuses KV cache (dataset.shared_prefix or conversation), so a cache is measured at steady state instead of while it fills. auto: after warmup, send the priming requests with max_tokens 1, at the first stage's rate, and start the first stage when they have all finished; they are warmup rows and the phase is named prime. For shared_prefix, each prefix group once. For conversation, one whole cycle (turns x concurrent of the sequence's requests), so every conversation in progress has finished and restarted and the cache holds what a cycle leaves behind; the stages go on from there in the sequence. off: no priming, for measuring a cold start (set warmup to 0s as well for an empty cache). Runs never share a prefix (their prompts are salted per run), so priming is what fills a cache, never an earlier run. Only the loadgen engine primes, and not yet in a sharded run (engine.shards above 1: the shards would need a common end to priming); a workload without shared_prefix or conversation has nothing to prime. phases.json records how many priming requests were sent and answered."
           },
           "profile": {
             "$ref": "#/components/schemas/LoadProfile",
@@ -6338,6 +6425,20 @@
               }
             ],
             "default": null
+          },
+          "disk_tier_gb": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "maximum": 4096,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Disk Tier Gb"
           },
           "http_port": {
             "anyOf": [
@@ -8543,6 +8644,21 @@
         "title": "Pod",
         "type": "object"
       },
+      "PoolSizing": {
+        "additionalProperties": false,
+        "properties": {
+          "overflow_factor": {
+            "description": "How many times the KV cache the pool holds, so the cache is full and evicting before the first measured stage.",
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Overflow Factor",
+            "type": "number"
+          }
+        },
+        "required": ["overflow_factor"],
+        "title": "PoolSizing",
+        "type": "object"
+      },
       "PresetRef": {
         "additionalProperties": false,
         "properties": {
@@ -9501,6 +9617,17 @@
               }
             ],
             "title": "Infra Pricing"
+          },
+          "lmcache_image": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lmcache Image"
           },
           "managed_namespace": {
             "anyOf": [
@@ -10670,6 +10797,17 @@
             ],
             "default": null
           },
+          "pool": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunSpec_WorkloadPool"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "preset": {
             "anyOf": [
               {
@@ -10680,7 +10818,7 @@
               }
             ],
             "default": null,
-            "description": "A workload preset, name@version (schema/presets). Mutually exclusive with dataset and conversation; an api must match the preset's."
+            "description": "A workload preset, name@version (schema/presets). Mutually exclusive with dataset and conversation; an api must match the preset's, and pool may size a preset with pool_sizing."
           },
           "seed": {
             "default": 0,
@@ -10695,6 +10833,58 @@
         },
         "required": ["streaming"],
         "title": "Workload",
+        "type": "object"
+      },
+      "RunSpec_WorkloadPool": {
+        "additionalProperties": false,
+        "properties": {
+          "groups": {
+            "anyOf": [
+              {
+                "maximum": 100000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The number of prefix groups. Not with kv_capacity_tokens, except in a resolved RunSpec, where bench has written the groups it sized. At most 100,000 (bench refuses a sized pool beyond it: priming sends one request per group).",
+            "title": "Groups"
+          },
+          "kv_capacity_tokens": {
+            "anyOf": [
+              {
+                "maximum": 1000000000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The KV cache the pool is sized against, in tokens (not bytes or blocks): the server's num_gpu_blocks x block_size, or what a boot probe or target check measured.",
+            "title": "Kv Capacity Tokens"
+          },
+          "overflow_factor": {
+            "anyOf": [
+              {
+                "maximum": 100,
+                "minimum": 1,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "How many times kv_capacity_tokens the pool holds; default the preset's pool_sizing.overflow_factor. Only with kv_capacity_tokens. At least 1, so the pool overflows the cache, as the preset's own factor does.",
+            "title": "Overflow Factor"
+          }
+        },
+        "title": "WorkloadPool",
         "type": "object"
       },
       "RunStatus": {
@@ -11747,6 +11937,18 @@
             "title": "Mode",
             "type": "string"
           },
+          "pool": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SessionCreate_WorkloadPool"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "A sized preset's pool (pool_sizing), set by the session, never the caller: a reused session's, else at its first run from the largest KV cache a boot measured."
+          },
           "preset": {
             "pattern": "^[a-z][a-z0-9-]*@[1-9][0-9]*$",
             "title": "Preset",
@@ -11799,6 +12001,58 @@
         },
         "required": ["managed_target_id", "preset", "slos", "space", "budget"],
         "title": "SessionCreate",
+        "type": "object"
+      },
+      "SessionCreate_WorkloadPool": {
+        "additionalProperties": false,
+        "properties": {
+          "groups": {
+            "anyOf": [
+              {
+                "maximum": 100000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The number of prefix groups. Not with kv_capacity_tokens, except in a resolved RunSpec, where bench has written the groups it sized. At most 100,000 (bench refuses a sized pool beyond it: priming sends one request per group).",
+            "title": "Groups"
+          },
+          "kv_capacity_tokens": {
+            "anyOf": [
+              {
+                "maximum": 1000000000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The KV cache the pool is sized against, in tokens (not bytes or blocks): the server's num_gpu_blocks x block_size, or what a boot probe or target check measured.",
+            "title": "Kv Capacity Tokens"
+          },
+          "overflow_factor": {
+            "anyOf": [
+              {
+                "maximum": 100,
+                "minimum": 1,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "How many times kv_capacity_tokens the pool holds; default the preset's pool_sizing.overflow_factor. Only with kv_capacity_tokens. At least 1, so the pool overflows the cache, as the preset's own factor does.",
+            "title": "Overflow Factor"
+          }
+        },
+        "title": "WorkloadPool",
         "type": "object"
       },
       "SessionResource": {
@@ -11993,6 +12247,11 @@
       "ShardPod": {
         "minLength": 1,
         "title": "ShardPod",
+        "type": "string"
+      },
+      "Share": {
+        "enum": ["none", "some", "most"],
+        "title": "Share",
         "type": "string"
       },
       "SharedPrefix": {
@@ -12358,6 +12617,22 @@
                 "type": "null"
               }
             ]
+          },
+          "latency_by_cached_share": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/CachedShareLatency"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The stage's successful requests grouped by how much of their prompt the server served from cache (cached_input_tokens, as a share of input_tokens: vLLM's prefix cache and, with KV offload, what LMCache loaded), with each group's TTFT and end-to-end time: whether a hit makes a request faster here, and by how much. Groups in the order none, some, most; a group with no request is left out. Present when the server reported cached tokens for at least one successful request of the stage.",
+            "title": "Latency By Cached Share"
           },
           "offered_rps": {
             "minimum": 0,
@@ -15839,6 +16114,55 @@
         "title": "WorkloadInfo",
         "type": "object"
       },
+      "WorkloadPool": {
+        "additionalProperties": false,
+        "properties": {
+          "groups": {
+            "anyOf": [
+              {
+                "maximum": 100000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The number of prefix groups. Not with kv_capacity_tokens, except in a resolved RunSpec, where bench has written the groups it sized. At most 100,000 (bench refuses a sized pool beyond it: priming sends one request per group).",
+            "title": "Groups"
+          },
+          "kv_capacity_tokens": {
+            "anyOf": [
+              {
+                "maximum": 1000000000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The KV cache the pool is sized against, in tokens (not bytes or blocks): the server's num_gpu_blocks x block_size, or what a boot probe or target check measured.",
+            "title": "Kv Capacity Tokens"
+          },
+          "overflow_factor": {
+            "anyOf": [
+              {
+                "maximum": 100,
+                "minimum": 1,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many times kv_capacity_tokens the pool holds; default the preset's pool_sizing.overflow_factor. Only with kv_capacity_tokens. At least 1, so the pool overflows the cache, as the preset's own factor does.",
+            "title": "Overflow Factor"
+          }
+        },
+        "title": "WorkloadPool",
+        "type": "object"
+      },
       "WorkloadPreset": {
         "additionalProperties": false,
         "properties": {
@@ -15861,6 +16185,17 @@
             "pattern": "^[a-z][a-z0-9-]*$",
             "title": "Name",
             "type": "string"
+          },
+          "pool_sizing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PoolSizing"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A preset whose shared prefix pool is sized against the KV cache it runs on: a RunSpec gives workload.pool (kv_capacity_tokens, or groups) beside the preset, and bench sizes the pool to overflow_factor times that capacity. The workload's shared_prefix.groups apply when the RunSpec gives no pool. Only with dataset.shared_prefix."
           },
           "rps_hint": {
             "description": "Hand-written starting points per GPU class for the load ladder, not measured capacity.",
@@ -17438,7 +17773,7 @@
         "summary": "Clear Managed Target Credential"
       },
       "put": {
-        "description": "A host target's launcher_token or api_key: a pasted value servtuner keeps in a Secret it\nowns, or a Secret you name. Write-only: no route ever returns the value.",
+        "description": "A host target's launcher_token, api_key, or (with kv_offload) lmcache_api_key, a copy of\nthe key its launcher gives LMCache, which opens LMCache's frontend on the host's network at the\nnext deploy: a pasted value servtuner keeps in a Secret it owns, or a Secret you name.\nWrite-only: no route ever returns the value.",
         "operationId": "set_managed_target_credential_managed_targets__target_id__credentials__slot__put",
         "parameters": [
           {

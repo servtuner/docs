@@ -1,0 +1,20 @@
+name: prefix-overflow
+version: 1
+description: Shared prefixes in a pool sized to three times the KV cache when the RunSpec gives that cache's size (workload.pool), else 64 groups; about 1792 tokens in (a 1536-token prefix) and 64 out. The cache is full and evicting before the first stage, so it measures what a KV offload layer such as LMCache adds over the GPU's own prefix cache.
+engines: [loadgen]
+pool_sizing:
+  overflow_factor: 3
+workload:
+  api: chat
+  dataset:
+    type: synthetic
+    input_tokens: { mean: 1792, stddev: 128 }
+    output_tokens: { mean: 64, stddev: 16 }
+    shared_prefix: { tokens: 1536, groups: 64 }
+slos:
+  ttft_p95: 500ms
+  itl_p95: 50ms
+rps_hint:
+  - { gpu_class: rtx-3070-8gb, start_rps: 6 }
+  - { gpu_class: a100-80gb, start_rps: 12 }
+  - { gpu_class: h100-80gb, start_rps: 24 }

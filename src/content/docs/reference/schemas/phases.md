@@ -8,16 +8,16 @@ editUrl: false
 
 phases.json: exact UTC windows of warmup, each stage and cooldown.
 
-Schema file: `schema/json/bundle/phases.schema.json`. Generated from servtuner commit `669b8da2788b`.
+Schema file: `schema/json/bundle/phases.schema.json`. Generated from servtuner commit `e89cf3cdb823`.
 
 ## Top level
 
-| Field             | Type                                                                         | Required | Description                                                                                                                                                                                                                                                     |
-| ----------------- | ---------------------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `phases`          | array of [phase](/reference/schemas/phases/#phase)                           | Yes      |                                                                                                                                                                                                                                                                 |
-| `scrape_warnings` | array of [scrapeWarning](/reference/schemas/phases/#scrapewarning)           | No       | Relevant Prometheus scrape roles that have no job, found when the scrape interval was resolved (the structured form of the text warning servtuner validate prints). The run still ran; series of that role may be missing or scraped more slowly than reported. |
-| `prime`           | `object`                                                                     | No       | The priming phase's outcome, present when the run primed (load.prime): how many shared prefix groups it had to send and how many were answered without error. A group that failed, was shed or was never sent met the first stage cold.                         |
-| `warnings`        | array of [stageLengthWarning](/reference/schemas/phases/#stagelengthwarning) | No       | Stage-length rule violations found by servtuner validate. The run still ran; the analyzer marks the affected stages.                                                                                                                                            |
+| Field             | Type                                                                         | Required | Description                                                                                                                                                                                                                                                                                                                                               |
+| ----------------- | ---------------------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `phases`          | array of [phase](/reference/schemas/phases/#phase)                           | Yes      |                                                                                                                                                                                                                                                                                                                                                           |
+| `scrape_warnings` | array of [scrapeWarning](/reference/schemas/phases/#scrapewarning)           | No       | Relevant Prometheus scrape roles that have no job, found when the scrape interval was resolved (the structured form of the text warning servtuner validate prints). The run still ran; series of that role may be missing or scraped more slowly than reported.                                                                                           |
+| `prime`           | `object`                                                                     | No       | The priming phase's outcome, present when the run primed (load.prime): how many priming requests it had to send (groups: one per shared prefix group, or turns x concurrent for a conversation workload) and how many were answered without error. A request that failed, was shed or was never sent left its part of the cache cold for the first stage. |
+| `warnings`        | array of [stageLengthWarning](/reference/schemas/phases/#stagelengthwarning) | No       | Stage-length rule violations found by servtuner validate. The run still ran; the analyzer marks the affected stages.                                                                                                                                                                                                                                      |
 
 ## Definitions
 
@@ -66,11 +66,11 @@ Type: `"warmup"`, `"stage"`, `"cooldown"`
 
 ### phase
 
-| Field         | Type                                                    | Required | Description                                                                                  |
-| ------------- | ------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------- |
-| `name`        | `string`                                                | Yes      | warmup, prime (kind warmup: each shared prefix sent once), stage-&lt;index&gt;, or cooldown. |
-| `kind`        | [phaseKind](/reference/schemas/phases/#phasekind)       | Yes      |                                                                                              |
-| `stage_index` | `integer`                                               | No       | Zero-based; present when kind is stage. ≥ 0                                                  |
-| `offered_rps` | `number`                                                | No       | &gt; 0                                                                                       |
-| `start`       | [utcTimestamp](/reference/schemas/common/#utctimestamp) | Yes      |                                                                                              |
-| `end`         | [utcTimestamp](/reference/schemas/common/#utctimestamp) | Yes      |                                                                                              |
+| Field         | Type                                                    | Required | Description                                                                                                                           |
+| ------------- | ------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`        | `string`                                                | Yes      | warmup, prime (kind warmup: each shared prefix sent once, or one cycle of a conversation workload), stage-&lt;index&gt;, or cooldown. |
+| `kind`        | [phaseKind](/reference/schemas/phases/#phasekind)       | Yes      |                                                                                                                                       |
+| `stage_index` | `integer`                                               | No       | Zero-based; present when kind is stage. ≥ 0                                                                                           |
+| `offered_rps` | `number`                                                | No       | &gt; 0                                                                                                                                |
+| `start`       | [utcTimestamp](/reference/schemas/common/#utctimestamp) | Yes      |                                                                                                                                       |
+| `end`         | [utcTimestamp](/reference/schemas/common/#utctimestamp) | Yes      |                                                                                                                                       |

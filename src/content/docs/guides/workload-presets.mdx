@@ -68,6 +68,40 @@ Do not combine a preset with `dataset` or `conversation`. To change anything, wr
 Suggested rates are handwritten starting points for named GPU classes. They are not measured capacity.
 :::
 
+## Sized presets
+
+A sized preset, such as `prefix-overflow`, has a pool of shared prefixes sized to the server's KV cache instead of a fixed number of groups. Its pool is a fixed multiple of the cache (`pool_sizing.overflow_factor`, 3 for `prefix-overflow`), so it overflows the GPU's cache on any server, and shows whether eviction, or a KV offload layer such as LMCache, changes the result.
+
+- **In New run:** choose the preset, then select **Check connection** under the target. For a vLLM or SGLang target, the check reads the KV cache in tokens and fills it into **KV cache (tokens)** under the preset. You can also type it. Emptied, the run uses the preset's own groups.
+- **In a RunSpec:** give the cache as `workload.pool.kv_capacity_tokens`, in tokens, not bytes or blocks. bench sizes the pool to `overflow_factor` × the cache ÷ the prefix length, rounded up, at most 100,000 groups. `overflow_factor` overrides the preset's, and `groups` sets the pool directly instead.
+- **In a tuning session:** the session sizes the pool itself, once, against the largest KV cache its boots measured, and every run of the session uses that pool. A session reusing another takes its pool.
+
+{/* schema: runspec */}
+
+```yaml title="prefix-overflow.yaml"
+apiVersion: servtuner.dev/v2
+kind: RunSpec
+name: prefix-overflow
+target:
+  type: vllm
+  endpoint: http://localhost:8000/v1
+  model: Qwen/Qwen2.5-0.5B-Instruct
+  tls: { enabled: false }
+engine: { type: loadgen }
+workload:
+  preset: prefix-overflow@1
+  streaming: true
+  pool:
+    kv_capacity_tokens: 131072
+load:
+  stages:
+    - { rate: 6, duration: 90s }
+    - { rate: 12, duration: 90s }
+slos: { ttft_p95: 500ms, itl_p95: 50ms }
+```
+
+The pool's groups are part of the workload hash, so runs sized against different caches are not compared. `spec.resolved.json` records the groups bench sized. Priming sends each group once, so a large pool primes for a while before the first stage.
+
 ## Verify
 
 `servtuner presets` prints the catalog built into your binary. After a run, `spec.resolved.json` contains the expanded workload and the preset's name and version.
