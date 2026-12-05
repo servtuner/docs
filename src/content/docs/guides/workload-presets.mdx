@@ -5,7 +5,7 @@ description: Run a named, versioned workload so that results stay comparable.
 
 import presetsJson from '../../../data/presets.ts';
 
-A preset is one exact request mix. Runs with the same preset always have the same workload hash, so they can be compared. The token columns are means; [workloads and token lengths](/concepts/workloads/) explains how runs meet them.
+A preset is one exact request mix. Runs with the same preset always have the same workload hash, so they can be compared (with a [sized preset](#sized-presets), runs must also have the same pool). The token columns are means; [workloads and token lengths](/concepts/workloads/) explains how runs meet them.
 
 ## Prerequisites
 
@@ -70,10 +70,10 @@ Suggested rates are handwritten starting points for named GPU classes. They are 
 
 ## Sized presets
 
-A sized preset, such as `prefix-overflow`, has a pool of shared prefixes sized to the server's KV cache instead of a fixed number of groups. Its pool is a fixed multiple of the cache (`pool_sizing.overflow_factor`, 3 for `prefix-overflow`), so it overflows the GPU's cache on any server, and shows whether eviction, or a KV offload layer such as LMCache, changes the result.
+A sized preset, such as `prefix-overflow`, has a pool of shared prefixes sized to the server's KV cache instead of a fixed number of groups. Its pool is a fixed multiple of the cache (`pool_sizing.overflow_factor`, 3 for `prefix-overflow`), so, when given the cache's size, it overflows the GPU's cache on any server, and shows whether eviction, or a KV offload layer such as LMCache, changes the result.
 
 - **In New run:** choose the preset, then select **Check connection** under the target. For a vLLM or SGLang target, the check reads the KV cache in tokens and fills it into **KV cache (tokens)** under the preset. You can also type it. Emptied, the run uses the preset's own groups.
-- **In a RunSpec:** give the cache as `workload.pool.kv_capacity_tokens`, in tokens, not bytes or blocks. bench sizes the pool to `overflow_factor` × the cache ÷ the prefix length, rounded up, at most 100,000 groups. `overflow_factor` overrides the preset's, and `groups` sets the pool directly instead.
+- **In a RunSpec:** give the cache as `workload.pool.kv_capacity_tokens`, in tokens, not bytes or blocks. bench sizes the pool to `overflow_factor` × the cache ÷ the prefix length, rounded up, at most 100,000 groups. `overflow_factor` overrides the preset's, and `groups` sets the pool directly instead. Without `workload.pool`, the run uses the preset's own groups, which may fit in the cache.
 - **In a tuning session:** the session sizes the pool itself, once, against the largest KV cache its boots measured, and every run of the session uses that pool. A session reusing another takes its pool.
 
 {/* schema: runspec */}

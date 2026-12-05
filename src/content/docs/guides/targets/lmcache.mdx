@@ -138,7 +138,7 @@ In an [experiment](/guides/experiments/), KV offload is a compared dimension, li
 - LMCache's memory tier size and chunk size, as its frontend reported them, are compared settings too where they differ, under their knob names (`lmcache.l1_size_gb`, `lmcache.chunk_size`); its storage tiers are compared as `kv_offload.storage_tiers`.
 - An LMCache run whose frontend was not read, among runs whose settings differ, is excluded with the reason: its configuration is unknown.
 
-In any comparison, an experiment's or a tuning session's, a run that primed its caches and one that started cold are not comparable when the workload shares prefixes (`priming_differs`).
+In any comparison, an experiment's or a tuning session's, a run that primed its caches and one that started cold are not comparable when the workload reuses KV cache, through shared prefixes or a conversation (`priming_differs`).
 
 To see how LMCache changes response times, compare each stage's response time split between the two runs.
 
