@@ -8,7 +8,7 @@ editUrl: false
 
 `servtuner` is one Go binary. It runs as a Kubernetes Job or as a local process with the same command line.
 
-Generated from servtuner commit `669b8da2788b`.
+Generated from servtuner commit `e89cf3cdb823`.
 
 ## Exit codes
 
@@ -171,6 +171,7 @@ Flags:
       --listen string                 address to serve the launcher API on (listen) (default ":9123")
       --lmcache string                the lmcache executable, for a KV offload layer beside vLLM; empty runs none (lmcache)
       --lmcache-api-key-file string   file holding LMCache's frontend key, given to it as --api-key-file (lmcache_api_key_file)
+      --lmcache-disk-dir string       where LMCache's disk tier gets a directory of its own (servtuner-lmcache-disk), emptied at every start; default: the log dir (lmcache_disk_dir)
       --log-dir string                directory for server.log and lmcache.log (log_dir) (default "servtuner-launcher")
       --sglang string                 the Python of SGLang's virtualenv; empty runs no SGLang (sglang)
       --tls string                    serve over TLS: true or false; required (tls)
@@ -186,12 +187,14 @@ Flags:
 Print a managed LMCache's server args and vLLM's connector arg, as JSON.
 
 ```text wrap
-Reads a JSON object of LMCache knobs (lmcache.l1_size_gb: 20, lmcache.mp.lazy_offload: true) and prints {server_args, vllm_args}: the lmcache server flags that set the lmcache.* knobs, and the one --kv-transfer-config vLLM connects with, LMCache's own connector reaching --server-url with the lmcache.mp.* knobs. --shared-memory-pool says the server gets a shared-memory segment for engine-driven transfer, so lazy memory allocation is turned off. The api's deployer uses it for managed targets. Exits 2 listing every knob it cannot spell and every combination LMCache refuses.
+Reads a JSON object of LMCache knobs (lmcache.l1_size_gb: 20, lmcache.mp.lazy_offload: true) and prints {server_args, vllm_args}: the lmcache server flags that set the lmcache.* knobs, and the one --kv-transfer-config vLLM connects with, LMCache's own connector reaching --server-url with the lmcache.mp.* knobs. --shared-memory-pool says the server gets a shared-memory segment for engine-driven transfer, so lazy memory allocation is turned off. --disk-tier-gb with --disk-path adds a disk tier of that many GB in that directory (LMCache's fs_native adapter, capped, with LRU eviction). The api's deployer uses it for managed targets. Exits 2 listing every knob it cannot spell and every combination LMCache refuses.
 
 Usage:
-  servtuner lmcache-args --knobs <knobs.json> --server-url <url> [--shared-memory-pool] [flags]
+  servtuner lmcache-args --knobs <knobs.json> --server-url <url> [--shared-memory-pool] [--disk-tier-gb G --disk-path DIR] [flags]
 
 Flags:
+      --disk-path string     the absolute directory the disk tier writes to, with --disk-tier-gb
+      --disk-tier-gb float   a disk tier of this many GB (GiB), with --disk-path
   -h, --help                 help for lmcache-args
       --knobs string         path to a JSON object of LMCache knobs
       --server-url string    where vLLM's connector reaches the LMCache server, for example tcp://127.0.0.1:6555

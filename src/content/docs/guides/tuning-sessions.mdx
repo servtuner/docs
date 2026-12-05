@@ -92,6 +92,8 @@ A session refuses an objective its target's runs cannot compute, and says which 
 
 A session can start from earlier sessions' boot results and runs instead of measuring them again. servtuner accepts an earlier session only when it describes the same thing: the same managed server, preset and SLOs, with the server not edited since it started. For a host server, the vLLM or SGLang installed on the host must also be the same version.
 
+With a [sized preset](/guides/workload-presets/#sized-presets), the new session runs the pool the earlier sessions sized, because their runs measured it. Sessions that sized different pools cannot be reused together.
+
 ## Read the outcome
 
 The result card's badge says how sure the answer is:
@@ -106,7 +108,7 @@ Every ending scales the target to zero. The result answers two questions on one 
 
 - **Run it with:** the command line, with the model, the base flags and the tuned flags.
 - **Give it:** the resources to run it on. GPUs and `/dev/shm` come from the managed server. GPU memory shows what vLLM took and the KV cache it got, when its log said. CPU and memory are what the winning configuration's runs measured for the server's container, the largest across its repeats, with the lowest confidence among them. When a size is missing, the card says why: no run had a stage that was valid and met the SLOs, Prometheus had no usage for the container, or the server runs on a host, which has no container to measure.
-- **Measured on:** the model, GPUs and image (or the host), the preset and the SLOs. The answer holds for these and nowhere else.
+- **Measured on:** the model, GPUs and image (or the host), the preset (with a sized preset's pool, such as "pool sized to a 131,072-token KV cache") and the SLOs. The answer holds for these and nowhere else.
 
 **Copy as Markdown** puts the whole answer on the clipboard for an issue or a pull request. **Download patch** saves a strategic merge patch for your own Deployment, with the args and, when they were measured, the resources. **Deploy this configuration** deploys the winner on the managed server.
 
