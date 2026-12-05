@@ -1163,6 +1163,171 @@
         "title": "Caveat",
         "type": "string"
       },
+      "ChangeInterval": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ChangeInterval1"
+          },
+          {
+            "$ref": "#/components/schemas/ChangeInterval2"
+          }
+        ],
+        "description": "A difference of two configurations' means across their runs, with a 95% Welch interval when each has at least two runs (method repeats), or no interval (method single_sample); or the reason it is unavailable, never both.",
+        "title": "ChangeInterval"
+      },
+      "ChangeInterval1": {
+        "additionalProperties": false,
+        "properties": {
+          "baseline_samples": {
+            "description": "The baseline's runs, with those of baselines pooled under its id.",
+            "minimum": 0,
+            "title": "Baseline Samples",
+            "type": "integer"
+          },
+          "ci_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci High"
+          },
+          "ci_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci Low"
+          },
+          "is_lower_bound": {
+            "default": false,
+            "description": "True when the true change may be higher: a capacity the configuration's runs never reached the limit of.",
+            "title": "Is Lower Bound",
+            "type": "boolean"
+          },
+          "is_upper_bound": {
+            "default": false,
+            "description": "True when the true change may be lower: a capacity the baseline's runs never reached the limit of.",
+            "title": "Is Upper Bound",
+            "type": "boolean"
+          },
+          "method": {
+            "$ref": "#/components/schemas/IntervalMethod"
+          },
+          "samples": {
+            "description": "The configuration's runs.",
+            "minimum": 0,
+            "title": "Samples",
+            "type": "integer"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": ["value", "method", "samples", "baseline_samples"],
+        "title": "ChangeInterval1",
+        "type": "object"
+      },
+      "ChangeInterval2": {
+        "additionalProperties": false,
+        "properties": {
+          "baseline_samples": {
+            "description": "The baseline's runs, with those of baselines pooled under its id.",
+            "minimum": 0,
+            "title": "Baseline Samples",
+            "type": "integer"
+          },
+          "ci_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci High"
+          },
+          "ci_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci Low"
+          },
+          "is_lower_bound": {
+            "default": false,
+            "description": "True when the true change may be higher: a capacity the configuration's runs never reached the limit of.",
+            "title": "Is Lower Bound",
+            "type": "boolean"
+          },
+          "is_upper_bound": {
+            "default": false,
+            "description": "True when the true change may be lower: a capacity the baseline's runs never reached the limit of.",
+            "title": "Is Upper Bound",
+            "type": "boolean"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntervalMethod"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "samples": {
+            "description": "The configuration's runs.",
+            "minimum": 0,
+            "title": "Samples",
+            "type": "integer"
+          },
+          "unavailable_reason": {
+            "minLength": 1,
+            "title": "Unavailable Reason",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": ["samples", "baseline_samples", "unavailable_reason"],
+        "title": "ChangeInterval2",
+        "type": "object"
+      },
       "CheckName": {
         "enum": ["resolve", "connect", "tls", "auth", "model", "generate", "metrics", "gpu_metrics", "workload"],
         "title": "CheckName",
@@ -1349,6 +1514,22 @@
             "description": "The runs' experiment name, when they all share one.",
             "title": "Experiment"
           },
+          "kv_offload_changes": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/KvOffloadChange"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What KV offload changed in mean response time: one entry for each configuration with a KV offload layer that has a baseline, the configuration with the same knobs but no layer. Read at reference_stage_index, so both offered the same rate. Absent when the runs are not comparable, there is no reference stage, or no configuration with a layer has a baseline.",
+            "title": "Kv Offload Changes"
+          },
           "objective": {
             "$ref": "#/components/schemas/ObjectiveName",
             "description": "The primary objective: the one the recommendation and the Pareto set use."
@@ -1406,6 +1587,18 @@
             },
             "title": "Varied Knobs",
             "type": "array"
+          },
+          "workload_reuses_kv_cache": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whether the workload reuses KV cache (a shared prefix or a conversation), present with kv_offload_changes. False means the layer can serve no prompt token, so its changes are what it costs: storing every request's KV cache and the connector's own work, with nothing back; runs salt their prompts, so nothing hits by chance either. The same pair on a workload that reuses, on the same model and GPU, gives the benefit.",
+            "title": "Workload Reuses Kv Cache"
           }
         },
         "required": [
@@ -1627,6 +1820,11 @@
         "required": ["turns"],
         "title": "Conversation",
         "type": "object"
+      },
+      "ConversationLayout": {
+        "enum": ["aligned", "staggered"],
+        "title": "ConversationLayout",
+        "type": "string"
       },
       "Coverage": {
         "additionalProperties": false,
@@ -5601,6 +5799,60 @@
         "title": "KvOffload",
         "type": "object"
       },
+      "KvOffloadChange": {
+        "additionalProperties": false,
+        "properties": {
+          "baseline_configuration_id": {
+            "minLength": 1,
+            "title": "Baseline Configuration Id",
+            "type": "string"
+          },
+          "configuration_id": {
+            "minLength": 1,
+            "title": "Configuration Id",
+            "type": "string"
+          },
+          "decode": {
+            "$ref": "#/components/schemas/ChangeInterval"
+          },
+          "e2e": {
+            "$ref": "#/components/schemas/ChangeInterval"
+          },
+          "other": {
+            "$ref": "#/components/schemas/ChangeInterval"
+          },
+          "paired_e2e": {
+            "$ref": "#/components/schemas/PairedDifference"
+          },
+          "paired_ttft": {
+            "$ref": "#/components/schemas/PairedDifference"
+          },
+          "prefill": {
+            "$ref": "#/components/schemas/ChangeInterval"
+          },
+          "queue": {
+            "$ref": "#/components/schemas/ChangeInterval"
+          },
+          "slo_max_rps": {
+            "$ref": "#/components/schemas/ChangeInterval",
+            "description": "The change in each run's SLO-max rate (analysis.json capacity.slo_max.rps), in requests per second: the highest load that holds the SLOs, with the layer against without. Load is offered at a rate, so this is the capacity answer; requests in flight are an outcome of the rate and the response time, and fall when the layer makes responses faster. Positive is more capacity with the layer. A lower bound when some run with the layer held its SLOs at every stage, an upper bound when some baseline run did, unavailable when both did."
+          }
+        },
+        "required": [
+          "configuration_id",
+          "baseline_configuration_id",
+          "e2e",
+          "queue",
+          "prefill",
+          "decode",
+          "other",
+          "paired_ttft",
+          "paired_e2e",
+          "slo_max_rps"
+        ],
+        "title": "KvOffloadChange",
+        "type": "object"
+      },
       "KvOffloadEngine": {
         "additionalProperties": false,
         "properties": {
@@ -5626,7 +5878,7 @@
                 "type": "null"
               }
             ],
-            "description": "cache_size_per_token: turns the memory tier's bytes into tokens.",
+            "description": "cache_size_per_token: one GPU's KV bytes per token (per tensor parallel rank). Times world_size, it turns the memory tier's bytes into tokens.",
             "title": "Kv Bytes Per Token"
           },
           "model": {
@@ -5645,6 +5897,19 @@
               }
             ],
             "title": "Tokens Per Block"
+          },
+          "world_size": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The engine's tensor parallel ranks, each with its own share of every token's KV cache, all held in the one memory tier. Absent from servers that do not report it: then 1.",
+            "title": "World Size"
           }
         },
         "required": ["model"],
@@ -5931,6 +6196,31 @@
             ],
             "description": "Memory tier to GPU.",
             "title": "Load Mean Gb Per Second"
+          },
+          "load_tokens_per_second": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "load_mean_gb_per_second in tokens: GB/s (10^9 bytes, as LMCache counts them) over the KV bytes per token LMCache reports for the model's engine, both per GPU. Present with load_mean_gb_per_second when the snapshot has that byte count.",
+            "title": "Load Tokens Per Second"
+          },
+          "saved_ms_per_1k_tokens": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What loading 1,000 prompt tokens saves over computing them, in milliseconds: 10^6 / response_time_split.prefill_tokens_per_second - 10^6 / load_tokens_per_second (1,000 tokens at each speed, in ms), both per request. Negative when a load is slower than recomputing, so a hit costs time. An upper estimate: it is computed only in a run that loads, where the prefill speed reads low (its time may include waiting for loads, and a mostly cached prompt still pays a forward pass for few computed tokens), and a mean of per-load speeds overstates the load speed. LMCache's lookup and the wait for a load to be scheduled are in neither. The fair figure sets the load speed against the prefill speed of the same workload without the connector. Present with both speeds.",
+            "title": "Saved Ms Per 1K Tokens"
           },
           "store_mean_gb_per_second": {
             "anyOf": [
@@ -7920,6 +8210,108 @@
         "title": "Pacing",
         "type": "string"
       },
+      "PairedDifference": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/PairedDifference1"
+          },
+          {
+            "$ref": "#/components/schemas/PairedDifference2"
+          }
+        ],
+        "description": "The mean of per-request differences, in seconds, between requests with the same request_index at the reference stage: requests of the same shape, so the difference leaves out the spread that comes from requests being different. Each index's value on a side is its mean over that side's runs that sent it there and had it succeed. A Student t 95% interval over the pairs, which describes these runs' requests only: requests in one stage share the server's queues, so they are not independent and the interval is narrower than the truth under load, and the variation from one run to the next is not in it (the Welch interval on e2e is the one across runs). Negative is faster with the layer. Unavailable when a run has no request records or does not number its requests, or fewer than two indices pair.",
+        "title": "PairedDifference"
+      },
+      "PairedDifference1": {
+        "additionalProperties": false,
+        "properties": {
+          "ci_high": {
+            "title": "Ci High",
+            "type": "number"
+          },
+          "ci_low": {
+            "title": "Ci Low",
+            "type": "number"
+          },
+          "pairs": {
+            "description": "The request indices sent at the reference stage on both sides.",
+            "minimum": 0,
+            "title": "Pairs",
+            "type": "integer"
+          },
+          "unavailable_reason": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable Reason"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": ["value", "ci_low", "ci_high", "pairs"],
+        "title": "PairedDifference1",
+        "type": "object"
+      },
+      "PairedDifference2": {
+        "additionalProperties": false,
+        "properties": {
+          "ci_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci High"
+          },
+          "ci_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci Low"
+          },
+          "pairs": {
+            "description": "The request indices sent at the reference stage on both sides.",
+            "minimum": 0,
+            "title": "Pairs",
+            "type": "integer"
+          },
+          "unavailable_reason": {
+            "minLength": 1,
+            "title": "Unavailable Reason",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": ["pairs", "unavailable_reason"],
+        "title": "PairedDifference2",
+        "type": "object"
+      },
       "PanelGroup": {
         "enum": ["server", "resources"],
         "title": "PanelGroup",
@@ -9511,6 +9903,19 @@
             "minimum": 0,
             "title": "Prefill Mean Seconds",
             "type": "number"
+          },
+          "prefill_tokens_per_second": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How fast the server computed prompt tokens in prefill, as a request sees it: the prompt tokens vLLM prefilled on the GPU (not served from a cache) over the prefill histogram's sum, in the same window. Requests prefilled in one batch share the GPU, so this is a rate per request, not the GPU's throughput. Prefill time may include waiting for KV cache loaded through a connector, so with many such loads it can read low; a run without the connector gives the clean figure. Present when the server reported the prompt tokens it prefilled and that was more than zero.",
+            "title": "Prefill Tokens Per Second"
           },
           "queue_mean_seconds": {
             "minimum": 0,
@@ -16097,6 +16502,17 @@
             ],
             "description": "Calibrated from usage during warmup.",
             "title": "Chars Per Token"
+          },
+          "conversation_layout": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConversationLayout"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How a conversation workload's slots line up: staggered (slot s starts at turn s mod turns, so conversations are at mixed depths) or aligned (every slot at the same turn, all restarting together). Absent from workloads without a conversation; a conversation bundle without it was aligned, the only layout before staggered."
           },
           "generator": {
             "description": "Name and version of the workload generator.",

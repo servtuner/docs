@@ -8,7 +8,7 @@ editUrl: false
 
 phases.json: exact UTC windows of warmup, each stage and cooldown.
 
-Schema file: `schema/json/bundle/phases.schema.json`. Generated from servtuner commit `e89cf3cdb823`.
+Schema file: `schema/json/bundle/phases.schema.json`. Generated from servtuner commit `5e700af92fbd`.
 
 ## Top level
 

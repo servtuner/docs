@@ -8,7 +8,7 @@ editUrl: false
 
 capacity\_model.json: everything the planner needs from one run, so servtuner plan never reads raw data. Per-stage curves are per replica: the run's achieved RPS over its ready replicas.
 
-Schema file: `schema/json/bundle/capacity-model.schema.json`. Generated from servtuner commit `e89cf3cdb823`.
+Schema file: `schema/json/bundle/capacity-model.schema.json`. Generated from servtuner commit `5e700af92fbd`.
 
 ## Top level
 
@@ -70,15 +70,15 @@ Infrastructure cost of one replica at the recommended sizing, from pricing/infra
 
 What the model is valid for: a plan inherits this scope (its hardware, workload and traffic).
 
-| Field                 | Type                                                      | Required | Description                                                                                                                                                  |
-| --------------------- | --------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `target_type`         | [targetType](/reference/runspec/#targettype)              | Yes      |                                                                                                                                                              |
-| `knobs`               | map of [knobValue](/reference/runspec/#knobvalue)         | Yes      | Knob values captured from the target.                                                                                                                        |
-| `hardware_profile_id` | `string`                                                  | No       |                                                                                                                                                              |
-| `workload_hash`       | `string`                                                  | Yes      | SHA-256 of the RunSpec's workload block as canonical JSON, without its seed: runs with the same hash measured the same request mix. pattern `^[0-9a-f]{64}$` |
-| `workload_preset`     | [presetRef](/reference/runspec/#presetref)                | No       | The workload preset the run named, when it named one.                                                                                                        |
-| `arrival_process`     | [pacing](/reference/runspec/#pacing)                      | Yes      |                                                                                                                                                              |
-| `quality_grade`       | [qualityGrade](/reference/schemas/analysis/#qualitygrade) | Yes      |                                                                                                                                                              |
+| Field                 | Type                                                      | Required | Description                                                                                                                                                                                                                                                                                                                     |
+| --------------------- | --------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `target_type`         | [targetType](/reference/runspec/#targettype)              | Yes      |                                                                                                                                                                                                                                                                                                                                 |
+| `knobs`               | map of [knobValue](/reference/runspec/#knobvalue)         | Yes      | Knob values captured from the target.                                                                                                                                                                                                                                                                                           |
+| `hardware_profile_id` | `string`                                                  | No       |                                                                                                                                                                                                                                                                                                                                 |
+| `workload_hash`       | `string`                                                  | Yes      | SHA-256 of the RunSpec's workload block as canonical JSON, without its seed, plus environment.json workload.conversation\_layout when the run recorded one (a conversation sent staggered is a different mix from the same block sent aligned): runs with the same hash measured the same request mix. pattern `^[0-9a-f]{64}$` |
+| `workload_preset`     | [presetRef](/reference/runspec/#presetref)                | No       | The workload preset the run named, when it named one.                                                                                                                                                                                                                                                                           |
+| `arrival_process`     | [pacing](/reference/runspec/#pacing)                      | Yes      |                                                                                                                                                                                                                                                                                                                                 |
+| `quality_grade`       | [qualityGrade](/reference/schemas/analysis/#qualitygrade) | Yes      |                                                                                                                                                                                                                                                                                                                                 |
 
 ### latencyPoint
 
