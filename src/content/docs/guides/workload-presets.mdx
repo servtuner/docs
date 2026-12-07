@@ -102,6 +102,8 @@ slos: { ttft_p95: 500ms, itl_p95: 50ms }
 
 The pool's groups are part of the workload hash, so runs sized against different caches are not compared. `spec.resolved.json` records the groups bench sized. Priming sends each group once, so a large pool primes for a while before the first stage.
 
+`no-reuse` is its counterpart: `prefix-overflow`'s token shape and SLOs with no shared prefix, so every prompt is new and there is nothing to reuse. It is not sized and needs no pool. Run a KV offload layer against no layer on it to measure what the layer costs, and on `prefix-overflow` to see what it adds. See [Benchmark vLLM with LMCache](/guides/targets/lmcache/#with-and-without-kv-offload).
+
 ## Verify
 
 `servtuner presets` prints the catalog built into your binary. After a run, `spec.resolved.json` contains the expanded workload and the preset's name and version.

@@ -39,13 +39,13 @@ When the experiment compares configurations with LMCache against the same knobs 
 
 ### Runs and deleting
 
-The **Runs** table lists every run with its status, knobs and creation time. **Delete experiment** (admin) shows what goes first: every run in it and their bundle files, its comparisons and its finished tuning sessions. When saved scenarios are built on its runs, **Also delete the saved scenarios built on its runs** must be ticked: they can't be recomputed without the runs. Something that still needs the runs blocks the delete, and the dialog says what. Nothing is deleted until you confirm.
+The **Runs** table lists every run with its status, knobs and creation time. When the experiment's runs differ in KV offload, each run shows `kv_offload` as `lmcache` or `none`, even a saved target's run that declared no knobs. **Delete experiment** (admin) shows what goes first: every run in it and their bundle files, its comparisons and its finished tuning sessions. When saved scenarios are built on its runs, **Also delete the saved scenarios built on its runs** must be ticked: they can't be recomputed without the runs. Something that still needs the runs blocks the delete, and the dialog says what. Nothing is deleted until you confirm.
 
 ## Compare runs
 
 Select two or more runs in **Runs** and choose **Compare runs**. (A run's **Compare in** button opens its experiment's page instead, which ranks.) It lines runs up side by side **without a winner**:
 
-- **What differs**: the knobs that differ between the runs; the rest are listed as "Same in every run".
+- **What differs**: the knobs that differ between the runs; the rest are listed as "Same in every run". **KV offload** shows here too, as `lmcache` or `none`, when the runs differ in it, even for runs of a saved target, which declare no knobs. See [compare runs with and without it](/guides/targets/lmcache/#compare-runs-with-and-without-it).
 - **Capacity**: SLO-max RPS, RPS per replica, knee at stage, whether the quality gate excluded the run, and cost lines when the runs are priced.
 - **p95 TTFT against achieved RPS**: one line per run.
 - **Stage** tables: achieved RPS, validity, TTFT and E2E p95 with intervals, and error rate for each run at each stage; the better value is highlighted.

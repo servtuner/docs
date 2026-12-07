@@ -35,6 +35,10 @@ The config never holds a secret, only the paths of files that do. Under systemd,
 
 With `lmcache` set, a host server with [KV offload](/guides/managed-servers/#kv-offload-lmcache) runs LMCache beside vLLM. Install LMCache into vLLM's virtualenv, after vLLM. The frontend's key is `lmcache_api_key_file`, or the `lmcache-api-key` credential under systemd. The launcher passes LMCache only the flags servtuner's LMCache knobs render, and turns its usage statistics off. It opens LMCache's frontend beyond loopback only with that key: give servtuner a copy of it (the target's `lmcache_api_key` credential) and a deploy asks for the frontend on the host's network, so Prometheus and bench can read LMCache. Without a key file, the launcher refuses any frontend host but loopback.
 
+LMCache's key also guards the request port vLLM's connector talks to. So the launcher gives vLLM `LMCACHE_API_KEY_FILE`, pointing at the same key file, and a request may not set that variable.
+
+The pair starts and stops together: a new `PUT`, a `DELETE`, or a vLLM that fails to start stops both. A vLLM that exits, during boot or later, stops LMCache too, and `GET /server` shows vLLM `exited` and `kv_offload` `stopped`. An LMCache that exits does not stop vLLM: vLLM keeps serving without the offload tier, and `GET /server` shows `kv_offload` `exited`. The launcher never restarts LMCache alone. Deploy again: the new `PUT` restarts both and brings the tier back.
+
 A server with a disk tier (`disk_tier_gb`) keeps it in `servtuner-lmcache-disk` under `lmcache_disk_dir` (`--lmcache-disk-dir`), by default the log dir. The launcher names that directory, empties it at every start and removes it when LMCache stops, so no request names a path on the host. It refuses a tier larger than the filesystem before it stops the running server, and one larger than the free space at start. A `lmcache_disk_dir` must exist and be writable by the launcher's user.
 
 ## GPU kernels
@@ -101,6 +105,31 @@ netsh interface portproxy add v4tov4 listenport=8080 listenaddress=0.0.0.0 conne
 ```
 
 The managed target then uses port 9123 for the launcher and 8080 for vLLM. Allow both in the Windows firewall. Mirrored networking (`networkingMode=mirrored` in `.wslconfig`) needs no proxies.
+
+### LMCache's frontend
+
+With LMCache and its key (`kv_offload` with `lmcache_api_key`), servtuner and Prometheus also read LMCache's frontend at the vLLM endpoint's host and the target's `kv_offload.http_port`. That port needs a proxy and a firewall rule too.
+
+- LMCache listens on that same port inside WSL, so its proxy forwards to WSL's own address, not `127.0.0.1`. A proxy to WSL's address bypasses WSL's localhost forwarding, so it keeps the same port.
+- Pick an `http_port` no other proxy listens on. The default, 8080, is vLLM's proxy above.
+
+With `<http_port>` the target's `kv_offload.http_port` and `<WSL IP>` the first address `wsl hostname -I` prints:
+
+```powershell title="Administrator PowerShell"
+netsh interface portproxy add v4tov4 listenport=<http_port> listenaddress=0.0.0.0 connectport=<http_port> connectaddress=<WSL IP>
+New-NetFirewallRule -DisplayName "LMCache frontend" -Direction Inbound -Protocol TCP -LocalPort <http_port> -Action Allow
+```
+
+WSL's address changes when WSL restarts, so re-point the proxy after each restart:
+
+```powershell title="Administrator PowerShell"
+$wsl = (wsl hostname -I).Trim().Split(" ")[0]
+netsh interface portproxy set v4tov4 listenport=<http_port> listenaddress=0.0.0.0 connectport=<http_port> connectaddress=$wsl
+```
+
+The Task Scheduler task that starts WSL can run it too. Check **Run with highest privileges** on the task: `netsh interface portproxy` needs an administrator.
+
+Without the proxy or the rule, the target's readiness fails with "LMCache's frontend at ... is not reachable from servtuner". servtuner gives up connecting after 5 seconds, so the reason shows before a gateway in front of the API times out.
 
 ## What the API asks of it
 

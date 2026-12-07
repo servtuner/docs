@@ -8,7 +8,7 @@ editUrl: false
 
 `servtuner` is one Go binary. It runs as a Kubernetes Job or as a local process with the same command line.
 
-Generated from servtuner commit `5cd5ddb05080`.
+Generated from servtuner commit `5267ce7e5322`.
 
 ## Exit codes
 
@@ -170,7 +170,7 @@ Flags:
   -h, --help                          help for launcher
       --listen string                 address to serve the launcher API on (listen) (default ":9123")
       --lmcache string                the lmcache executable, for a KV offload layer beside vLLM; empty runs none (lmcache)
-      --lmcache-api-key-file string   file holding LMCache's frontend key, given to it as --api-key-file (lmcache_api_key_file)
+      --lmcache-api-key-file string   file holding LMCache's key, given to it as --api-key-file and to vLLM's connector as LMCACHE_API_KEY_FILE (lmcache_api_key_file)
       --lmcache-disk-dir string       where LMCache's disk tier gets a directory of its own (servtuner-lmcache-disk), emptied at every start; default: the log dir (lmcache_disk_dir)
       --log-dir string                directory for server.log and lmcache.log (log_dir) (default "servtuner-launcher")
       --sglang string                 the Python of SGLang's virtualenv; empty runs no SGLang (sglang)
