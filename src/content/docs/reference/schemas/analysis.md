@@ -8,7 +8,7 @@ editUrl: false
 
 analysis.json: data quality gate, per-stage client aggregates and the capacity model. Recomputable from the raw files by servtuner analyze.
 
-Schema file: `schema/json/bundle/analysis.schema.json`. Generated from servtuner commit `60bee8abf13a`.
+Schema file: `schema/json/bundle/analysis.schema.json`. Generated from servtuner commit `5cd5ddb05080`.
 
 ## Top level
 
@@ -32,7 +32,7 @@ Type: `"good"`, `"degraded"`, `"unusable"`
 
 ### qualityIssueCode
 
-The data quality checks. cache\_not\_steady: a shared-prefix run whose first usable stage hit the prefix cache far less than the later ones, so the cache was still filling and the stages measured different caches; the run is excluded from comparisons.
+The data quality checks. cache\_not\_steady: a shared-prefix run, or a conversation run recorded with the staggered layout and at least as many concurrent conversations as turns, whose first usable stage hit the prefix cache far less than the later ones, so the cache was still filling and the stages measured different caches; the run is excluded from comparisons.
 
 Type: `"achieved_rps_low"`, `"send_lag_high"`, `"client_bound"`, `"target_saturated"`, `"target_stalled"`, `"low_resolution"`, `"config_drift"`, `"knob_mismatch"`, `"insufficient_samples"`, `"catalog_missing"`, `"series_gaps"`, `"knob_unverified"`, `"oom_restart"`, `"burst_stage"`, `"stream_batched"`, `"cache_not_steady"`
 

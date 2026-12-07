@@ -8,7 +8,7 @@ editUrl: false
 
 A named, versioned workload with suggested SLOs. Files live in schema/presets/&lt;name&gt;.v&lt;version&gt;.yaml. The workload block is immutable once released (a change is a new version), so a preset name always means one request mix (a preset with pool\_sizing, one mix whose pool a RunSpec sizes); slos and rps\_hint are suggestions outside the workload hash and may be corrected in place.
 
-Schema file: `schema/json/workload-preset.schema.json`. Generated from servtuner commit `60bee8abf13a`.
+Schema file: `schema/json/workload-preset.schema.json`. Generated from servtuner commit `5cd5ddb05080`.
 
 ## Top level
 
