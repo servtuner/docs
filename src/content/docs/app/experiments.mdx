@@ -39,7 +39,7 @@ When the experiment compares configurations with LMCache against the same knobs 
 
 ### Runs and deleting
 
-The **Runs** table lists every run with its status, knobs and creation time. When the experiment's runs differ in KV offload, each run shows `kv_offload` as `lmcache` or `none`, even a saved target's run that declared no knobs. **Delete experiment** (admin) shows what goes first: every run in it and their bundle files, its comparisons and its finished tuning sessions. When saved scenarios are built on its runs, **Also delete the saved scenarios built on its runs** must be ticked: they can't be recomputed without the runs. Something that still needs the runs blocks the delete, and the dialog says what. Nothing is deleted until you confirm.
+The **Runs** table lists every run with its status, knobs and creation time. When a run declares KV offload, or the experiment's runs differ in it, each run shows `kv_offload` as `lmcache` or `none`, even a saved target's run that declared no knobs. **Delete experiment** (admin) shows what goes first: every run in it and their bundle files, its comparisons and its finished tuning sessions. When saved scenarios are built on its runs, **Also delete the saved scenarios built on its runs** must be ticked: they can't be recomputed without the runs. Something that still needs the runs blocks the delete, and the dialog says what. Nothing is deleted until you confirm.
 
 ## Compare runs
 
