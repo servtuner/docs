@@ -5,6 +5,11 @@ sidebar:
   label: vLLM with LMCache
 ---
 
+import { Image } from 'astro:assets';
+import cardShot from '../../../../assets/screenshots/lmcache-card.png';
+import serverShot from '../../../../assets/screenshots/lmcache-server-tab.png';
+import experimentShot from '../../../../assets/screenshots/lmcache-experiment.png';
+
 [LMCache](https://docs.lmcache.ai/) keeps KV cache that vLLM evicts in CPU memory, or on storage, and loads it back instead of recomputing it. servtuner measures a vLLM that runs it and shows how much each cache served. A vLLM without LMCache is benchmarked exactly as in [Benchmark vLLM](/guides/targets/vllm/); everything on this page is optional.
 
 ## Prerequisites
@@ -18,7 +23,16 @@ To let servtuner deploy vLLM with LMCache instead, see [Manage a server](/guides
 
 ## Configure the target
 
-Name LMCache's frontend in `target.kv_offload`; a run with it collects the `lmcache` catalog without naming it. The frontend is its own connection, with its own `tls` and, when the server has `--api-key-file`, its own key:
+In the app:
+
+1. Open **Targets**, and add or edit a `vllm` target.
+2. In its **KV offload** section, turn on **LMCache beside this vLLM**. Enter the **LMCache frontend URL**, which is the frontend's `--http-host` and `--http-port`, not the port vLLM connects to. Choose its TLS: the frontend is its own connection.
+3. Save. When the server has `--api-key-file`, set its key on the target's page under **Credentials**, as **LMCache frontend key**.
+4. Select **Check connection**. Besides its usual checks, it reads LMCache's frontend and checks that Prometheus collects the `lmcache` catalog.
+
+The `kv_offload` check fails only when servtuner can't build the connection, for example TLS turned on for an `http://` URL. A missing or refused key, a frontend that doesn't answer, or no `lmcache` series in Prometheus are warnings: a run goes on without them. When it reads the frontend, the check names LMCache's version, its memory tier's size and use, and its chunk size.
+
+In a RunSpec, name LMCache's frontend in `target.kv_offload`; a run with it collects the `lmcache` catalog without naming it. The frontend is its own connection, with its own `tls` and, when the server has `--api-key-file`, its own key:
 
 {/* schema: runspec */}
 
@@ -65,7 +79,7 @@ prometheus:
 
 ## Run it
 
-Submit the file in **New run**, or run `servtuner run --spec vllm-lmcache.yaml`. A saved target does not hold `kv_offload` yet.
+Choose the saved target in **New run**: servtuner copies its `kv_offload`, with the key from **LMCache frontend key**, into the RunSpec. Or submit the file in **New run**, or run `servtuner run --spec vllm-lmcache.yaml`.
 
 ## Collect LMCache's metrics
 
@@ -87,6 +101,21 @@ The target snapshot (`target/snapshot-pre.json` and `snapshot-post.json`) gains 
 
 servtuner never calls LMCache's `/env`. `server.config` is an allowlist of settings: it holds no paths, hosts, key files or storage adapter settings, which can hold credentials. The container's arguments, `--kv-transfer-config` among them, stay in the snapshot's pod section as every argument does. A frontend that can't be read leaves `server_absent_reason` in the snapshot, and the run carries on. `environment.json` records the frontend's connection as `transport.kv_offload`.
 
+The **KV offload: LMCache** card shows what the frontend reported: its version, transfer mode, chunk size, eviction policy, memory tier (its backend, size and how full it is), storage tiers, and the engines registered with it. It appears in three places:
+
+- **A saved target's page**, from the last **Check connection**. Before a check, the page asks for one. After a check that could not read the frontend, it shows that check's message.
+- **A managed server's page**, once the server is ready, read when its readiness is checked. Until then: "LMCache's settings appear once the server is ready."
+- **A run's Config tab**, from the target snapshot. When the frontend could not be read, the card says why.
+
+The connector shows only on a run's Config tab, because only vLLM's arguments carry it.
+
+<Image
+  src={cardShot}
+  alt="KV offload: LMCache card on a mock-server run's Config tab: version, transfer mode, chunk size, eviction policy, memory tier, engine and connector"
+/>
+
+_Mock data: a mock server stands in for a real model server, so the numbers show how to read the page, not what your hardware will do._
+
 ## Where prompt tokens came from
 
 vLLM 0.34 counts every prompt token by source. `analysis.json` turns that into `prompt_token_sources`, for each usable, not low-resolution stage whose server counted prompt tokens, and for the run:
@@ -105,11 +134,57 @@ The [steady-state check](/results/trust/) excludes leading stages where the cach
 
 ## Read the run report
 
-The **Server** tab of a run with LMCache shows three tables above its charts:
+A run's **Server** tab shows these parts above its charts. Each part shows only when the run has its data, so a run without LMCache shows fewer of them:
 
+- **Cache state:** how priming went, the stages excluded because the cache was still filling, and how a conversation's slots lined up.
 - **Where prompt tokens came from:** each stage's prompt tokens and the share prefilled on the GPU, served by vLLM's prefix cache, and loaded through KV offload, with the memory and storage tier split and LMCache's mean store and load speed when the `lmcache` catalog was collected.
+- **Response time by cached share:** each stage's mean TTFT and end-to-end time for requests that missed the cache, against those partly and mostly cached.
 - **Where end-to-end time went:** each stage's mean end-to-end time split into queue, prefill, decode and the rest ([response time split](/results/server-signals/#where-end-to-end-time-went)).
+- **Prefill against LMCache load:** how fast vLLM prefills and how fast LMCache loads, and what loading saves.
 - **Reused KV cache against the caches:** what the workload reuses (`kv_cache_fit`), against vLLM's KV cache and LMCache's memory tier, in tokens. The memory tier counts up to its eviction watermark.
+
+<Image
+  src={serverShot}
+  alt="Server tab of a mock-server run with LMCache: Cache state, Where prompt tokens came from, Response time by cached share, Where end-to-end time went and Prefill against LMCache load"
+/>
+
+_Mock data: a mock server stands in for a real model server, so the numbers show how to read the page, not what your hardware will do._
+
+### Cache state
+
+One line for each thing bench recorded about the cache the stages met:
+
+- **Priming:** "Primed: 1000 of 1000 requests answered before stage 0", "Primed partly", or "Priming failed", when some or all priming requests went unanswered and part of the cache was cold for stage 0. "Not primed." when the workload reuses KV cache and nothing primed it.
+- **Excluded stages:** "Stage 0 excluded:" with the steady-state check's message, for each stage it excluded with `cache_not_steady`.
+- **Conversations:** "Conversations staggered", with slots at mixed depths, or "Conversations aligned", a run from before staggering, where the hit share swings within each stage.
+
+No line does not mean a check passed: bench records the stages it excluded, not that the check ran. See [measuring a cache](/concepts/workloads/#measuring-a-cache).
+
+### Response time by cached share
+
+Each stage's successful requests, grouped by how many of their prompt tokens the server reported as cached:
+
+- **Miss:** 64 cached tokens or fewer. Every prompt starts with the same few tokens, so a miss still reports a block or two.
+- **Partly cached:** more than that, but under half the prompt. The column is left out when no stage has such requests.
+- **Mostly cached:** half the prompt or more.
+
+Each group shows its mean TTFT and mean end-to-end time. **Change** is the mostly cached mean minus the miss mean: negative is faster when mostly cached. Hover a value for the group's requests, mean prompt tokens and mean cached tokens.
+
+- **Check the prompt lengths.** In a conversation, later turns send longer prompts, and longer prompts are both more cached and slower to answer. A mostly cached group can then be slower than the misses for reasons that have nothing to do with the cache.
+- **The change has no interval yet.** It is the difference of the two means on the row, not a test: a small change can be noise.
+- **It needs each request's cached tokens.** Start vLLM with `--enable-prompt-tokens-details`. The table shows with or without LMCache: it groups requests by the cache that served them, vLLM's own included.
+
+To measure what LMCache changes, compare a run with it and one without: see [Compare runs with and without it](#compare-runs-with-and-without-it).
+
+### Prefill against LMCache load
+
+For each stage with both speeds:
+
+- **Prefill, tokens/s per request:** the prompt tokens vLLM prefilled on the GPU over its prefill time. Requests prefilled together share the GPU, so this is a speed per request, not the GPU's throughput.
+- **LMCache load, tokens/s:** LMCache's mean load speed, from GB/s through the KV bytes per token it reports for the model.
+- **Saved per 1k tokens (upper estimate):** what loading 1,000 prompt tokens saves over prefilling them. Negative when a load is slower than computing the tokens, so a hit costs time.
+
+Saved per 1k tokens follows each stage's prefill speed, which falls as load rises. A saving that grows from stage to stage is the prefill slowing down, not LMCache getting faster. It is an upper estimate: in a run that loads, prefill time can include waiting for loads, so the prefill speed reads low and the saving high.
 
 ## Read the advisor
 
@@ -140,7 +215,36 @@ In an [experiment](/guides/experiments/), KV offload is a compared dimension, li
 
 In any comparison, an experiment's or a tuning session's, a run that primed its caches and one that started cold are not comparable when the workload reuses KV cache, through shared prefixes or a conversation (`priming_differs`).
 
-To see how LMCache changes response times, compare each stage's response time split between the two runs.
+### With and without KV offload
+
+An experiment's page shows **With and without KV offload** after **Configurations** when its latest analysis has a configuration with LMCache and its baseline: the same knobs without a KV offload layer. Each LMCache configuration gets a block, titled with its knobs against its baseline's, such as **KV offload**, **Memory tier size (GB)** and **Storage tiers**.
+
+<Image
+  src={experimentShot}
+  alt="With and without KV offload on a mock-server experiment: two LMCache configurations, each against its baseline, one from repeats with intervals, one from single runs with unavailable parts and a lower bound"
+/>
+
+_Mock data: a mock server stands in for a real model server, so the numbers show how to read the page, not what your hardware will do._
+
+Each block lists the **Change with LMCache**, the configuration's minus its baseline's:
+
+| Measure                                                        | Is                                                                                                                                                                                     |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **End-to-end**, **Queue**, **Prefill**, **Decode**, **Other**  | The change in each stage's mean at the reference stage, from the [response time split](/results/server-signals/#where-end-to-end-time-went). The parts add up to the end-to-end change |
+| **TTFT, paired by request**, **End-to-end, paired by request** | The mean change over requests of the same shape that both sides sent at that stage, with the number of pairs                                                                           |
+| **SLO-max rate**                                               | The change in the most load the runs held within their SLOs                                                                                                                            |
+
+The signs differ. A negative time is faster with LMCache. A positive SLO-max rate is more capacity with LMCache.
+
+How to read a value:
+
+- **With repeats**, when each side has two runs or more, a value comes with its 95% interval. An interval that crosses zero is no clear change.
+- **Single run**: one run on a side gives the value without an interval. Repeat both configurations to judge it.
+- **Unavailable**: hover for the reason, such as a run without a response time split, or fewer than two requests that pair.
+- **Paired by request** has an interval whenever it is available, even from single runs, as it pairs many requests. That interval is narrower than the truth under load, and leaves out how much one run differs from the next, so prefer the repeats' interval when there is one.
+- **Bounds**: "at least +48 RPS" when a run with LMCache held its SLOs at every stage, and "at most −10 RPS" when a run without it did, so its own rate is only a floor. A bound shows no interval. When runs on both sides held their SLOs at every stage, the change is unavailable: add higher stages to the ladder.
+
+When the workload reuses no KV cache, a callout says **This workload reuses no KV cache**. LMCache can serve no prompt token there, so the changes are what it costs: storing every request's KV cache, and the connector's own work. Run the same pair on a workload with shared prefixes or a conversation, on the same model and GPU, to see its benefit.
 
 ## Next steps
 

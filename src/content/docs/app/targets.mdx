@@ -11,18 +11,20 @@ A target is a server, router or API you run yourself, or an API you call: a vLLM
 
 ## The form
 
-The form starts with the basics, then two sections:
+The form starts with the basics, then its sections:
 
 | Part                               | Fields                                                                                                                                                                                                                                                                                                                |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | (basics)                           | **Name** (lower case, digits and dashes), **Type** (each type says what servtuner measures for it), **Description**, **Endpoint**, **Model** (as the server lists it in `/v1/models`), TLS                                                                                                                            |
 | Where Prometheus finds its metrics | **Kubernetes workload**: **Namespace** and **Pod selector** (`key=value`, comma-separated). **Outside Kubernetes**: the **Scrape job** and the **namespace label**, **pod label** and **GPU hostname label** values it attaches, with an example scrape job to copy into your Prometheus config. Or **Not collected** |
+| KV offload (vLLM)                  | **LMCache beside this vLLM**, then the **LMCache frontend URL** and its own TLS. See [vLLM with LMCache](/guides/targets/lmcache/#configure-the-target)                                                                                                                                                               |
 | How it is paid for                 | **A node type** or **A host** from the [price book](/app/settings/), or nothing. **Token price** for an API billed per token: **No**, **Datasheet** (an optional **Datasheet URL**), or **Given prices** in USD per 1M input and output tokens                                                                        |
 
 ## A target's page
 
 - **Check connection** (operator) connects to the endpoint and reports what it found, for example "Connected to … in 3 ms. Model … is served", optionally with **Also send one test request** (it costs a request on a paid API). The result is kept as the **Last check**.
-- **Credentials** (admin): the **API key**, sent as `Authorization: Bearer` with every request of a run, and for Bifrost an **Admin credential** for its config API, or **Username and password**. A key is write-only: **Set key** (or **Replace key**) stores it in a Kubernetes Secret, and the page only ever shows it masked; **Remove** deletes it. Past runs keep their copy of the target but can't be rerun until a key is set again. **A Secret I manage** names a Secret you create yourself instead.
+- **Credentials** (admin): the **API key**, sent as `Authorization: Bearer` with every request of a run, for Bifrost an **Admin credential** for its config API, or **Username and password**, and for a vLLM with KV offload the **LMCache frontend key**, sent to LMCache's frontend. A key is write-only: **Set key** (or **Replace key**) stores it in a Kubernetes Secret, and the page only ever shows it masked; **Remove** deletes it. Past runs keep their copy of the target but can't be rerun until a key is set again. **A Secret I manage** names a Secret you create yourself instead.
+- **KV offload: LMCache** (a vLLM with KV offload): what LMCache's frontend reported at the last check. See [what servtuner reads](/guides/targets/lmcache/#what-servtuner-reads).
 - **Edit** and **Save changes** (admin).
 - **Delete target** (admin) after you confirm. The keys servtuner manages for it are deleted too; runs that used it keep their copy.
 
