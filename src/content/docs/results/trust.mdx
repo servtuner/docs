@@ -30,7 +30,7 @@ Two more issues don't invalidate a stage but limit what it can say:
 - `low_resolution`: the stage is shorter than `max(10 × scrape interval, 60 s, the time its p95 needs, 10 × mean E2E)`, so server-side statistics are coarse.
 - `insufficient_samples`: a percentile was withheld for want of samples (see [metrics](/concepts/metrics/#percentiles-and-intervals)).
 
-A shared-prefix run has one more check. Leading stages that hit the prefix cache far less than the later stages are excluded with `cache_not_steady`: the cache was still filling, so they measured a different cache. When fewer than two stages remain, the run is left out of comparisons. See [measuring a cache](/concepts/workloads/#measuring-a-cache).
+A run that reuses a fixed body of prompt tokens has one more check: a shared-prefix run, or a conversation run at staggered turns with `concurrent` at least `turns`. Leading stages that hit the prefix cache far less than the later stages are excluded with `cache_not_steady`: the cache was still filling, so they measured a different cache. When fewer than two stages remain, the run is left out of comparisons. See [measuring a cache](/concepts/workloads/#measuring-a-cache).
 
 ## What each verdict means
 
@@ -43,7 +43,7 @@ The issue codes (`achieved_rps_low` and so on) are in `analysis.json`; the page 
 | `achieved_rps_low` | The stage applied less load than planned                                                 | Check errors and the engine's concurrency cap; see [client limits](/concepts/client-limits/)                      |
 | `target_saturated` | The target fell behind. The stage is excluded, and counts as a failing stage for SLO-max | Nothing: this is a capacity limit, and SLO-max is below this stage                                                |
 | `target_stalled`   | The server stopped producing output. The whole run is left out of experiment comparisons | Restart the target and run again                                                                                  |
-| `cache_not_steady` | The prefix cache was still filling in the leading stages, which are excluded             | Keep `load.prime: auto`, or lengthen the warmup where nothing primes                                              |
+| `cache_not_steady` | The prefix cache was still filling in the leading stages, which are excluded             | Keep `load.prime: auto`, or lengthen the warmup where nothing primes (`load.prime: off`, a sharded run)           |
 
 A run's burst probes (stages that test the queue sizing) show as `valid, excluded`: they are left out of the capacity ladder by design.
 
