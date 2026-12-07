@@ -24,6 +24,10 @@
       "page": "guides/managed-servers",
       "text": "Add a knob"
     },
+    "kv-offload": {
+      "page": "guides/targets/lmcache",
+      "text": "KV offload: LMCache"
+    },
     "managed-targets": {
       "page": "guides/managed-servers",
       "text": "Scale to zero"

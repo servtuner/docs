@@ -16,15 +16,15 @@ Save a target once, then use it in New run. A connection check tells you whether
 
 ## Choose a target type
 
-| Type                                                      | Server metrics | Advisor       | Credential slots   |
-| --------------------------------------------------------- | -------------- | ------------- | ------------------ |
-| [`vllm`](/guides/targets/vllm/)                           | Yes            | vLLM rules    | `api_key`          |
-| [`sglang`](/guides/targets/sglang/)                       | Yes            | SGLang rules  | `api_key`          |
-| [`litellm`](/guides/targets/litellm/)                     | Yes            | LiteLLM rules | `api_key`          |
-| [`bifrost`](/guides/targets/bifrost/)                     | Yes            | Bifrost rules | `api_key`, `admin` |
-| [`openai-compatible`](/guides/targets/openai-compatible/) | No catalog     | None          | `api_key`          |
+| Type                                                      | Server metrics | Advisor       | Credential slots                             |
+| --------------------------------------------------------- | -------------- | ------------- | -------------------------------------------- |
+| [`vllm`](/guides/targets/vllm/)                           | Yes            | vLLM rules    | `api_key`, `lmcache_api_key` with KV offload |
+| [`sglang`](/guides/targets/sglang/)                       | Yes            | SGLang rules  | `api_key`                                    |
+| [`litellm`](/guides/targets/litellm/)                     | Yes            | LiteLLM rules | `api_key`                                    |
+| [`bifrost`](/guides/targets/bifrost/)                     | Yes            | Bifrost rules | `api_key`, `admin`                           |
+| [`openai-compatible`](/guides/targets/openai-compatible/) | No catalog     | None          | `api_key`                                    |
 
-A vLLM that offloads its KV cache to LMCache is a `vllm` target with `target.kv_offload` in its RunSpec: see [Benchmark vLLM with LMCache](/guides/targets/lmcache/).
+A vLLM that offloads its KV cache to LMCache is a `vllm` target with `kv_offload`: turn it on in the form's **KV offload** section. Such a target has a second slot, `lmcache_api_key`, shown as **LMCache frontend key**, for LMCache's frontend when it has `--api-key-file`. It fills `target.kv_offload.auth`, which the target body itself can't set; when the target drops `kv_offload`, the slot goes with it, and so does a key servtuner keeps for it. See [Benchmark vLLM with LMCache](/guides/targets/lmcache/#configure-the-target).
 
 ## Steps
 
@@ -56,7 +56,7 @@ Or use the API. The credential request returns `204` with no body.
 
 ## What the check covers
 
-`resolve`, `connect`, `tls`, `auth`, `model`, `generate` (only when you ask), `metrics`, `gpu_metrics` and `workload`. A failure skips the checks that depend on it. Each result is `ok`, `warning`, `failed` or `skipped`.
+`resolve`, `connect`, `tls`, `auth`, `model`, `generate` (only when you ask), `metrics`, `gpu_metrics`, `workload`, and `kv_offload` for a target with [LMCache](/guides/targets/lmcache/#configure-the-target). A failure skips the checks that depend on it. Each result is `ok`, `warning`, `failed` or `skipped`.
 
 The check runs in the API's environment. With the Kubernetes runner, the run itself uses a Job pod that can sit behind different network policies.
 

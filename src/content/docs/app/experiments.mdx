@@ -33,6 +33,10 @@ One row per configuration (a distinct set of knob values), with its knobs, **Run
 
 **Throughput against latency** plots each configuration: further right is more throughput, lower is faster first tokens.
 
+### With and without KV offload
+
+When the experiment compares configurations with LMCache against the same knobs without it, one block per LMCache configuration shows what it changed: the end-to-end change split into its parts, the change paired by request, and the SLO-max rate change or its bound. See [compare runs with and without it](/guides/targets/lmcache/#compare-runs-with-and-without-it).
+
 ### Runs and deleting
 
 The **Runs** table lists every run with its status, knobs and creation time. **Delete experiment** (admin) shows what goes first: every run in it and their bundle files, its comparisons and its finished tuning sessions. When saved scenarios are built on its runs, **Also delete the saved scenarios built on its runs** must be ticked: they can't be recomputed without the runs. Something that still needs the runs blocks the delete, and the dialog says what. Nothing is deleted until you confirm.
