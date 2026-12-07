@@ -197,6 +197,8 @@ For each stage with both speeds:
 
 Saved per 1k tokens follows each stage's prefill speed, which falls as load rises. A saving that grows from stage to stage is the prefill slowing down, not LMCache getting faster. It is an upper estimate: in a run that loads, prefill time can include waiting for loads, so the prefill speed reads low and the saving high.
 
+This saving is servtuner's answer to how long a prefix must be before a hit pays. LMCache stores and loads whole chunks only: 256 tokens by default, and the connector may round that up (the **KV offload: LMCache** card shows the size it negotiated). So a hit of a whole chunk or more pays whenever Saved per 1k tokens is positive. servtuner doesn't report a break-even prefix length. That would need the fixed cost of a hit, and it can't be measured: LMCache 0.5.8 exports no lookup or retrieve latency, and a shared-prefix workload has one hit length per run, so a fixed cost per hit can't be told apart from the saving per token.
+
 ## Read the advisor
 
 [V13](/guides/targets/vllm/#read-the-advisor) recommends trying KV offload when a vLLM without it evicts shared prefixes before they are reused. It stays silent when servtuner sees that vLLM already offloads: `--kv-transfer-config` or `--kv-offloading-size` in the container's arguments, or `kv_offloading_size` in vLLM's `cache_config_info`.
