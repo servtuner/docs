@@ -8,7 +8,7 @@ editUrl: false
 
 pricing/infra.json: the infrastructure prices a run resolved, so servtuner analyze prices from this copy and never from a live source. The manifest's checksum covers it.
 
-Schema file: `schema/json/bundle/infra-pricing.schema.json`. Generated from servtuner commit `5e700af92fbd`.
+Schema file: `schema/json/bundle/infra-pricing.schema.json`. Generated from servtuner commit `60bee8abf13a`.
 
 ## Top level
 
