@@ -236,6 +236,8 @@ Each block lists the **Change with LMCache**, the configuration's minus its base
 
 The signs differ. A negative time is faster with LMCache. A positive SLO-max rate is more capacity with LMCache.
 
+Under the measures, a line says what the block was measured on, such as "At stage 4, 140 RPS offered, on 2 runs against 2 with the same load steps". Hover over it to see the run ids. In a tuning session, or any experiment whose runs used different load steps, servtuner pairs each LMCache configuration with its baseline on the load steps most of their runs share. In a tuning session that is usually the full set of steps, which the confirmation repeats also use. Runs with other steps, such as the probe and screening runs, are left out. If a configuration and its baseline share no load steps, or their runs differ in anything other than their steps (workload, SLOs, arrival process or priming), the block is not shown. An analysis from before servtuner recorded this shows no such line; analyse the experiment again to get it.
+
 How to read a value:
 
 - **With repeats**, when each side has two runs or more, a value comes with its 95% interval. An interval that crosses zero is no clear change.
