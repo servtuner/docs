@@ -109,6 +109,17 @@ The **KV offload: LMCache** card shows what the frontend reported: its version, 
 
 The connector shows only on a run's Config tab, because only vLLM's arguments carry it.
 
+### Check the knobs
+
+servtuner reads LMCache's knobs back from the frontend's `/config`, so the **Config** tab checks declared `lmcache.*` knobs as it checks vLLM's. A knob the server reports with another value is a `knob_mismatch`, such as "lmcache.l1_size_gb declared 0.5, captured 0.25", and the run is left out of experiment comparisons.
+
+- **Verified:** the knobs whose `/config` field holds the value the flag set. Among them are `lmcache.l1_size_gb`, `lmcache.chunk_size`, the worker counts, `lmcache.supported_transfer_mode` and the eviction settings.
+- **Unverified:** knobs LMCache can change after it reads the flag. `lmcache.l1_use_lazy` is turned off with hugepages or where memory can't be pinned. `lmcache.l2_store_policy` and `lmcache.l2_prefetch_policy` are rewritten when peer-to-peer writes are on. `lmcache.l1_init_size_gb` is capped at the tier's size. `lmcache.rocm_host_event_wait` can be turned on by an environment variable. The snapshot still copies the lazy setting and the two storage policies, which the advisor reads.
+- **Not in `/config`:** the connector's `lmcache.mp.*` knobs stay `unverified`.
+- **Units:** LMCache sizes its memory tier in GB of 2^30 bytes. servtuner reads the size back in the same GB, to 6 decimals, so a declared 0.125 reads back as 0.125. The check, the comparison and the advisor use the same size. Throughput in GB/s uses GB of 10^9 bytes.
+
+A run analysed before servtuner read `/config` shows these knobs as `unverified`. Analyse it again to check the knobs its snapshot recorded.
+
 <Image
   src={cardShot}
   alt="KV offload: LMCache card on a mock-server run's Config tab: version, transfer mode, chunk size, eviction policy, memory tier, engine and connector"
@@ -213,6 +224,8 @@ In an [experiment](/guides/experiments/), KV offload is a compared dimension, li
 - LMCache's memory tier size and chunk size, as its frontend reported them, are compared settings too where they differ, under their knob names (`lmcache.l1_size_gb`, `lmcache.chunk_size`); its storage tiers are compared as `kv_offload.storage_tiers`.
 - An LMCache run whose frontend was not read, among runs whose settings differ, is excluded with the reason: its configuration is unknown.
 
+**Compare runs** shows the same layer under **What differs**. For runs of a saved target, which declare no knobs, `kv_offload` is the `type` of the RunSpec's `target.kv_offload`, or `none`. It shows when the runs differ in it, or when a run declared it. LMCache's own settings are not shown there: `/compare` reads the RunSpecs, not the snapshots. The experiment's page compares them.
+
 In any comparison, an experiment's or a tuning session's, a run that primed its caches and one that started cold are not comparable when the workload reuses KV cache, through shared prefixes or a conversation (`priming_differs`).
 
 ### With and without KV offload
@@ -247,6 +260,8 @@ How to read a value:
 - **Bounds**: "at least +48 RPS" when a run with LMCache held its SLOs at every stage, and "at most −10 RPS" when a run without it did, so its own rate is only a floor. A bound shows no interval. When runs on both sides held their SLOs at every stage, the change is unavailable: add higher stages to the ladder.
 
 When the workload reuses no KV cache, a callout says **This workload reuses no KV cache**. LMCache can serve no prompt token there, so the changes are what it costs: storing every request's KV cache, and the connector's own work. Run the same pair on a workload with shared prefixes or a conversation, on the same model and GPU, to see its benefit.
+
+To measure that cost on purpose, run the pair on the `no-reuse` [preset](/guides/workload-presets/). It has `prefix-overflow`'s token shape, with no shared prefix, so every prompt is new. Its SLOs and suggested rates are `prefix-overflow`'s too, so the two presets show LMCache's cost and its benefit on the same request lengths.
 
 ## Next steps
 
