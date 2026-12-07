@@ -119,6 +119,7 @@ Every vLLM flag is a knob, read from vLLM's own source at the pinned version, wi
 
 - **Deploy** and **New session** show knobs as chips. Select one to edit its value within vLLM's limits, or **Add a knob** to pick from the catalog by name or flag. On a managed server's page the chips are read-only for roles that can't deploy, with the reason under them.
 - **Base flags** are set on every deployment and never tuned. A knob you tune may not also be a base flag.
+- **`--enable-prompt-tokens-details`**: servtuner starts every vLLM with it, so each response reports its cached prompt tokens and a run shows [response time by cached share](/guides/targets/lmcache/#response-time-by-cached-share). servtuner puts it before your base flags, and vLLM uses the last spelling it sees, so your own setting wins, `--no-enable-prompt-tokens-details` included.
 - `servtuner server-args --server vllm|sglang` turns a set of knobs into the arguments servtuner would use (`servtuner vllm-args` still does it for vLLM).
 
 ## Measured sizes

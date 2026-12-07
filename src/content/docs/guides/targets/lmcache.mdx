@@ -75,7 +75,7 @@ prometheus:
 
 - **`kv_offload.endpoint`** is LMCache's HTTP frontend, not the request port vLLM connects to.
 - **Size the pool over the GPU's KV cache.** LMCache only helps when vLLM evicts what the workload reuses. Make `groups` × `tokens` larger than the KV cache in tokens, and smaller than LMCache's memory tier. See [measuring a cache](/concepts/workloads/#measuring-a-cache).
-- **Start vLLM with `--enable-prompt-tokens-details`** to get each request's cached prompt tokens, LMCache's included, in `requests.parquet` (`cached_input_tokens`).
+- **Start vLLM with `--enable-prompt-tokens-details`** to get each request's cached prompt tokens, LMCache's included, in `requests.parquet` (`cached_input_tokens`). A [managed server](/guides/managed-servers/) already has it.
 
 ## Run it
 
@@ -172,7 +172,7 @@ Each group shows its mean TTFT and mean end-to-end time. **Change** is the mostl
 
 - **Check the prompt lengths.** In a conversation, later turns send longer prompts, and longer prompts are both more cached and slower to answer. A mostly cached group can then be slower than the misses for reasons that have nothing to do with the cache.
 - **The change has no interval yet.** It is the difference of the two means on the row, not a test: a small change can be noise.
-- **It needs each request's cached tokens.** Start vLLM with `--enable-prompt-tokens-details`. The table shows with or without LMCache: it groups requests by the cache that served them, vLLM's own included.
+- **It needs each request's cached tokens.** Start vLLM with `--enable-prompt-tokens-details`; servtuner starts every managed vLLM with it. The table shows with or without LMCache: it groups requests by the cache that served them, vLLM's own included.
 
 To measure what LMCache changes, compare a run with it and one without: see [Compare runs with and without it](#compare-runs-with-and-without-it).
 
