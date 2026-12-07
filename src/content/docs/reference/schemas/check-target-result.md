@@ -8,7 +8,7 @@ editUrl: false
 
 servtuner check-target's output: one entry per check, in order. A check that depends on a failed one is skipped. status is failed when any check failed, warning when any warned, else ok. Never carries a secret value.
 
-Schema file: `schema/json/check-target-result.schema.json`. Generated from servtuner commit `5e700af92fbd`.
+Schema file: `schema/json/check-target-result.schema.json`. Generated from servtuner commit `60bee8abf13a`.
 
 ## Top level
 
@@ -19,6 +19,7 @@ Schema file: `schema/json/check-target-result.schema.json`. Generated from servt
 | `target_type`        | [targetType](/reference/runspec/#targettype)                                | Yes      |                                                                                                                                                                                                                                                               |
 | `endpoint`           | `string`                                                                    | Yes      |                                                                                                                                                                                                                                                               |
 | `kv_capacity_tokens` | `integer`                                                                   | No       | A vLLM or SGLang target's KV cache in tokens, as a boot probe reads it (vLLM's num\_gpu\_blocks x block\_size, SGLang's max\_total\_num\_tokens). New run sizes a sized preset's pool against it. Absent when the target was not reached or does not say. ≥ 1 |
+| `kv_offload`         | [kvOffloadServer](/reference/schemas/target-snapshot/#kvoffloadserver)      | No       | What the KV offload layer's frontend (target.kv\_offload) reported, in part or whole, as a run's snapshot records it. Absent without target.kv\_offload, or when the frontend did not answer.                                                                 |
 | `checks`             | array of [targetCheck](/reference/schemas/check-target-result/#targetcheck) | Yes      |                                                                                                                                                                                                                                                               |
 
 ## Definitions
@@ -37,7 +38,7 @@ Type: `"ok"`, `"warning"`, `"failed"`, `"skipped"`
 
 ### checkName
 
-Type: `"resolve"`, `"connect"`, `"tls"`, `"auth"`, `"model"`, `"generate"`, `"metrics"`, `"gpu_metrics"`, `"workload"`
+Type: `"resolve"`, `"connect"`, `"tls"`, `"auth"`, `"model"`, `"generate"`, `"metrics"`, `"gpu_metrics"`, `"workload"`, `"kv_offload"`
 
 ### targetCheck
 

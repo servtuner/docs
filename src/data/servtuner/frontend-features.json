@@ -5,6 +5,7 @@
   "followup",
   "hosts",
   "knobs",
+  "kv-offload",
   "managed-targets",
   "new-run",
   "overview",

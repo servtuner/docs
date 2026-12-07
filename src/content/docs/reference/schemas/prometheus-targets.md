@@ -8,7 +8,7 @@ editUrl: false
 
 prometheus/targets.json: the effective scrape interval and timeout of every scraped job, from /api/v1/targets.
 
-Schema file: `schema/json/bundle/prometheus-targets.schema.json`. Generated from servtuner commit `5e700af92fbd`.
+Schema file: `schema/json/bundle/prometheus-targets.schema.json`. Generated from servtuner commit `60bee8abf13a`.
 
 ## Top level
 
