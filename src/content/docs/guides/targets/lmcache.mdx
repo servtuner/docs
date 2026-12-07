@@ -79,7 +79,7 @@ prometheus:
 
 ## Run it
 
-Choose the saved target in **New run**: servtuner copies its `kv_offload`, with the key from **LMCache frontend key**, into the RunSpec. Or submit the file in **New run**, or run `servtuner run --spec vllm-lmcache.yaml`.
+Choose the saved target in **New run**: servtuner copies its `kv_offload` into the RunSpec, with a reference to the Secret that holds the **LMCache frontend key**, never the key itself. Or submit the file in **New run**, or run `servtuner run --spec vllm-lmcache.yaml`.
 
 ## Collect LMCache's metrics
 
@@ -154,7 +154,7 @@ _Mock data: a mock server stands in for a real model server, so the numbers show
 
 One line for each thing bench recorded about the cache the stages met:
 
-- **Priming:** "Primed: 1000 of 1000 requests answered before stage 0", "Primed partly", or "Priming failed", when some or all priming requests went unanswered and part of the cache was cold for stage 0. "Not primed." when the workload reuses KV cache and nothing primed it.
+- **Priming:** "Primed: 1000 of 1000 requests answered before stage 0", "Primed partly", or "Priming failed", when some or all priming requests went unanswered and part of the cache was cold for stage 0. "Not primed." when the workload reuses KV cache and nothing primed it. "Could not load how priming went" when the page could not read the run's phases.
 - **Excluded stages:** "Stage 0 excluded:" with the steady-state check's message, for each stage it excluded with `cache_not_steady`.
 - **Conversations:** "Conversations staggered", with slots at mixed depths, or "Conversations aligned", a run from before staggering, where the hit share swings within each stage.
 
@@ -172,7 +172,7 @@ Each group shows its mean TTFT and mean end-to-end time. **Change** is the mostl
 
 - **Check the prompt lengths.** In a conversation, later turns send longer prompts, and longer prompts are both more cached and slower to answer. A mostly cached group can then be slower than the misses for reasons that have nothing to do with the cache.
 - **The change has no interval yet.** It is the difference of the two means on the row, not a test: a small change can be noise.
-- **It needs each request's cached tokens.** Start vLLM with `--enable-prompt-tokens-details`. The table shows with or without LMCache: it groups requests by the cache that served them, vLLM's own included.
+- **It needs each request's cached tokens.** Start vLLM with `--enable-prompt-tokens-details`, and run with the loadgen engine: inference-perf does not record them. The table shows with or without LMCache: it groups requests by the cache that served them, vLLM's own included.
 
 To measure what LMCache changes, compare a run with it and one without: see [Compare runs with and without it](#compare-runs-with-and-without-it).
 
@@ -228,11 +228,12 @@ _Mock data: a mock server stands in for a real model server, so the numbers show
 
 Each block lists the **Change with LMCache**, the configuration's minus its baseline's:
 
-| Measure                                                        | Is                                                                                                                                                                                     |
-| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **End-to-end**, **Queue**, **Prefill**, **Decode**, **Other**  | The change in each stage's mean at the reference stage, from the [response time split](/results/server-signals/#where-end-to-end-time-went). The parts add up to the end-to-end change |
-| **TTFT, paired by request**, **End-to-end, paired by request** | The mean change over requests of the same shape that both sides sent at that stage, with the number of pairs                                                                           |
-| **SLO-max rate**                                               | The change in the most load the runs held within their SLOs                                                                                                                            |
+| Measure                                                        | Is                                                                                                                                                                                                                    |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **End-to-end**                                                 | The change in the client's mean end-to-end time at the reference stage                                                                                                                                                |
+| **Queue**, **Prefill**, **Decode**, **Other**                  | The change in each part's mean at that stage, from the [response time split](/results/server-signals/#where-end-to-end-time-went). The parts add up to the end-to-end change. Unavailable for a run without the split |
+| **TTFT, paired by request**, **End-to-end, paired by request** | The mean change over requests of the same shape that both sides sent at that stage, with the number of pairs                                                                                                          |
+| **SLO-max rate**                                               | The change in the most load the runs held within their SLOs                                                                                                                                                           |
 
 The signs differ. A negative time is faster with LMCache. A positive SLO-max rate is more capacity with LMCache.
 
