@@ -205,7 +205,7 @@ What it needs:
 Saving a new sidecar, or a sidecar with another device class, asks the cluster:
 
 - **Refused** when the cluster serves no DRA, or has no DeviceClass of that name (the message lists the ones it has).
-- **Saved, with a warning** when the claim may not be allocated now: no node publishes whole GPUs through the NVIDIA DRA driver (a GPU pool scaled to zero, a restarting driver), the class selects none of them, servtuner can't evaluate its selectors, or the api could not read the cluster's DRA. These can change without servtuner, so they only warn, and a deploy says so again if one still holds. The page shows **Saved, with a warning**, and the response of `POST` or `PUT /managed-targets` carries them in `warnings`.
+- **Saved, with a warning** when the claim may not be allocated now: no node publishes whole GPUs through the NVIDIA DRA driver (a GPU pool scaled to zero, a restarting driver), the class selects none of them, servtuner can't evaluate its selectors, or the api could not read the cluster's DRA. These can change without servtuner, so they only warn. A deploy refuses only a cluster without DRA; if the claim still can't be allocated, readiness stays `pending` with `gpu-claim-unallocatable`. The page shows **Saved, with a warning**, and the response of `POST` or `PUT /managed-targets` carries them in `warnings`.
 
 When the cluster can't run a sidecar, the form disables **In a sidecar** and says why under the choice. A server already saved with a sidecar can still choose it.
 
