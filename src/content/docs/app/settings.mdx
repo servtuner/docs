@@ -11,22 +11,22 @@ The price book prices runs, so experiments can rank by cost and runs show what t
 
 **Edit prices** (admin) sets the **Price source**:
 
-| Source         | You give                                                                                                                                        |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| None           | No infrastructure prices                                                                                                                        |
-| Price table    | Node types (**Instance type** with **USD per hour**, **Cores** and **Memory (GiB)**) and GPU models (**USD per GPU-hour**); **Add a GPU model** |
-| AWS Price List | The **AWS region**: servtuner asks the Price List for the node type each run lands on. Not offered on an offline install                        |
+| Source         | You give                                                                                                                                                  |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| None           | No infrastructure prices                                                                                                                                  |
+| Price table    | Node types (**Instance type** with **USD per hour**, **Cores**, **Memory (GiB)** and **GPUs**) and GPU models (**USD per GPU-hour**); **Add a GPU model** |
+| AWS Price List | The **AWS region**: servtuner asks the Price List for the node type each run lands on. Not offered on an offline install                                  |
 
 Both a price table and the AWS Price List take a **Discount multiplier**: 1 pays list price; 0.7 pays 70% (Spot, reserved instances, a Savings Plan). Machines you own are priced as [hosts](#hosts), below.
 
 The summary line says what the book holds, for example "Price table: 1 node type and 1 GPU model, at 70% of list".
 
-**Token prices** for APIs billed per token come from a datasheet: LiteLLM's model-price JSON. **Upload datasheet** (or **Replace datasheet**) stores a copy; or give a **Token-price datasheet URL** under Edit prices for an internal copy servtuner can reach. Without either, a run falls back to a Bifrost target's own pricing URL, else Bifrost's public datasheet; an offline install never fetches the public one.
+**Token prices** for APIs billed per token come from a datasheet: LiteLLM's model-price JSON. **Upload datasheet** (or **Replace datasheet**) stores a copy, and **Remove datasheet** deletes it; or give a **Token-price datasheet URL** under Edit prices for an internal copy servtuner can reach. Without either, a run falls back to a Bifrost target's own pricing URL, else Bifrost's public datasheet; an offline install never fetches the public one.
 
 ## Hosts
 
 A host is a machine outside Kubernetes that host servers and saved targets run on: its hardware and its price per hour. **Hosts** lists each with its **Hardware**, **Price** and the **Targets** that run on it; a host's page also lists the **Managed servers on it**.
 
-Adding a host takes a **Name** (lower case, for example `gpu-box`), a **Note**, the hardware (**GPU model**, **GPUs**, **GPU memory (GiB)**, **CPU cores**, **Memory (GiB)**) and its **Price**: **Per hour** (a rental's rate, or your own figure) or **Owned hardware**: **Purchase (USD)** spread over a number of hours (8760 is a year), plus **Power (W)** at **Electricity (USD/kWh)**. On a host's page, **Read from the launcher** fills in the hardware from the launcher of a host server on it. **Delete host** removes its hardware and price after you confirm; past runs keep what they recorded, and a host that managed servers still run on can't be deleted until they point at another.
+Adding a host takes a **Name** (lower case, for example `gpu-box`), a **Note**, the hardware (**GPU model**, **GPUs**, **GPU memory (GiB)**, **CPU cores**, **Memory (GiB)**) and its **Price**: **None** (its servers' runs are not priced), **Per hour** (a rental's rate, or your own figure) or **Owned hardware**: **Purchase (USD)** spread over a number of hours (8760 is a year), plus **Power (W)** at **Electricity (USD/kWh)**. On a host's page, **Read from the launcher** fills in the hardware from the launcher of a host server on it. **Delete host** removes its hardware and price after you confirm; past runs keep what they recorded, and a host that managed servers still run on can't be deleted until they point at another.
 
 See [costs](/guides/costs/) and the [hosts section of managed servers](/guides/managed-servers/#hosts).

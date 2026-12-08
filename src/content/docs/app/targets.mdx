@@ -18,12 +18,25 @@ The form starts with the basics, then its sections:
 | (basics)                           | **Name** (lower case, digits and dashes), **Type** (each type says what servtuner measures for it), **Description**, **Endpoint**, **Model** (as the server lists it in `/v1/models`), TLS                                                                                                                            |
 | Where Prometheus finds its metrics | **Kubernetes workload**: **Namespace** and **Pod selector** (`key=value`, comma-separated). **Outside Kubernetes**: the **Scrape job** and the **namespace label**, **pod label** and **GPU hostname label** values it attaches, with an example scrape job to copy into your Prometheus config. Or **Not collected** |
 | KV offload (vLLM)                  | **LMCache beside this vLLM**, then the **LMCache frontend URL** and its own TLS. See [vLLM with LMCache](/guides/targets/lmcache/#configure-the-target)                                                                                                                                                               |
-| How it is paid for                 | **A node type** or **A host** from the [price book](/app/settings/), or nothing. **Token price** for an API billed per token: **No**, **Datasheet** (an optional **Datasheet URL**), or **Given prices** in USD per 1M input and output tokens                                                                        |
+| How it is paid for                 | **By the hour**: **No**, **A host** or **A node type** from the [price book](/app/settings/). **By the token**, for an API billed per token: **No**, **Datasheet** (an optional **Datasheet URL**), or **Given prices** in USD per 1M input and output tokens                                                         |
 
 ## A target's page
 
-- **Check connection** (operator) connects to the endpoint and reports what it found, for example "Connected to … in 3 ms. Model … is served", optionally with **Also send one test request** (it costs a request on a paid API). The result is kept as the **Last check**.
-- **Credentials** (admin): the **API key**, sent as `Authorization: Bearer` with every request of a run, for Bifrost an **Admin credential** for its config API, or **Username and password**, and for a vLLM with KV offload the **LMCache frontend key**, sent to LMCache's frontend. A key is write-only: **Set key** (or **Replace key**) stores it in a Kubernetes Secret, and the page only ever shows it masked; **Remove** deletes it. Past runs keep their copy of the target but can't be rerun until a key is set again. **A Secret I manage** names a Secret you create yourself instead.
+- **Check connection** (operator) runs a checklist against the endpoint, optionally with **Also send one test request** (it costs a request on a paid API). Each step shows how long it took, and the result ends with when and from which api pod it ran; it is kept as the **Last check**. [Add a target](/guides/targets/) explains what to do when a step fails.
+
+  | Step                  | Checks                                                                                   |
+  | --------------------- | ---------------------------------------------------------------------------------------- |
+  | Resolve the host      | The endpoint's host resolves                                                             |
+  | Connect               | A TCP connection opens                                                                   |
+  | Transport security    | TLS as the target declares it, or plain HTTP when it declares none                       |
+  | API key               | `/v1/models` accepts the key, or needs none                                              |
+  | Model served          | The server lists the model; a server that lists none, as some routers do, gets a warning |
+  | One test request      | One streaming request with a one-token answer, only when asked                           |
+  | Metrics in Prometheus | Prometheus has the target's series                                                       |
+  | GPU metrics (DCGM)    | DCGM series for the target's GPUs, for a GPU server                                      |
+  | Kubernetes workload   | The workload selector matches the target's pods                                          |
+
+- **Credentials** (admin): the **API key**, sent as `Authorization: Bearer` with every request of a run, for Bifrost an **Admin credential** for its config API, or **Username and password**, and for a vLLM with KV offload the **LMCache frontend key**, sent to LMCache's frontend. A key is write-only: **Set key** (or **Replace key**) stores it in a Kubernetes Secret, and the page only ever shows it masked; **Test key** tries a key against the endpoint without saving it; **Remove** deletes it. Past runs keep their copy of the target but can't be rerun until a key is set again. **A Secret I manage** names a Secret you create yourself instead.
 - **KV offload: LMCache** (a vLLM with KV offload): what LMCache's frontend reported at the last check. See [what servtuner reads](/guides/targets/lmcache/#what-servtuner-reads).
 - **Edit** and **Save changes** (admin).
 - **Delete target** (admin) after you confirm. The keys servtuner manages for it are deleted too; runs that used it keep their copy.

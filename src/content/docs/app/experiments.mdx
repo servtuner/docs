@@ -43,7 +43,7 @@ The **Runs** table lists every run with its status, knobs and creation time. Whe
 
 ## Compare runs
 
-Select two or more runs in **Runs** and choose **Compare runs**. (A run's **Compare in** button opens its experiment's page instead, which ranks.) It lines runs up side by side **without a winner**:
+Select two or more runs in **Runs** and choose **Compare N runs** (disabled as Compare runs until two are selected). (A run's **Compare in** button opens its experiment's page instead, which ranks.) It lines runs up side by side **without a winner**:
 
 - **What differs**: the knobs that differ between the runs; the rest are listed as "Same in every run". **KV offload** shows here too, as `lmcache` or `none`, when the runs differ in it, even for runs of a saved target, which declare no knobs. See [compare runs with and without it](/guides/targets/lmcache/#compare-runs-with-and-without-it).
 - **Capacity**: SLO-max RPS, RPS per replica, knee at stage, whether the quality gate excluded the run, and cost lines when the runs are priced.

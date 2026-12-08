@@ -14,13 +14,14 @@ The run's name, the model, and its status badge. **No usable result** replaces *
 | Clone this run     | Opens [New run](/app/runs/#new-run) with this run's spec                                                                       | operator |
 | Schedule this spec | Opens a new [schedule](/app/schedules/) with this spec                                                                         | operator |
 | Cancel run         | While it runs, after you confirm: stops the load now; the stages it finished stay in the bundle, and the run ends as cancelled | operator |
-| Delete run         | After you confirm in a dialog that lists what goes: the run and its bundle files. Download first to keep raw data              | admin    |
+
+**Delete run** (admin) is at the bottom of every tab, under the run's details: after you confirm in a dialog that lists what goes, it deletes the run and its bundle files. Download first to keep raw data.
 
 A follow-up run that tests a change shows **Awaiting config change** until an operator or admin confirms the change was applied ([follow-ups](/guides/follow-ups/)).
 
 ## While it runs
 
-The page polls and shows its current step. The **Bench log** panel tails what bench writes, live. When the run ends, its log stays in the bundle as `bench.log` (Files tab).
+The page polls and shows its current step. The **Bench log** panel tails what bench writes, live: **Last 200 lines** or **Last 1000 lines**, and **Refresh** to read it again now. When the run ends, its log stays in the bundle as `bench.log` (Files tab).
 
 ## Tabs
 
