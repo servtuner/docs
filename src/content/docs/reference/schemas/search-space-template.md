@@ -8,7 +8,7 @@ editUrl: false
 
 A named starting search space for a tuning session. Files live in schema/search-spaces/&lt;name&gt;.v&lt;version&gt;.yaml and are embedded in bench (servtuner spaces); New session offers the ones that fit the managed target, and the space stays editable. A change is a new version.
 
-Schema file: `schema/json/search-space-template.schema.json`. Generated from servtuner commit `5267ce7e5322`.
+Schema file: `schema/json/search-space-template.schema.json`. Generated from servtuner commit `3ae3b5e65986`.
 
 ## Top level
 

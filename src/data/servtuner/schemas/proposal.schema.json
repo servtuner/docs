@@ -71,7 +71,7 @@
       }
     },
     "proposalLeader": {
-      "description": "The configuration to beat; absent before any run.",
+      "description": "The configuration to beat; absent before any run. Once the confirmation runs are ranked, it is the ranking's first, the same configuration as done.winner.",
       "type": "object",
       "additionalProperties": false,
       "required": ["config_id", "knobs", "slo_max_rps", "objective_value", "run_ids"],
@@ -91,6 +91,7 @@
           "type": "number"
         },
         "run_ids": {
+          "description": "The runs its values come from: its screening runs, or once the confirmation runs are ranked, its confirmation runs.",
           "type": "array",
           "items": {
             "type": "string"
@@ -198,7 +199,7 @@
           "type": "string"
         },
         "based_on_runs": {
-          "description": "Run ids the proposal reads: the leader's, or the confirmed configuration's.",
+          "description": "Run ids the proposal reads: the leader's, the configuration whose advisor rule it follows (a move on the best configuration with KV offload when the leader runs without it), or the confirmed configuration's.",
           "type": "array",
           "items": {
             "type": "string"

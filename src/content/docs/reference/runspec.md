@@ -8,7 +8,7 @@ editUrl: false
 
 One benchmark run: what to test, how to load it and what to record.
 
-Schema file: `schema/json/runspec.schema.json`. Generated from servtuner commit `5267ce7e5322`.
+Schema file: `schema/json/runspec.schema.json`. Generated from servtuner commit `3ae3b5e65986`.
 
 ## Top level
 
@@ -119,6 +119,7 @@ A backend behind a router target. Its tls is required: the mode of a call to an 
 | `admin`      | `object`                                                 | No       | Credential for the target's config API (for example Bifrost's /api/config behind auth\_config), when it differs from auth. A reference by name; the value is never in the RunSpec. |
 | `workload`   | [workloadSelector](/reference/runspec/#workloadselector) | No       |                                                                                                                                                                                    |
 | `hardware`   | [declaredHardware](/reference/runspec/#declaredhardware) | No       |                                                                                                                                                                                    |
+| `launcher`   | [launcherServer](/reference/runspec/#launcherserver)     | No       |                                                                                                                                                                                    |
 | `metrics`    | [targetMetrics](/reference/runspec/#targetmetrics)       | No       |                                                                                                                                                                                    |
 | `upstreams`  | array of [upstream](/reference/runspec/#upstream)        | No       | Default: `[]`.                                                                                                                                                                     |
 | `kv_offload` | [kvOffload](/reference/runspec/#kvoffload)               | No       |                                                                                                                                                                                    |
@@ -130,16 +131,23 @@ lmcache: an LMCache server (lmcache server) that vLLM reaches through LMCacheMPC
 
 Type: `"lmcache"`
 
+### kvOffloadPlacement
+
+Where a KV offload layer runs beside vLLM on Kubernetes: container (a second process in vLLM's own container) or sidecar (a container of its own in vLLM's pod, sharing vLLM's GPUs).
+
+Type: `"container"`, `"sidecar"`
+
 ### kvOffload
 
 A KV cache offload layer the target's vLLM attaches to (LMCache, through --kv-transfer-config). servtuner reads the layer's version, configuration and status from its HTTP frontend into the target snapshot; its metrics come from Prometheus, through the catalog named after the layer (lmcache), which the run collects without prometheus.catalogs naming it. Only on a vllm target (not on a vllm upstream behind a router). servtuner never clears the layer's cache: runs salt their prompts, so one run never hits another's entries.
 
-| Field      | Type                                               | Required | Description                                                                                                                         |
-| ---------- | -------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `type`     | [kvOffloadType](/reference/runspec/#kvoffloadtype) | Yes      |                                                                                                                                     |
-| `endpoint` | `string`                                           | Yes      | The layer's HTTP frontend (lmcache server --http-host and --http-port), not the request port vLLM connects to. pattern `^https?://` |
-| `auth`     | `object`                                           | No       | The frontend's bearer key (lmcache server --api-key-file), when it has one. A reference by name; the value is never in the RunSpec. |
-| `tls`      | [tls](/reference/runspec/#tls)                     | Yes      |                                                                                                                                     |
+| Field       | Type                                                         | Required | Description                                                                                                                                                                                                                        |
+| ----------- | ------------------------------------------------------------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `type`      | [kvOffloadType](/reference/runspec/#kvoffloadtype)           | Yes      |                                                                                                                                                                                                                                    |
+| `placement` | [kvOffloadPlacement](/reference/runspec/#kvoffloadplacement) | No       | Where the layer ran beside vLLM on Kubernetes, so a report says which layout it measured. servtuner writes it for the Kubernetes servers it deploys; absent when nobody stated it (a target servtuner does not deploy, or a host). |
+| `endpoint`  | `string`                                                     | Yes      | The layer's HTTP frontend (lmcache server --http-host and --http-port), not the request port vLLM connects to. pattern `^https?://`                                                                                                |
+| `auth`      | `object`                                                     | No       | The frontend's bearer key (lmcache server --api-key-file), when it has one. A reference by name; the value is never in the RunSpec.                                                                                                |
+| `tls`       | [tls](/reference/runspec/#tls)                               | Yes      |                                                                                                                                                                                                                                    |
 
 ### engine
 
@@ -367,6 +375,14 @@ Prices for local and on-prem hardware. A node type is priced per hour with its a
 | ------- | ------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------- |
 | `nodes` | map of [staticNodePrice](/reference/runspec/#staticnodeprice) | No       | Keyed by node.kubernetes.io/instance-type, or local.                         |
 | `gpus`  | map of [staticGpuPrice](/reference/runspec/#staticgpuprice)   | No       | Keyed by the GPU model the snapshot records (hardware\_profile.accelerator). |
+
+### launcherServer
+
+The server servtuner launcher runs for a target outside Kubernetes, as the launcher reports it (GET /server) when the api starts the run. With no pods to read, the snapshot keeps these args where a container's go, so the knob check reads vLLM's flags and its KV connector from them. The launcher's token never enters the RunSpec.
+
+| Field  | Type              | Required | Description                                                                                                                                                     |
+| ------ | ----------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `args` | array of `string` | Yes      | The server's args after its entry point (vllm serve's model first), as /proc/&lt;pid&gt;/cmdline has them. A flag that carries a secret has its value redacted. |
 
 ### declaredHardware
 

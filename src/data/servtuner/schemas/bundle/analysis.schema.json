@@ -370,8 +370,63 @@
           "items": {
             "$ref": "#/definitions/cachedShareLatency"
           }
+        },
+        "cached_share_change": {
+          "$ref": "#/definitions/cachedShareChange"
         }
       }
+    },
+    "cachedShareChange": {
+      "description": "How much faster the stage's mostly cached requests were than its misses (latency_by_cached_share's most and none groups): the most group's mean minus the none group's, in seconds, negative when faster. The 95% interval is from batch means, because requests in one stage share the server's queues, so neighbouring requests move together: the stage's requests in either group with the time, in send order (the schedule's), are cut into 20 contiguous batches as equal as the count allows, the change is taken in each batch with requests in both groups (batches), and a Student t interval over those batch changes is set around the stage's change. Each batch change counts the same whatever its groups' balance, which errs wide. The interval allows for neighbouring requests moving together, not for latency that rises through the stage while the cached share drifts (a queue growing past capacity while later, cached turns arrive): the stage's change then mixes the two, and the interval can miss. Each time needs at least 40 requests in the two groups (two a batch) and 10 batches with both groups; fewer give the insufficient-samples form. Not the cache's saving alone: in a conversation, the mostly cached requests are the later turns, with longer prompts, so the change also holds the cost of a longer prompt (compare the groups' mean_input_tokens). Present when the stage has both a none and a most group; each time is present when both groups have it.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ttft": {
+          "$ref": "#/definitions/groupDifference"
+        },
+        "e2e": {
+          "$ref": "#/definitions/groupDifference"
+        }
+      }
+    },
+    "groupDifference": {
+      "description": "A difference of two groups' means, of either sign, with its 95% interval, in seconds. Either value, ci_low and ci_high are all present, or they are all absent and insufficient_samples_reason says why; never both. ci_low <= value <= ci_high is a servtuner analyze self-check.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["samples"],
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "ci_low": {
+          "type": "number"
+        },
+        "ci_high": {
+          "type": "number"
+        },
+        "samples": {
+          "description": "Requests in the smaller of the two groups.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "batches": {
+          "description": "How many batch changes the interval is from. Absent without an interval, and in analyses from before analyzer 1.47.0, whose interval is a bootstrap that takes the requests as independent.",
+          "type": "integer",
+          "minimum": 2
+        },
+        "insufficient_samples_reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "oneOf": [
+        {
+          "required": ["value", "ci_low", "ci_high"]
+        },
+        {
+          "required": ["insufficient_samples_reason"]
+        }
+      ]
     },
     "cachedShareLatency": {
       "type": "object",
@@ -466,7 +521,7 @@
           "exclusiveMinimum": 0
         },
         "saved_ms_per_1k_tokens": {
-          "description": "What loading 1,000 prompt tokens saves over computing them, in milliseconds: 10^6 / response_time_split.prefill_tokens_per_second - 10^6 / load_tokens_per_second (1,000 tokens at each speed, in ms), both per request. Negative when a load is slower than recomputing, so a hit costs time. An upper estimate: it is computed only in a run that loads, where the prefill speed reads low (its time may include waiting for loads, and a mostly cached prompt still pays a forward pass for few computed tokens), and a mean of per-load speeds overstates the load speed. LMCache's lookup and the wait for a load to be scheduled are in neither. The fair figure sets the load speed against the prefill speed of the same workload without the connector. Present with both speeds.",
+          "description": "What loading 1,000 prompt tokens saves over computing them, in milliseconds: 10^6 / response_time_split.prefill_tokens_per_second - 10^6 / load_tokens_per_second (1,000 tokens at each speed, in ms), both per request. Negative when a load is slower than recomputing, so a hit costs time. An upper estimate: it is computed only in a run that loads, where the prefill speed reads low (its time may include waiting for loads, and a mostly cached prompt still pays a forward pass for few computed tokens), and a mean of per-load speeds overstates the load speed. LMCache's lookup and the wait for a load to be scheduled are in neither. The fair figure sets the load speed against the prefill speed of the same workload without the connector. It is the answer to how long a prefix must be before a hit pays. LMCache stores and loads whole chunks only (its chunk size, 256 tokens by default, may be rounded up to fit the model's block size; the snapshot has the negotiated size), so a prefix shorter than one chunk never hits; a longer one pays whenever this is positive, less a fixed cost per hit (LMCache's lookup and the wait for the load to be scheduled) that is not measured, so a small positive figure can still be a loss. No break-even prefix length is reported because that fixed cost is not measured: LMCache (0.5.8) exports no lookup or retrieve latency, and servtuner does not fit it from response times. Present with both speeds.",
           "type": "number"
         }
       }
