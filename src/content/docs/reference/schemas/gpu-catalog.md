@@ -8,7 +8,7 @@ editUrl: false
 
 The GPU classes servtuner knows: the GPUs data centres run, with the figures their vendors publish. Workload presets give a starting rate for some classes; servtuner presets reads one off them for every other class by memory bandwidth, since decoding is bound by it: interpolated on a log scale between two given classes, proportional beyond.
 
-Schema file: `schema/json/gpu-catalog.schema.json`. Generated from servtuner commit `5267ce7e5322`.
+Schema file: `schema/json/gpu-catalog.schema.json`. Generated from servtuner commit `3ae3b5e65986`.
 
 ## Top level
 

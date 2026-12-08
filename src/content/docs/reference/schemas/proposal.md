@@ -8,7 +8,7 @@ editUrl: false
 
 proposal.json, written by servtuner propose: the next configurations of a tuning session to boot or run, each with its ladder and a rationale, or a done verdict. A pure function of the search space, the boot results and the analysed bundles: the same inputs give the same bytes. The caller sets the labels of each proposal on the RunSpec it makes (servtuner.dev/tuning-ladder and servtuner.dev/tuning-config); servtuner propose classifies bundles by the ladder label.
 
-Schema file: `schema/json/proposal.schema.json`. Generated from servtuner commit `5267ce7e5322`.
+Schema file: `schema/json/proposal.schema.json`. Generated from servtuner commit `3ae3b5e65986`.
 
 ## Top level
 
@@ -40,7 +40,7 @@ Type: `"feasibility"`, `"baseline"`, `"screen"`, `"confirm"`, `"done"`
 
 ### proposalLeader
 
-The configuration to beat; absent before any run.
+The configuration to beat; absent before any run. Once the confirmation runs are ranked, it is the ranking's first, the same configuration as done.winner.
 
 | Field             | Type                                                            | Required | Description                                                                                                                                                                                                             |
 | ----------------- | --------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -48,7 +48,7 @@ The configuration to beat; absent before any run.
 | `knobs`           | [tuningKnobSet](/reference/schemas/search-space/#tuningknobset) | Yes      |                                                                                                                                                                                                                         |
 | `slo_max_rps`     | `number`                                                        | Yes      |                                                                                                                                                                                                                         |
 | `objective_value` | `number`                                                        | Yes      |                                                                                                                                                                                                                         |
-| `run_ids`         | array of `string`                                               | Yes      |                                                                                                                                                                                                                         |
+| `run_ids`         | array of `string`                                               | Yes      | The runs its values come from: its screening runs, or once the confirmation runs are ranked, its confirmation runs.                                                                                                     |
 
 ### proposalProposed
 
@@ -78,15 +78,15 @@ Type: `"probe"`, `"screen"`, `"full"`
 
 ### proposalRationale
 
-| Field           | Type                                                                                                                      | Required | Description                                                                            |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------- |
-| `kind`          | `"boot_probe"`, `"baseline"`, `"structural_ab"`, `"advisor"`, `"grid"`, `"scheduler_ab"`, `"fine_tuning_ab"`, `"confirm"` | Yes      | Why it was proposed.                                                                   |
-| `tier`          | [tuningTier](/reference/schemas/search-space/#tuningtier)                                                                 | No       | Absent for the baseline and the confirmation.                                          |
-| `advisor`       | `string`                                                                                                                  | No       | The advisor rule that fired: vLLM V1 to V7, SGLang S1 to S3, or LMCache K2, K4 and K5. |
-| `grid_cell`     | [proposalGridCell](/reference/schemas/proposal/#proposalgridcell)                                                         | No       |                                                                                        |
-| `against`       | `string`                                                                                                                  | No       | The leader's config\_id, for a step that is an A/B against it.                         |
-| `based_on_runs` | array of `string`                                                                                                         | Yes      | Run ids the proposal reads: the leader's, or the confirmed configuration's.            |
-| `text`          | `string`                                                                                                                  | Yes      |                                                                                        |
+| Field           | Type                                                                                                                      | Required | Description                                                                                                                                                                                                     |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kind`          | `"boot_probe"`, `"baseline"`, `"structural_ab"`, `"advisor"`, `"grid"`, `"scheduler_ab"`, `"fine_tuning_ab"`, `"confirm"` | Yes      | Why it was proposed.                                                                                                                                                                                            |
+| `tier`          | [tuningTier](/reference/schemas/search-space/#tuningtier)                                                                 | No       | Absent for the baseline and the confirmation.                                                                                                                                                                   |
+| `advisor`       | `string`                                                                                                                  | No       | The advisor rule that fired: vLLM V1 to V7, SGLang S1 to S3, or LMCache K2, K4 and K5.                                                                                                                          |
+| `grid_cell`     | [proposalGridCell](/reference/schemas/proposal/#proposalgridcell)                                                         | No       |                                                                                                                                                                                                                 |
+| `against`       | `string`                                                                                                                  | No       | The leader's config\_id, for a step that is an A/B against it.                                                                                                                                                  |
+| `based_on_runs` | array of `string`                                                                                                         | Yes      | Run ids the proposal reads: the leader's, the configuration whose advisor rule it follows (a move on the best configuration with KV offload when the leader runs without it), or the confirmed configuration's. |
+| `text`          | `string`                                                                                                                  | Yes      |                                                                                                                                                                                                                 |
 
 ### proposalGridCell
 

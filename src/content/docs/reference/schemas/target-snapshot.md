@@ -8,7 +8,7 @@ editUrl: false
 
 target/snapshot-pre.json and target/snapshot-post.json: the target workload and each upstream, read-only, before and after the load. The two files share this schema and differ in phase.
 
-Schema file: `schema/json/bundle/target-snapshot.schema.json`. Generated from servtuner commit `5267ce7e5322`.
+Schema file: `schema/json/bundle/target-snapshot.schema.json`. Generated from servtuner commit `3ae3b5e65986`.
 
 ## Top level
 
@@ -42,17 +42,28 @@ Type: `object` or `object`
 
 ### container
 
-| Field                     | Type                                                                         | Required | Description                                                                           |
-| ------------------------- | ---------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------- |
-| `name`                    | `string`                                                                     | Yes      |                                                                                       |
-| `image`                   | `string`                                                                     | Yes      |                                                                                       |
-| `image_digest`            | `string`                                                                     | No       | The resolved digest, from the pod's container status. pattern `^sha256:[0-9a-f]{64}$` |
-| `args`                    | array of `string`                                                            | No       |                                                                                       |
-| `env`                     | array of [envVar](/reference/schemas/target-snapshot/#envvar)                | No       |                                                                                       |
-| `requests`                | [resourceQuantities](/reference/schemas/target-snapshot/#resourcequantities) | No       |                                                                                       |
-| `limits`                  | [resourceQuantities](/reference/schemas/target-snapshot/#resourcequantities) | No       |                                                                                       |
-| `restart_count`           | `integer`                                                                    | No       | ≥ 0                                                                                   |
-| `last_termination_reason` | `string`                                                                     | No       | For example OOMKilled.                                                                |
+| Field                     | Type                                                                             | Required | Description                                                                                                                                                                                                                                                                          |
+| ------------------------- | -------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `name`                    | `string`                                                                         | Yes      |                                                                                                                                                                                                                                                                                      |
+| `image`                   | `string`                                                                         | Yes      |                                                                                                                                                                                                                                                                                      |
+| `image_digest`            | `string`                                                                         | No       | The resolved digest, from the pod's container status. pattern `^sha256:[0-9a-f]{64}$`                                                                                                                                                                                                |
+| `args`                    | array of `string`                                                                | No       |                                                                                                                                                                                                                                                                                      |
+| `env`                     | array of [envVar](/reference/schemas/target-snapshot/#envvar)                    | No       |                                                                                                                                                                                                                                                                                      |
+| `requests`                | [resourceQuantities](/reference/schemas/target-snapshot/#resourcequantities)     | No       |                                                                                                                                                                                                                                                                                      |
+| `limits`                  | [resourceQuantities](/reference/schemas/target-snapshot/#resourcequantities)     | No       |                                                                                                                                                                                                                                                                                      |
+| `restart_count`           | `integer`                                                                        | No       | ≥ 0                                                                                                                                                                                                                                                                                  |
+| `last_termination_reason` | `string`                                                                         | No       | For example OOMKilled.                                                                                                                                                                                                                                                               |
+| `sidecar`                 | `boolean`                                                                        | No       | true for a native sidecar: an init container with restartPolicy Always, which runs beside the pod's containers for the pod's life. Its restart\_count comes from the pod's init container statuses. Init containers that run to completion before the others start are not recorded. |
+| `lmcache_server`          | [lmcacheServerProcess](/reference/schemas/target-snapshot/#lmcacheserverprocess) | No       |                                                                                                                                                                                                                                                                                      |
+
+### lmcacheServerProcess
+
+The container runs LMCache's server: `lmcache server` in its command and args, or at a command position of the shell script it runs (vLLM's container running both). Found from the pod spec only: a container that sets args alone and leaves `lmcache server` to its image's entrypoint is not detected.
+
+| Field       | Type                                                         | Required | Description                                                                                                                  |
+| ----------- | ------------------------------------------------------------ | -------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `args`      | array of `string`                                            | Yes      | The server's arguments, redacted, which the snapshot reads LMCache's settings from.                                          |
+| `placement` | [kvOffloadPlacement](/reference/runspec/#kvoffloadplacement) | Yes      | container when this container also runs vLLM (its args hold --kv-transfer-config, or it runs vllm serve), sidecar otherwise. |
 
 ### pod
 
@@ -113,12 +124,13 @@ What the workload reports about itself.
 
 The KV cache offload layer the target uses. connector is what vLLM was started with (--kv-transfer-config); server is what the layer reports about itself, when the RunSpec names its frontend (target.kv\_offload) and it answered; server\_absent\_reason says why it is absent otherwise. Exactly one of server and server\_absent\_reason is present when type is lmcache.
 
-| Field                  | Type                                                                   | Required | Description                                                                                  |
-| ---------------------- | ---------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------- |
-| `type`                 | [kvOffloadKind](/reference/schemas/target-snapshot/#kvoffloadkind)     | Yes      |                                                                                              |
-| `connector`            | [kvConnector](/reference/schemas/target-snapshot/#kvconnector)         | No       |                                                                                              |
-| `server`               | [kvOffloadServer](/reference/schemas/target-snapshot/#kvoffloadserver) | No       |                                                                                              |
-| `server_absent_reason` | `string`                                                               | No       | Why server is absent: the RunSpec names no frontend, or reading it failed (with the reason). |
+| Field                  | Type                                                                   | Required | Description                                                                                                                                                                                                         |
+| ---------------------- | ---------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `type`                 | [kvOffloadKind](/reference/schemas/target-snapshot/#kvoffloadkind)     | Yes      |                                                                                                                                                                                                                     |
+| `connector`            | [kvConnector](/reference/schemas/target-snapshot/#kvconnector)         | No       |                                                                                                                                                                                                                     |
+| `server`               | [kvOffloadServer](/reference/schemas/target-snapshot/#kvoffloadserver) | No       |                                                                                                                                                                                                                     |
+| `server_absent_reason` | `string`                                                               | No       | Why server is absent: the RunSpec names no frontend, or reading it failed (with the reason).                                                                                                                        |
+| `placement`            | [kvOffloadPlacement](/reference/runspec/#kvoffloadplacement)           | No       | Where LMCache's server ran, as the snapshot found it in the target's pods (the container whose lmcache\_server it is), where every pod agrees; absent without a cluster or when no container runs `lmcache server`. |
 
 ### kvOffloadKind
 
@@ -196,14 +208,15 @@ Exactly which fields are allowed together is restricted further by the schema.
 
 ### workload
 
-| Field              | Type                                                                   | Required | Description                                                                         |
-| ------------------ | ---------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------- |
-| `role`             | [workloadRole](/reference/schemas/target-snapshot/#workloadrole)       | Yes      |                                                                                     |
-| `upstream_index`   | `integer`                                                              | No       | Position in the RunSpec's target.upstreams; present only when role is upstream. ≥ 0 |
-| `target_type`      | [targetType](/reference/runspec/#targettype)                           | Yes      |                                                                                     |
-| `pods`             | array of [pod](/reference/schemas/target-snapshot/#pod)                | Yes      |                                                                                     |
-| `replicas`         | [replicas](/reference/schemas/target-snapshot/#replicas)               | No       |                                                                                     |
-| `nodes`            | array of [node](/reference/schemas/target-snapshot/#node)              | No       |                                                                                     |
-| `hpa`              | [hpa](/reference/schemas/target-snapshot/#hpa)                         | No       |                                                                                     |
-| `target_info`      | [targetInfo](/reference/schemas/target-snapshot/#targetinfo)           | No       |                                                                                     |
-| `hardware_profile` | [hardwareProfile](/reference/schemas/target-snapshot/#hardwareprofile) | No       |                                                                                     |
+| Field              | Type                                                                   | Required | Description                                                                                                                                                                                    |
+| ------------------ | ---------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `role`             | [workloadRole](/reference/schemas/target-snapshot/#workloadrole)       | Yes      |                                                                                                                                                                                                |
+| `upstream_index`   | `integer`                                                              | No       | Position in the RunSpec's target.upstreams; present only when role is upstream. ≥ 0                                                                                                            |
+| `target_type`      | [targetType](/reference/runspec/#targettype)                           | Yes      |                                                                                                                                                                                                |
+| `pods`             | array of [pod](/reference/schemas/target-snapshot/#pod)                | Yes      |                                                                                                                                                                                                |
+| `replicas`         | [replicas](/reference/schemas/target-snapshot/#replicas)               | No       |                                                                                                                                                                                                |
+| `nodes`            | array of [node](/reference/schemas/target-snapshot/#node)              | No       |                                                                                                                                                                                                |
+| `hpa`              | [hpa](/reference/schemas/target-snapshot/#hpa)                         | No       |                                                                                                                                                                                                |
+| `target_info`      | [targetInfo](/reference/schemas/target-snapshot/#targetinfo)           | No       |                                                                                                                                                                                                |
+| `hardware_profile` | [hardwareProfile](/reference/schemas/target-snapshot/#hardwareprofile) | No       |                                                                                                                                                                                                |
+| `launcher`         | [launcherServer](/reference/runspec/#launcherserver)                   | No       | A target outside Kubernetes (no pods): the args its launcher reported, from the RunSpec's target.launcher, redacted. Knobs and the KV connector are read from them as from a container's args. |
