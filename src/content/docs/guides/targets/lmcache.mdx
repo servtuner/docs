@@ -77,6 +77,17 @@ prometheus:
 - **Size the pool over the GPU's KV cache.** LMCache only helps when vLLM evicts what the workload reuses. Make `groups` × `tokens` larger than the KV cache in tokens, and smaller than LMCache's memory tier. See [measuring a cache](/concepts/workloads/#measuring-a-cache).
 - **Start vLLM with `--enable-prompt-tokens-details`** to get each request's cached prompt tokens, LMCache's included, in `requests.parquet` (`cached_input_tokens`). A [managed server](/guides/managed-servers/) already has it.
 
+### LMCache in a sidecar you deployed
+
+servtuner reads a vLLM someone else deployed with LMCache in a container of its own the same way, with two things to check:
+
+- **The workload reference finds the pod.** The snapshot looks at every container of the pods `target.workload` selects, native sidecars included. A container that runs `lmcache server` beside one that runs vLLM is recorded as a sidecar (`target_info.kv_offload.placement: sidecar`), with its arguments and restarts. When vLLM's own container runs `lmcache server`, it is recorded as `container`.
+- **The frontend is the sidecar's.** `kv_offload.endpoint` is the sidecar's `--http-host` and `--http-port`, reachable from bench's pod, so through the pod's Service or a Service of its own, not `localhost`.
+
+Without a cluster to read, state where it runs in `target.kv_offload.placement` (`sidecar` or `container`) in the RunSpec, or in the saved target through the API (`POST` or `PUT /targets`): the target form doesn't set it, and the target's page shows it when the target has one. What the snapshot found wins over what the RunSpec states.
+
+A restart of the sidecar during a run is [drift](/results/trust/) as it is for a managed server: the stages after it are excluded, because LMCache's cache started over empty while vLLM kept running. In a comparison, the placement is a compared setting ([below](#compare-runs-with-and-without-it)).
+
 ## Run it
 
 Choose the saved target in **New run**: servtuner copies its `kv_offload`, with the key from **LMCache frontend key**, into the RunSpec. Or submit the file in **New run**, or run `servtuner run --spec vllm-lmcache.yaml`.
