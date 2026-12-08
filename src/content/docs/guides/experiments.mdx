@@ -32,14 +32,14 @@ servtuner compare --bundles runs/a,runs/b,runs/c --objective slo_max_rps
 
 ## Read the comparison
 
-| Result         | Meaning                                                                                  |
-| -------------- | ---------------------------------------------------------------------------------------- |
-| Winner         | Its interval does not overlap the runner-up's. With single samples, the lead exceeds 10% |
-| No winner      | The data does not separate the leaders. Add repeats                                      |
-| Not comparable | Workload, ladder, arrivals, SLOs or target type differ                                   |
-| Excluded run   | Its captured knobs contradict the declared ones, or a fault invalidated it               |
-| Lower bound    | A run never failed an SLO. Extend its ladder                                             |
-| Pareto set     | Configurations where improving one objective costs another                               |
+| Result         | Meaning                                                                                                                     |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Winner         | Its interval does not overlap the runner-up's. With single samples, the lead exceeds 10%                                    |
+| No winner      | The data does not separate the leaders. Add repeats                                                                         |
+| Not comparable | Workload, arrivals, SLOs or target type differ                                                                              |
+| Excluded run   | Its captured knobs contradict the declared ones, a fault invalidated it, or its ladder differs from the one most runs share |
+| Lower bound    | A run never failed an SLO. Extend its ladder                                                                                |
+| Pareto set     | Configurations where improving one objective costs another                                                                  |
 
 The default objective is `slo_rps_per_gpu` for vLLM and SGLang, `slo_rps_per_core` for routers and `slo_max_rps` for OpenAI-compatible targets.
 

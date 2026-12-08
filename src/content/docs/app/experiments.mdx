@@ -18,12 +18,12 @@ The heading shows the experiment's name, how many runs it has and which knobs va
 
 ### The verdict
 
-| Box                                               | Means                                                                                                                                                                       |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Apply**, with **High** or **Medium confidence** | One configuration wins on the objective. The sentence says why, for example that the two best 95% intervals don't overlap                                                   |
-| **No configuration wins on …**                    | The best two overlap, a value is a lower bound, or some configuration has no value. The sentence says which                                                                 |
-| **These runs are not comparable**                 | They differ in workload, target type, arrival process, ladder or SLOs (vLLM against SGLang compares only on the same model and hardware): they are listed, but nothing wins |
-| **Read with care**                                | They compare, with caveats the box lists (for example a catalog some runs did not collect)                                                                                  |
+| Box                                               | Means                                                                                                                                                                                                                                                                                  |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Apply**, with **High** or **Medium confidence** | One configuration wins on the objective. The sentence says why, for example that the two best 95% intervals don't overlap                                                                                                                                                              |
+| **No configuration wins on …**                    | The best two overlap, a value is a lower bound, or some configuration has no value. The sentence says which                                                                                                                                                                            |
+| **These runs are not comparable**                 | They differ in workload, target type, arrival process or SLOs (vLLM against SGLang compares only on the same model and hardware): they are listed, but nothing wins. Runs that differ only in their load steps are compared on the steps most of them share, and the rest are excluded |
+| **Read with care**                                | They compare, with caveats the box lists (for example a catalog some runs did not collect)                                                                                                                                                                                             |
 
 [Make decisions with results](/results/decisions/#4-which-configuration-is-better) explains how confidence is earned.
 
