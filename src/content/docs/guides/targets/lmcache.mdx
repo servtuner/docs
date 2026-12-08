@@ -107,7 +107,7 @@ The **KV offload: LMCache** card shows what the frontend reported: its version, 
 - **A managed server's page**, once the server is ready, read when its readiness is checked. Until then: "LMCache's settings appear once the server is ready."
 - **A run's Config tab**, from the target snapshot. When the frontend could not be read, the card says why.
 
-The connector shows only on a run's Config tab, because only vLLM's arguments carry it. For a managed Kubernetes server, the card also shows its **Placement**: in vLLM's container or in a sidecar ([LMCache in a sidecar](/guides/managed-servers/#lmcache-in-a-sidecar)).
+The connector shows only on a run's Config tab, because only vLLM's arguments carry it. When the run's RunSpec states where LMCache ran (`target.kv_offload.placement`), the card also shows its **Placement**: **In vLLM's container** or **In a sidecar** ([LMCache in a sidecar](/guides/managed-servers/#lmcache-in-a-sidecar)). servtuner states it for the Kubernetes servers it manages, and a RunSpec of your own may state it too. A managed server's page shows the placement from its spec.
 
 ### Check the knobs
 
@@ -224,7 +224,7 @@ In an [experiment](/guides/experiments/), KV offload is a compared dimension, li
 
 - `kv_offload` is `lmcache` or `none`, from the snapshot or the RunSpec.
 - LMCache's memory tier size and chunk size, as its frontend reported them, are compared settings too where they differ, under their knob names (`lmcache.l1_size_gb`, `lmcache.chunk_size`); its storage tiers are compared as `kv_offload.storage_tiers`.
-- Where LMCache ran, `container` or `sidecar`, is compared as **LMCache placement** (`kv_offload.placement`), from the snapshot or the RunSpec. The same LMCache in vLLM's container and in a [sidecar](/guides/managed-servers/#lmcache-in-a-sidecar) are two configurations.
+- Where LMCache ran is compared as **LMCache placement**, from the snapshot or the RunSpec: **In vLLM's container** or **In a sidecar** in the compare and experiment views, and `kv_offload.placement` with the value `container` or `sidecar` in `comparison.json` and the API. The same LMCache in vLLM's container and in a [sidecar](/guides/managed-servers/#lmcache-in-a-sidecar) are two configurations.
 - An LMCache run whose frontend was not read, among runs whose settings differ, is excluded with the reason: its configuration is unknown.
 
 **Compare runs** shows the same layer under **What differs**. For runs of a saved target, which declare no knobs, `kv_offload` is the `type` of the RunSpec's `target.kv_offload`, or `none`. It shows when the runs differ in it, or when a run declared it. LMCache's own settings are not shown there: `/compare` reads the RunSpecs, not the snapshots. The experiment's page compares them.
