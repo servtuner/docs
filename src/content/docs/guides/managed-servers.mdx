@@ -197,7 +197,7 @@ On Kubernetes, **Where LMCache runs** chooses **In vLLM's container** or **In a 
 What it needs:
 
 - **Kubernetes DRA** (`resource.k8s.io/v1`, Kubernetes 1.34 or later). The device plugin gives a GPU to one container only, so both containers name one GPU claim, made for each pod from a ResourceClaimTemplate servtuner creates with all the server's GPUs. A sidecar needs at least one GPU.
-- **A DeviceClass for whole GPUs**: `device_class`, the form's **GPU device class**, `gpu.nvidia.com` (the NVIDIA DRA driver's) by default. The form suggests the cluster's classes that select whole GPUs the NVIDIA DRA driver publishes.
+- **A DeviceClass for whole GPUs**: `device_class`, the form's **GPU device class**, `gpu.nvidia.com` (the NVIDIA DRA driver's) by default. The form suggests the cluster's classes that select whole GPUs the NVIDIA DRA driver publishes, or every DeviceClass the cluster has when none does.
 - **Read access to DRA.** The chart's `rbac.api.readDRA` (on by default) lets the api read DeviceClasses and ResourceSlices.
 - **The same user in both containers.** Both run as uid 0 and share the pod's `/dev/shm`, which CUDA's interprocess handles need. An image or admission policy that changes either uid breaks it.
 - **LMCache-driven transfer.** Only that path works across two containers, so a deploy refuses `lmcache.supported_transfer_mode` or `lmcache.mp.mp_transfer_mode` other than `lmcache_driven`, and `lmcache.isolated_ipc` or `lmcache.mp.isolated_ipc` other than `false`. A tuning session refuses a space that tunes them.
@@ -207,7 +207,7 @@ Saving a new sidecar, or a sidecar with another device class, asks the cluster:
 - **Refused** when the cluster serves no DRA, or has no DeviceClass of that name (the message lists the ones it has).
 - **Saved, with a warning** when the claim may not be allocated now: no node publishes whole GPUs through the NVIDIA DRA driver (a GPU pool scaled to zero, a restarting driver), the class selects none of them, servtuner can't evaluate its selectors, or the api could not read the cluster's DRA. These can change without servtuner, so they only warn. A deploy refuses only a cluster without DRA; if the claim still can't be allocated, readiness stays `pending` with `gpu-claim-unallocatable`. The page shows **Saved, with a warning**, and the response of `POST` or `PUT /managed-targets` carries them in `warnings`.
 
-When the cluster can't run a sidecar, the form disables **In a sidecar** and says why under the choice. A server already saved with a sidecar can still choose it.
+The form offers **In a sidecar** whenever a save would accept it, and shows the same warning under the choice when its GPUs may not be allocated now. It disables the choice, and says why, only when servtuner can't deploy to Kubernetes or the cluster serves no DRA. A server already saved with a sidecar can still choose it. `GET /run-defaults` carries the reason in `capabilities.lmcache_sidecar`, the warning in `sidecar_warning`, and the suggestions in `sidecar_device_classes`.
 
 **Moving LMCache redeploys a running server.** Saving a change of placement on a deployed server that is not scaled to zero redeploys it at once, with the knobs it runs and the whole new spec. The form warns before you save: the pod restarts, a run against it fails, and LMCache's cache starts empty. Every other edit is only stored until the next deploy. A redeploy that is refused changes nothing.
 

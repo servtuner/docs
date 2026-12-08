@@ -10714,6 +10714,17 @@
             "title": "Sidecar Image",
             "type": "string"
           },
+          "sidecar_warning": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sidecar Warning"
+          },
           "token_pricing": {
             "anyOf": [
               {

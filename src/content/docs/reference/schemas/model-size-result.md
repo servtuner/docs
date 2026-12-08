@@ -8,7 +8,7 @@ editUrl: false
 
 servtuner model-size's output: the model's weight size and the shape of its KV cache, read from config.json and the safetensors headers. When the files cannot be read, readable is false and reason says why; nothing else is guessed.
 
-Schema file: `schema/json/model-size-result.schema.json`. Generated from servtuner commit `3ae3b5e65986`.
+Schema file: `schema/json/model-size-result.schema.json`. Generated from servtuner commit `bb23856f3e84`.
 
 ## Top level
 

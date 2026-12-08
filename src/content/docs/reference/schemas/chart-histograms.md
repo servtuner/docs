@@ -8,7 +8,7 @@ editUrl: false
 
 charts/histograms.json, written by servtuner analyze: TTFT, E2E and ITL distributions per stage over fixed logarithmic buckets, warmup excluded. Each counts array has one more entry than edges\_seconds: counts\[0\] is below edges\_seconds\[0\], counts\[i\] is in \[edges\_seconds\[i-1\], edges\_seconds\[i\]), and the last is at or above the last edge.
 
-Schema file: `schema/json/bundle/chart-histograms.schema.json`. Generated from servtuner commit `3ae3b5e65986`.
+Schema file: `schema/json/bundle/chart-histograms.schema.json`. Generated from servtuner commit `bb23856f3e84`.
 
 ## Top level
 

@@ -8,7 +8,7 @@ editUrl: false
 
 servtuner model-size's input: a model and where its files are, as a managed server's weights source names them. bench reads config.json and the safetensors headers only, never the weights. Secrets are named, never inlined; bench reads them from --secrets-dir.
 
-Schema file: `schema/json/model-size-request.schema.json`. Generated from servtuner commit `3ae3b5e65986`.
+Schema file: `schema/json/model-size-request.schema.json`. Generated from servtuner commit `bb23856f3e84`.
 
 ## Top level
 
