@@ -29,7 +29,7 @@ The heading shows the experiment's name, how many runs it has and which knobs va
 
 ### Configurations
 
-One row per configuration (a distinct set of knob values), with its knobs, **Runs** (repeats), the objective's value with its interval (`≥` for a lower bound, "unavailable" with the reason on hover), p95 TTFT at a reference stage, and **Pareto**: Yes when no other configuration beats it on both the objective and p95 TTFT. The winner's row is highlighted. **Other objectives** lists each other objective with its **Best** configuration and the **Result**: whether that lead is significant.
+One row per configuration (a distinct set of knob values), with its knobs, **Runs** (repeats), the objective's value with its interval (`≥` for a lower bound, "unavailable" with the reason on hover), p95 TTFT at a reference stage, and **Pareto**: Yes when no other configuration beats it on both the objective and p95 TTFT. The winner's row is highlighted. A run that held its SLOs at its ladder's top has an SLO-max that is only a floor. A configuration with measured runs leaves such floors out of its value when they are at or below its measured runs' mean, and the value's hover says how many; a floor above that mean stays, and makes the value a lower bound. **Other objectives** lists each other objective with its **Best** configuration and the **Result**: whether that lead is significant.
 
 **Throughput against latency** plots each configuration: further right is more throughput, lower is faster first tokens.
 

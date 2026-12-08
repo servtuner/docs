@@ -99,7 +99,7 @@ The target snapshot (`target/snapshot-pre.json` and `snapshot-post.json`) gains 
 | `connector` | vLLM's `--kv-transfer-config` in the container's arguments, or `/server_info` in vLLM's dev mode | The connector, its module (LMCache's own or the copy vLLM vendors), its role, the server it reaches (`endpoint`), and its tuning settings (`options`, an allowlist: never auto-start arguments)          |
 | `server`    | LMCache's `/version`, `/config`, `/config/adapters` and `/status`                                | The version, negotiated chunk size, transfer mode, eviction policy, memory tier capacity and use, storage tier types, the engines registered with their KV bytes per token, and an allowlist of settings |
 
-servtuner never calls LMCache's `/env`. `server.config` is an allowlist of settings: it holds no paths, hosts, key files or storage adapter settings, which can hold credentials. The container's arguments, `--kv-transfer-config` among them, stay in the snapshot's pod section as every argument does. A frontend that can't be read leaves `server_absent_reason` in the snapshot, and the run carries on. `environment.json` records the frontend's connection as `transport.kv_offload`.
+servtuner never calls LMCache's `/env`. `server.config` is an allowlist of settings: it holds no paths, hosts, key files or storage adapter settings, which can hold credentials. The container's arguments, `--kv-transfer-config` among them, stay in the snapshot's pod section as every argument does. A frontend that can't be read leaves `server_absent_reason` in the snapshot, and the run carries on. `target_info.kv_offload.placement` says whether LMCache's server ran in vLLM's container or in a sidecar, when the pods show it. `environment.json` records the frontend's connection as `transport.kv_offload`.
 
 The **KV offload: LMCache** card shows what the frontend reported: its version, transfer mode, chunk size, eviction policy, memory tier (its backend, size and how full it is), storage tiers, and the engines registered with it. It appears in three places:
 
@@ -107,7 +107,7 @@ The **KV offload: LMCache** card shows what the frontend reported: its version, 
 - **A managed server's page**, once the server is ready, read when its readiness is checked. Until then: "LMCache's settings appear once the server is ready."
 - **A run's Config tab**, from the target snapshot. When the frontend could not be read, the card says why.
 
-The connector shows only on a run's Config tab, because only vLLM's arguments carry it.
+The connector shows only on a run's Config tab, because only vLLM's arguments carry it. For a managed Kubernetes server, the card also shows its **Placement**: in vLLM's container or in a sidecar ([LMCache in a sidecar](/guides/managed-servers/#lmcache-in-a-sidecar)).
 
 ### Check the knobs
 
@@ -179,10 +179,10 @@ Each stage's successful requests, grouped by how many of their prompt tokens the
 - **Partly cached:** more than that, but under half the prompt. The column is left out when no stage has such requests.
 - **Mostly cached:** half the prompt or more.
 
-Each group shows its mean TTFT and mean end-to-end time. **Change** is the mostly cached mean minus the miss mean: negative is faster when mostly cached. Hover a value for the group's requests, mean prompt tokens and mean cached tokens.
+Each group shows its mean TTFT and mean end-to-end time. **Change** is the mostly cached mean minus the miss mean, with its 95% interval: negative is faster when mostly cached. `analysis.json` records it for each stage as `cached_share_change`. Hover a value for the group's requests, mean prompt tokens and mean cached tokens.
 
 - **Check the prompt lengths.** In a conversation, later turns send longer prompts, and longer prompts are both more cached and slower to answer. A mostly cached group can then be slower than the misses for reasons that have nothing to do with the cache.
-- **The change has no interval yet.** It is the difference of the two means on the row, not a test: a small change can be noise.
+- **Read the interval.** It comes from batches of neighbouring requests, so it allows for requests that share the server's queues moving together, but not for latency that rises through the stage while the cached share drifts. An interval that crosses zero is no clear change. With fewer than 40 requests in the two groups, or too few batches holding both, the change is unavailable, with the reason on hover. An analysis from before batch means gives an interval that treats requests as independent, which is too narrow under load: analyse the run again.
 - **It needs each request's cached tokens.** Start vLLM with `--enable-prompt-tokens-details`; servtuner starts every managed vLLM with it. The table shows with or without LMCache: it groups requests by the cache that served them, vLLM's own included.
 
 To measure what LMCache changes, compare a run with it and one without: see [Compare runs with and without it](#compare-runs-with-and-without-it).
@@ -224,6 +224,7 @@ In an [experiment](/guides/experiments/), KV offload is a compared dimension, li
 
 - `kv_offload` is `lmcache` or `none`, from the snapshot or the RunSpec.
 - LMCache's memory tier size and chunk size, as its frontend reported them, are compared settings too where they differ, under their knob names (`lmcache.l1_size_gb`, `lmcache.chunk_size`); its storage tiers are compared as `kv_offload.storage_tiers`.
+- Where LMCache ran, `container` or `sidecar`, is compared as **LMCache placement** (`kv_offload.placement`), from the snapshot or the RunSpec. The same LMCache in vLLM's container and in a [sidecar](/guides/managed-servers/#lmcache-in-a-sidecar) are two configurations.
 - An LMCache run whose frontend was not read, among runs whose settings differ, is excluded with the reason: its configuration is unknown.
 
 **Compare runs** shows the same layer under **What differs**. For runs of a saved target, which declare no knobs, `kv_offload` is the `type` of the RunSpec's `target.kv_offload`, or `none`. It shows when the runs differ in it, or when a run declared it. LMCache's own settings are not shown there: `/compare` reads the RunSpecs, not the snapshots. The experiment's page compares them.
@@ -243,22 +244,24 @@ _Mock data: a mock server stands in for a real model server, so the numbers show
 
 Each block lists the **Change with LMCache**, the configuration's minus its baseline's:
 
-| Measure                                                        | Is                                                                                                                                                                                     |
-| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **End-to-end**, **Queue**, **Prefill**, **Decode**, **Other**  | The change in each stage's mean at the reference stage, from the [response time split](/results/server-signals/#where-end-to-end-time-went). The parts add up to the end-to-end change |
-| **TTFT, paired by request**, **End-to-end, paired by request** | The mean change over requests of the same shape that both sides sent at that stage, with the number of pairs                                                                           |
-| **SLO-max rate**                                               | The change in the most load the runs held within their SLOs                                                                                                                            |
+| Measure                                                        | Is                                                                                                                                                             |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **End-to-end**, **Queue**, **Prefill**, **Decode**, **Other**  | The change in the stage's mean, from the [response time split](/results/server-signals/#where-end-to-end-time-went). The parts add up to the end-to-end change |
+| **TTFT, paired by request**, **End-to-end, paired by request** | The mean change over requests of the same shape that both sides sent at that stage, with the number of pairs                                                   |
+| **SLO-max rate**                                               | The change in the most load the runs held within their SLOs                                                                                                    |
 
 The signs differ. A negative time is faster with LMCache. A positive SLO-max rate is more capacity with LMCache.
 
-Under the measures, a line says what the block was measured on, such as "At stage 4, 140 RPS offered, on 2 runs against 2 with the same load steps". Hover over it to see the run ids. In a tuning session, or any experiment whose runs used different load steps, servtuner pairs each LMCache configuration with its baseline on the load steps most of their runs share. In a tuning session that is usually the full set of steps, which the confirmation repeats also use. Runs with other steps, such as the probe and screening runs, are left out. If a configuration and its baseline share no load steps, or their runs differ in anything other than their steps (workload, SLOs, arrival process or priming), the block is not shown. An analysis from before servtuner recorded this shows no such line; analyse the experiment again to get it.
+The time changes are read at the highest stage that is valid in every paired run and where every one of them met its SLOs. Past capacity, response times grow with the backlog for as long as a stage runs, so a stage beyond it would measure the backlog, not LMCache. An SLO that could not be measured, with too few requests for its percentile, counts as missed. Runs without SLOs are read at the highest stage valid in every run, which may be past capacity. With no such stage, those changes are unavailable, and the SLO-max rate still shows.
+
+Under the measures, a line says what the block was measured on, such as "At stage 4, 140 RPS offered, the highest where every run met its SLOs, on 2 runs against 2 with the same load steps". Hover over it to see the run ids. In a tuning session, or any experiment whose runs used different load steps, servtuner pairs each LMCache configuration with its baseline on the load steps most of their runs share. In a tuning session that is usually the full set of steps, which the confirmation repeats also use. Runs with other steps, such as the probe and screening runs, are left out. If a configuration and its baseline share no load steps, or their runs differ in anything other than their steps (workload, SLOs, arrival process or priming), the block is not shown. An analysis from before servtuner recorded this shows no such line; analyse the experiment again to get it.
 
 How to read a value:
 
 - **With repeats**, when each side has two runs or more, a value comes with its 95% interval. An interval that crosses zero is no clear change.
 - **Single run**: one run on a side gives the value without an interval. Repeat both configurations to judge it.
 - **Unavailable**: hover for the reason, such as a run without a response time split, or fewer than two requests that pair.
-- **Paired by request** has an interval whenever it is available, even from single runs, as it pairs many requests. That interval is narrower than the truth under load, and leaves out how much one run differs from the next, so prefer the repeats' interval when there is one.
+- **Paired by request** has an interval whenever it is available, even from single runs, as it pairs many requests. The interval comes from 20 batches of neighbouring pairs in schedule order, so it holds when a burst slows several requests on both sides; it needs at least 40 pairs. It leaves out how much one run differs from the next, so prefer the repeats' interval when there is one.
 - **Bounds**: "at least +48 RPS" when a run with LMCache held its SLOs at every stage, and "at most −10 RPS" when a run without it did, so its own rate is only a floor. A bound shows no interval. When runs on both sides held their SLOs at every stage, the change is unavailable: add higher stages to the ladder.
 
 When the workload reuses no KV cache, a callout says **This workload reuses no KV cache**. LMCache can serve no prompt token there, so the changes are what it costs: storing every request's KV cache, and the connector's own work. Run the same pair on a workload with shared prefixes or a conversation, on the same model and GPU, to see its benefit.

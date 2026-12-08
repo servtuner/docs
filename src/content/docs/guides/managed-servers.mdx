@@ -37,6 +37,8 @@ A host server needs only the launcher URL, its token and the model:
 
 - The endpoint follows the launcher's host on port 8000 ("Same host as the launcher, port 8000"). Change it when a port proxy sits in between.
 - **Add this host**, beside the host picker, reads the machine (GPUs, CPU, memory) through the launcher with the token you pasted, saves it as a [host](#hosts) named after the launcher's address, and selects it. The token is used for that one call and kept only as the server's credential.
+- **Credentials on update.** A host server's credentials are the launcher token (`launcher_token`), the server's API key (`auth`) and LMCache's key (`kv_offload.api_key`). A `PUT /managed-targets/{id}` that leaves one out keeps it, and an explicit `null` removes it, with any Secret servtuner made for it. Leaving out `kv_offload` removes LMCache's key with it.
+- **New run reads the launcher.** **Benchmark** fills New run from `GET /managed-targets/{id}/run-target`, which adds the arguments the launcher reports the server runs with (`target.launcher.args`, secrets redacted). The run's snapshot keeps them where a pod's arguments go, so the **Config** tab checks vLLM's knobs and reads its KV connector as it does on Kubernetes. When the launcher can't be read, New run starts without them.
 
 {/* schema: openapi:ManagedTargetCreate */}
 
@@ -163,8 +165,8 @@ A vLLM server can offload its KV cache to [LMCache](/guides/targets/lmcache/), o
 }
 ```
 
-- **One container.** `lmcache server` runs as a second process in vLLM's own container. LMCache reaches vLLM's KV cache through the GPU and `/dev/shm`, and the device plugin gives a GPU to one container only. The image must hold vLLM 0.34 and LMCache 0.5.8, installed in that order. Each release publishes one: `ghcr.io/servtuner/servtuner-vllm-lmcache:<version>`, vLLM's own image with LMCache added, so it keeps vLLM's GPU kernels. Turning KV offload on in the form sets it, under the install's registry when it has one. Your own image works too. The container starts LMCache, waits for its frontend to answer, then starts vLLM. When either process ends the container ends, so the pair restarts together with an empty cache.
-- **Memory.** `memory_tier_gb` is host memory LMCache pins, in GB of 1024³ bytes. The container's memory is the server's `memory`, plus the tier, plus 2 GiB for the LMCache server. Size the node for all three.
+- **In vLLM's container** (`placement: container`, the default). `lmcache server` runs as a second process in vLLM's own container. LMCache reaches vLLM's KV cache through the GPU and `/dev/shm`, and the device plugin gives a GPU to one container only. To run it in a container of its own instead, see [LMCache in a sidecar](#lmcache-in-a-sidecar). The image must hold vLLM 0.34 and LMCache 0.5.8, installed in that order. Each release publishes one: `ghcr.io/servtuner/servtuner-vllm-lmcache:<version>`, vLLM's own image with LMCache added, so it keeps vLLM's GPU kernels. Turning KV offload on in the form sets it, under the install's registry when it has one. Your own image works too. The container starts LMCache, waits for its frontend to answer, then starts vLLM. When either process ends the container ends, so the pair restarts together with an empty cache.
+- **Memory.** `memory_tier_gb` is host memory LMCache pins, in GB of 1024³ bytes. The container's memory is the server's `memory`, plus the tier, plus 2 GiB for the LMCache server. Size the node for all three. In a sidecar, the tier and the 2 GiB are the sidecar's own memory limit, beside vLLM's `memory`.
 - **Disk.** `disk_tier_gb`, optional, puts a disk tier behind the memory tier: LMCache keeps up to that many GB of KV cache on disk and evicts the least recently used once it is 80% full. On Kubernetes it is an `emptyDir` volume on the node's disk, so it starts empty with every pod, sized a quarter larger than the tier because usage can briefly pass the cap before eviction runs. A volume past its size limit gets the pod evicted, so the node's disk must have room for it. On a host the launcher keeps it in a directory of its own (see [the launcher](/deployment/launcher/)). The form's **Disk tier (GB)** field sets it.
 - **The frontend's key.** `api_key` names a Secret in the managed namespace. LMCache's frontend listens on the pod's network for Prometheus and bench, and without a key anyone who reaches the pod could change the cache. servtuner copies the key into the runs' namespace for bench, and removes the copy when the server is torn down.
 - **Metrics.** The deploy adds a second PodMonitor endpoint that scrapes the frontend with the key. A server with `kv_offload` needs the Prometheus Operator: `tuning.monitor: scrape-annotations` is refused.
@@ -183,6 +185,47 @@ On a host:
 - **Ports.** LMCache listens on 5555 for vLLM's connector, always on the host's loopback, and on 8080 for its frontend. Set `kv_offload.port` or `kv_offload.http_port` when those are taken; both must differ from vLLM's port.
 - **Memory.** The launcher refuses a memory tier larger than the memory the host has free.
 - **What runs read.** With the key, a host server's runs name its frontend in `target.kv_offload` and read LMCache as a Kubernetes server's do. Scrape the frontend with the key in a job of its own, relabelled to `servtuner-external`, as the [LMCache guide](/guides/targets/lmcache/#collect-lmcaches-metrics) shows. Without the key, runs get vLLM's prompt tokens by source but no LMCache series or server snapshot, and a tuning session refuses the server.
+
+### LMCache in a sidecar
+
+On Kubernetes, **Where LMCache runs** chooses **In vLLM's container** or **In a sidecar** (`kv_offload.placement: sidecar`). A sidecar is a container of its own in vLLM's pod, with its own image:
+
+- **A restart of LMCache leaves vLLM running.** LMCache runs as a native sidecar, which Kubernetes restarts on its own, and vLLM starts once LMCache's `/healthcheck` answers. If LMCache restarts, vLLM serves without the offload tier meanwhile, then registers its KV cache with the new, empty server. In vLLM's container, either process ending restarts both.
+- **Its own image.** `sidecar_image` (the form's **LMCache image**, pinned to a version) defaults to `lmcache/standalone:v0.5.8`, under the install's registry when it has one.
+- **Its own memory limit.** The memory tier and LMCache's 2 GiB are the sidecar's, beside vLLM's `memory`.
+
+What it needs:
+
+- **Kubernetes DRA** (`resource.k8s.io/v1`, Kubernetes 1.34 or later). The device plugin gives a GPU to one container only, so both containers name one GPU claim, made for each pod from a ResourceClaimTemplate servtuner creates with all the server's GPUs. A sidecar needs at least one GPU.
+- **A DeviceClass for whole GPUs**: `device_class`, the form's **GPU device class**, `gpu.nvidia.com` (the NVIDIA DRA driver's) by default. The form suggests the cluster's classes that select whole GPUs the NVIDIA DRA driver publishes.
+- **Read access to DRA.** The chart's `rbac.api.readDRA` (on by default) lets the api read DeviceClasses and ResourceSlices.
+- **The same user in both containers.** Both run as uid 0 and share the pod's `/dev/shm`, which CUDA's interprocess handles need. An image or admission policy that changes either uid breaks it.
+- **LMCache-driven transfer.** Only that path works across two containers, so a deploy refuses `lmcache.supported_transfer_mode` or `lmcache.mp.mp_transfer_mode` other than `lmcache_driven`, and `lmcache.isolated_ipc` or `lmcache.mp.isolated_ipc` other than `false`. A tuning session refuses a space that tunes them.
+
+Saving a new sidecar, or a sidecar with another device class, asks the cluster:
+
+- **Refused** when the cluster serves no DRA, or has no DeviceClass of that name (the message lists the ones it has).
+- **Saved, with a warning** when the claim may not be allocated now: no node publishes whole GPUs through the NVIDIA DRA driver (a GPU pool scaled to zero, a restarting driver), the class selects none of them, servtuner can't evaluate its selectors, or the api could not read the cluster's DRA. These can change without servtuner, so they only warn, and a deploy says so again if one still holds. The page shows **Saved, with a warning**, and the response of `POST` or `PUT /managed-targets` carries them in `warnings`.
+
+When the cluster can't run a sidecar, the form disables **In a sidecar** and says why under the choice. A server already saved with a sidecar can still choose it.
+
+**Moving LMCache redeploys a running server.** Saving a change of placement on a deployed server that is not scaled to zero redeploys it at once, with the knobs it runs and the whole new spec. The form warns before you save: the pod restarts, a run against it fails, and LMCache's cache starts empty. Every other edit is only stored until the next deploy. A redeploy that is refused changes nothing.
+
+**Logs.** The server's log has a switch between vLLM's log and the **LMCache sidecar**'s (`GET /managed-targets/{id}/logs?container=lmcache`). In vLLM's container, LMCache's lines are in vLLM's log.
+
+**Boot failures.** A failed boot reads LMCache's log with vLLM's, and these are deploy defects:
+
+| Reason                     | What happened                                                                                                                                                                                                                                         |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lmcache-gpu-not-visible`  | LMCache can't see vLLM's GPU, so it can't open vLLM's KV cache                                                                                                                                                                                        |
+| `lmcache-register-timeout` | LMCache took vLLM's connection but never registered its KV cache: it can't see vLLM's GPUs or open their memory. LMCache's log says which                                                                                                             |
+| `lmcache-cuda-ipc-failed`  | LMCache can't open vLLM's CUDA interprocess events, so every store fails and nothing is cached, while requests still succeed. Readiness also looks for it once the server is up, so it shows after traffic has reached the server, not on a fresh one |
+| `gpu-claim-unallocatable`  | No node can give the pod's GPU claim: no node it may use has that many free GPUs of the class. Readiness stays `pending` with this reason, since the GPUs may come free (another pod's, or the old pod's during a rollout)                            |
+| `lmcache-unhealthy`        | LMCache's container exited, or did not answer its health check in time, and its log names no known cause                                                                                                                                              |
+
+**What runs record.** A Kubernetes server's runs state the placement in `target.kv_offload.placement`, and the target snapshot finds it from the pods (`target_info.kv_offload.placement`). The snapshot records the sidecar beside vLLM's container (`sidecar: true`), with its restarts. A restart of the sidecar during a run is [drift](/results/trust/): the stages after it are excluded, and the reason says LMCache's cache started over empty while vLLM kept running. In a comparison, the placement is a compared setting, **LMCache placement** (`kv_offload.placement`), so the same LMCache in each placement is two configurations; see [compare runs with and without it](/guides/targets/lmcache/#compare-runs-with-and-without-it).
+
+servtuner's sidecar layout has not yet run on GPUs allocated by NVIDIA's DRA driver.
 
 ## Hosts
 
@@ -203,7 +246,7 @@ A **host** records a GPU machine outside Kubernetes: its hardware and its price.
 
 ## Verify
 
-Readiness must be `ready`. The log panel shows the end of vLLM's log, including the last exit of a crashing pod.
+Readiness must be `ready`. The log panel shows the end of vLLM's log, including the last exit of a crashing pod, or of LMCache's sidecar's.
 
 ## Next steps
 

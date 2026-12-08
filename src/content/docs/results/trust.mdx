@@ -60,7 +60,7 @@ A run's burst probes (stages that test the queue sizing) show as `valid, exclude
 ## Configuration checks
 
 - **Declared against actual knobs** (Config tab): each knob in the RunSpec is `Verified` when the captured target matches it, `Mismatch` when it differs, `Unverified` when it could not be captured. A mismatch means the change was not applied, so the run is left out of experiment comparisons.
-- **Drift**: when the target's snapshot after the load differs from the one before it (another image, other arguments, a restart), the stages after the change are excluded, because they measured a different configuration. The time of the change comes from the replica and restart series; without them every stage is excluded. A container that was OOMKilled during the run is reported as a finding (`oom_restart`).
+- **Drift**: when the target's snapshot after the load differs from the one before it (another image, other arguments, a restart), the stages after the change are excluded, because they measured a different configuration. The time of the change comes from the replica and restart series; without them every stage is excluded. A container that was OOMKilled during the run is reported as a finding (`oom_restart`). When only LMCache's [sidecar](/guides/managed-servers/#lmcache-in-a-sidecar) restarted, the reason says so: vLLM kept running, LMCache's cache started over empty, and what followed measured it refilling, not a cold start.
 
 ## Next steps
 
