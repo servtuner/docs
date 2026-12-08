@@ -194,6 +194,8 @@ On Kubernetes, **Where LMCache runs** chooses **In vLLM's container** or **In a 
 - **Its own image.** `sidecar_image` (the form's **LMCache image**, pinned to a version) defaults to `lmcache/standalone:v0.5.8`, under the install's registry when it has one.
 - **Its own memory limit.** The memory tier and LMCache's 2 GiB are the sidecar's, beside vLLM's `memory`.
 
+**Which to choose.** Keep LMCache in vLLM's container unless you need what a sidecar gives: it needs nothing from the cluster beyond a GPU and is the layout servtuner has run on GPUs. Choose a sidecar when LMCache should restart without taking vLLM down, when you want LMCache's own image and version apart from vLLM's, or to measure the layout you run in production. Both measure the same LMCache, but a comparison treats them as two configurations. To switch, change **Where LMCache runs** on the server's page and save: a running server redeploys at once (see **Moving LMCache redeploys a running server** below).
+
 What it needs:
 
 - **Kubernetes DRA** (`resource.k8s.io/v1`, Kubernetes 1.34 or later). The device plugin gives a GPU to one container only, so both containers name one GPU claim, made for each pod from a ResourceClaimTemplate servtuner creates with all the server's GPUs. A sidecar needs at least one GPU.
