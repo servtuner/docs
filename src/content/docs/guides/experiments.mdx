@@ -11,7 +11,7 @@ An experiment groups runs that differ in their knobs. The comparison ranks confi
 
 ## Prerequisites
 
-- Runs with the same workload, ladder, SLOs, arrivals and target type.
+- Runs with the same workload, ladder, SLOs, arrivals and target type. New run's form starts **Arrivals** at poisson, while a RunSpec without `pacing` is constant: set `pacing` in YAML when you mix the two.
 - At least three repeats per configuration for high confidence.
 
 ## Steps
@@ -20,7 +20,7 @@ An experiment groups runs that differ in their knobs. The comparison ranks confi
 2. Apply each configuration to the target, then run its repeats. Managed Servers is the only target servtuner changes for you.
 3. Open **Experiments**, choose the experiment, pick an objective and select **Compare configurations**.
 
-<Image src={shot} alt="Experiment page comparing three concurrency caps of a mock server" />
+<Image src={shot} alt="Experiment page comparing three concurrency caps of a mock-server" />
 
 _Mock data: a mock server stands in for a real model server, so the numbers show how to read the page, not what your hardware will do. Here the mock is capped at 8, 16 and 32 requests at once._
 
@@ -51,7 +51,7 @@ servtuner reads the hardware from the Kubernetes nodes the target's pods run on 
 
 ## Line runs up without ranking
 
-Select two or more runs in the runs list, then **Compare runs**. The page aligns them by stage and knob. It does not declare a winner.
+Select two or more runs in the runs list, then **Compare N runs** (it reads Compare runs, disabled, until two are selected). The page aligns them by stage and knob. It does not declare a winner.
 
 <Image src={compareShot} alt="Compare page with three mock-server runs aligned by knob and stage" />
 

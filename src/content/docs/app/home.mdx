@@ -21,7 +21,7 @@ Three panels:
 | Panel           | Shows                                                                                                                                     | Buttons                                      |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
 | Managed Servers | Each managed server: where it runs, its model, and its state (Deployed, Not deployed, Scaled to zero or Stopped) with the time it changed | **Add on Kubernetes**, **Add a host server** |
-| Tuning          | The 3 newest tuning sessions, with their server, workload preset, runs used and status                                                    | **New session**                              |
+| Tuning          | The 3 newest tuning sessions, with their server, workload preset, current step and status                                                 | **New session**                              |
 | Recent runs     | The 5 newest runs with their status and SLO-max                                                                                           | **New run**                                  |
 
 The add buttons need the admin role and **New session** the operator role; below those roles they are disabled with the reason on hover. **New run** is shown to operators and admins. Each name opens its page; the panel titles open the full lists. A run's status reads **No usable result** instead of **Succeeded** when none of its stages could be used ([can you trust a run?](/results/trust/)).

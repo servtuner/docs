@@ -22,7 +22,7 @@ description: Schedules repeat a RunSpec on a timer and judge each run against a 
 
 - **Enabled** pauses or resumes it. To change the interval or tolerance, create a new schedule.
 - **Run now** starts a run immediately. A slot is skipped while the last run is unfinished; slots missed while the API was down are not replayed.
-- The runs table: each run's **Status**, when it **Started**, its **SLO-max RPS**, **Against baseline** and its **Verdict**, **Regressed** when SLO-max fell by more than the tolerance. **Use as baseline** makes a run the new baseline. Runs without an SLO-max, or excluded from comparison, are not judged.
+- The runs table: each run's **Status**, when it **Started**, its **SLO-max RPS**, **Against baseline** and its **Verdict**: **Regressed** when SLO-max fell by more than the tolerance, **Improved** when it rose by more, **Steady** in between. **Compare the latest run with the baseline** opens the two side by side. **Use as baseline** makes a run the new baseline. Runs without an SLO-max, or excluded from comparison, are not judged.
 - **Delete** stops it and removes its baseline and verdicts after you confirm. The runs it made are kept.
 
 See [schedule regression runs](/guides/schedules/).

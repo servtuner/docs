@@ -87,6 +87,8 @@ Memory per request in flight can grow far faster than the request body. If your 
 
 ## Verify
 
+**Check connection** on the target: Bifrost's `/v1/models` may list no models (`"data": []`) even though it routes the one you configured. The **Model served** step then warns that the server lists none rather than failing; tick **Also send one test request** to confirm that the model answers.
+
 Check that the run captured Bifrost's configuration on the **Config** tab, and that both the pre- and post-load snapshots agree.
 
 ## Next steps

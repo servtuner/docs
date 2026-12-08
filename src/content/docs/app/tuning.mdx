@@ -21,9 +21,11 @@ A tuning session searches a [managed server](/app/managed-servers/)'s flags for 
 | Fixed knobs            | Set on every configuration and never tuned                                                                            |
 | Edit as YAML           | The search space as YAML, checked when the session starts                                                             |
 | Rank by                | Once a server is chosen: what the session optimizes. Per-GPU objectives need the host's hardware, cost ones its price |
-| Max runs, Max hours    | The budget: the session stops at whichever comes first                                                                |
+| Max runs, Max hours    | The budget (default 40 runs and 8 hours): the session stops at whichever comes first                                  |
 | Stage duration, Warmup | Each ladder stage (default 90s; shorter for a quick check) and the warmup before the first stage (default 30s)        |
 | Steps                  | **Run on their own**, or **Wait for my approval** before each step                                                    |
+
+When no run of the server measured the preset yet, the form says so and offers the preset's hint: pick a **GPU class for the preset's hint** and **Use the hint** to fill in the starting ladder from the rate the preset suggests for that GPU.
 
 Earlier sessions on the same server can seed this one: their boot results and runs are reused, so it skips what they already measured. **Start session** is disabled until a managed server is chosen, and says so.
 
