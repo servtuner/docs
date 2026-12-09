@@ -8,7 +8,7 @@ editUrl: false
 
 target/snapshot-pre.json and target/snapshot-post.json: the target workload and each upstream, read-only, before and after the load. The two files share this schema and differ in phase.
 
-Schema file: `schema/json/bundle/target-snapshot.schema.json`. Generated from servtuner commit `bb23856f3e84`.
+Schema file: `schema/json/bundle/target-snapshot.schema.json`. Generated from servtuner commit `a8b3d8b8dc22`.
 
 ## Top level
 
@@ -191,18 +191,18 @@ What an LMCache server reports from its HTTP frontend (/version, /config, /confi
 
 Hardware the results are scoped to. Requires the accelerator (or none) and the node instance type or the CPU model; fields that cannot be read are omitted.
 
-| Field                 | Type                 | Required | Description                                              |
-| --------------------- | -------------------- | -------- | -------------------------------------------------------- |
-| `hardware_profile_id` | `string`             | No       | Hash of the other fields.                                |
-| `accelerator`         | `string`             | Yes      | GPU model, or none when the workload has no accelerator. |
-| `gpu_count_per_pod`   | `integer`            | No       | ≥ 0                                                      |
-| `gpu_memory_bytes`    | `integer`            | No       | ≥ 0                                                      |
-| `gpu_interconnect`    | `"nvlink"`, `"pcie"` | No       |                                                          |
-| `driver_version`      | `string`             | No       |                                                          |
-| `cuda_version`        | `string`             | No       |                                                          |
-| `node_instance_type`  | `string`             | No       | The cloud instance type, or local.                       |
-| `cpu_model`           | `string`             | No       |                                                          |
-| `cpu_cores`           | `integer`            | No       | ≥ 0                                                      |
+| Field                 | Type                 | Required | Description                                                                                                                      |
+| --------------------- | -------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `hardware_profile_id` | `string`             | No       | Hash of the other fields.                                                                                                        |
+| `accelerator`         | `string`             | Yes      | GPU model; none when the workload has no accelerator, unknown when it claims a device (DRA) on a node without a GPU model label. |
+| `gpu_count_per_pod`   | `integer`            | No       | ≥ 0                                                                                                                              |
+| `gpu_memory_bytes`    | `integer`            | No       | ≥ 0                                                                                                                              |
+| `gpu_interconnect`    | `"nvlink"`, `"pcie"` | No       |                                                                                                                                  |
+| `driver_version`      | `string`             | No       |                                                                                                                                  |
+| `cuda_version`        | `string`             | No       |                                                                                                                                  |
+| `node_instance_type`  | `string`             | No       | The cloud instance type, or local.                                                                                               |
+| `cpu_model`           | `string`             | No       |                                                                                                                                  |
+| `cpu_cores`           | `integer`            | No       | ≥ 0                                                                                                                              |
 
 Exactly which fields are allowed together is restricted further by the schema.
 

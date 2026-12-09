@@ -8,7 +8,7 @@ editUrl: false
 
 Every serve flag of one model server (vLLM or SGLang) that is a knob (one value, not one servtuner sets itself), with its description, type, default and limits taken from the server's own source at the pinned version. servtuner knobs \[--server sglang\] prints it from the catalogs it embeds; the api serves it at GET /knobs\[?server=sglang\].
 
-Schema file: `schema/json/knob-catalog.schema.json`. Generated from servtuner commit `bb23856f3e84`.
+Schema file: `schema/json/knob-catalog.schema.json`. Generated from servtuner commit `a8b3d8b8dc22`.
 
 ## Top level
 

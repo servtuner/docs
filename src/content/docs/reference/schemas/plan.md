@@ -8,7 +8,7 @@ editUrl: false
 
 plan.json: what to deploy for the requested traffic, one tier per capacity model, each value a node of the derivation graph, with the checks the overrides caused.
 
-Schema file: `schema/json/plan.schema.json`. Generated from servtuner commit `bb23856f3e84`.
+Schema file: `schema/json/plan.schema.json`. Generated from servtuner commit `a8b3d8b8dc22`.
 
 ## Top level
 

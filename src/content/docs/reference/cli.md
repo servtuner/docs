@@ -8,7 +8,7 @@ editUrl: false
 
 `servtuner` is one Go binary. It runs as a Kubernetes Job or as a local process with the same command line.
 
-Generated from servtuner commit `bb23856f3e84`.
+Generated from servtuner commit `a8b3d8b8dc22`.
 
 ## Exit codes
 
@@ -74,7 +74,7 @@ Flags:
 Compare analysed runs: configurations, objectives with intervals, the winner and the Pareto set.
 
 ```text wrap
-The experiment comparison. Runs with identical declared knobs are repeats of one configuration. Every objective is estimated per configuration, with a Student t interval across repeats or a bootstrap over the pooled request records, and a configuration wins only when its interval clears the runner-up's (with single samples, by more than twice the 5% noise floor). Runs that measured different workloads, ladders or SLOs are not comparable and nothing wins. The bundles must have been analysed. --objective defaults to slo_rps_per_gpu for vllm, slo_rps_per_core for routers and slo_max_rps otherwise. Writes comparison.json to --out, or to standard output. Exits 0 on success, 2 for a bad argument or an invalid document, and 1 when the comparison cannot be computed.
+The experiment comparison. Runs with identical declared knobs are repeats of one configuration. Every objective is estimated per configuration, with a Student t interval across repeats or a bootstrap over the pooled request records, and a configuration wins only when its interval clears the runner-up's (with single samples, by more than twice the 5% noise floor). Runs that measured different workloads, ladders or SLOs are not comparable and nothing wins, except that a tuning session's runs, whose ladders differ by design, are ranked on its full-ladder runs. The bundles must have been analysed. --objective defaults to slo_rps_per_gpu for vllm, slo_rps_per_core for routers and slo_max_rps otherwise. Writes comparison.json to --out, or to standard output. Exits 0 on success, 2 for a bad argument or an invalid document, and 1 when the comparison cannot be computed.
 
 Usage:
   servtuner compare --bundles <bundle>,<bundle>... [--objective NAME] [flags]

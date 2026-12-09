@@ -8,7 +8,7 @@ editUrl: false
 
 pricing/token.json: where the run's copy of the pricing datasheet (pricing/datasheet.json, stored byte for byte) came from. The datasheet itself is not committed anywhere: its terms are not reviewed.
 
-Schema file: `schema/json/bundle/token-pricing.schema.json`. Generated from servtuner commit `bb23856f3e84`.
+Schema file: `schema/json/bundle/token-pricing.schema.json`. Generated from servtuner commit `a8b3d8b8dc22`.
 
 ## Top level
 

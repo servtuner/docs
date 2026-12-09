@@ -8,7 +8,7 @@ editUrl: false
 
 analysis.json: data quality gate, per-stage client aggregates and the capacity model. Recomputable from the raw files by servtuner analyze.
 
-Schema file: `schema/json/bundle/analysis.schema.json`. Generated from servtuner commit `bb23856f3e84`.
+Schema file: `schema/json/bundle/analysis.schema.json`. Generated from servtuner commit `a8b3d8b8dc22`.
 
 ## Top level
 
@@ -20,6 +20,7 @@ Schema file: `schema/json/bundle/analysis.schema.json`. Generated from servtuner
 | `hardware_source`      | `"captured"`, `"declared"`                                             | No       | Where hardware\_profile came from: captured from the Kubernetes nodes the target runs on, or declared in the RunSpec.                                                                                               |
 | `quality`              | [runQuality](/reference/schemas/analysis/#runquality)                  | Yes      |                                                                                                                                                                                                                     |
 | `stages`               | array of [stageAggregate](/reference/schemas/analysis/#stageaggregate) | Yes      |                                                                                                                                                                                                                     |
+| `error_rate_bound`     | `number`                                                               | No       | The share of failed requests a stage may have before the analysis treats the failures as the problem (rule X2): the RunSpec's max\_error\_rate SLO, else 1%. ≥ 0; ≤ 1                                               |
 | `prompt_token_sources` | [promptTokenSources](/reference/schemas/analysis/#prompttokensources)  | No       | Where the run's prompt tokens came from, over every stage that has its own prompt\_token\_sources.                                                                                                                  |
 | `kv_cache_fit`         | [kvCacheFit](/reference/schemas/analysis/#kvcachefit)                  | No       | For a workload that reuses KV cache (shared prefixes or conversations).                                                                                                                                             |
 | `capacity`             | [capacityModel](/reference/schemas/analysis/#capacitymodel)            | Yes      |                                                                                                                                                                                                                     |
@@ -32,9 +33,9 @@ Type: `"good"`, `"degraded"`, `"unusable"`
 
 ### qualityIssueCode
 
-The data quality checks. cache\_not\_steady: a shared-prefix run, or a conversation run recorded with the staggered layout and at least as many concurrent conversations as turns, whose first usable stage hit the prefix cache far less than the later ones, so the cache was still filling and the stages measured different caches; the run is excluded from comparisons.
+The data quality checks. cache\_not\_steady: a shared-prefix run, or a conversation run recorded with the staggered layout and at least as many concurrent conversations as turns, whose first usable stage hit the prefix cache far less than the later ones, so the cache was still filling and the stages measured different caches; the run is excluded from comparisons. no\_successful\_requests: every request of the stage failed, so it measured nothing and is excluded.
 
-Type: `"achieved_rps_low"`, `"send_lag_high"`, `"client_bound"`, `"target_saturated"`, `"target_stalled"`, `"low_resolution"`, `"config_drift"`, `"knob_mismatch"`, `"insufficient_samples"`, `"catalog_missing"`, `"series_gaps"`, `"knob_unverified"`, `"oom_restart"`, `"burst_stage"`, `"stream_batched"`, `"cache_not_steady"`
+Type: `"achieved_rps_low"`, `"send_lag_high"`, `"client_bound"`, `"target_saturated"`, `"target_stalled"`, `"low_resolution"`, `"config_drift"`, `"knob_mismatch"`, `"insufficient_samples"`, `"catalog_missing"`, `"series_gaps"`, `"knob_unverified"`, `"oom_restart"`, `"burst_stage"`, `"stream_batched"`, `"cache_not_steady"`, `"no_successful_requests"`
 
 ### qualityIssue
 
@@ -108,10 +109,11 @@ Percentiles with bootstrap confidence intervals; the value of each is in seconds
 
 ### errorClassCount
 
-| Field         | Type      | Required | Description |
-| ------------- | --------- | -------- | ----------- |
-| `error_class` | `string`  | Yes      |             |
-| `count`       | `integer` | Yes      | ≥ 0         |
+| Field         | Type      | Required | Description                                                                                                             |
+| ------------- | --------- | -------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `error_class` | `string`  | Yes      |                                                                                                                         |
+| `count`       | `integer` | Yes      | ≥ 0                                                                                                                     |
+| `sample`      | `string`  | No       | One server message of this class, from the stage's first request that carried one (the request record's error\_detail). |
 
 ### sloResult
 
