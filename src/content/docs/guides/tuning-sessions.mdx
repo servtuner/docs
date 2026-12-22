@@ -120,7 +120,7 @@ The session also compares all of its runs, as an [experiment comparison](/guides
 
 A session starts the server with its knobs as flags. An operator's session can set the knobs that change how fast the server runs: any number, the settings servtuner knows by name (such as `vllm.kv_cache_dtype`, `vllm.enforce_eager` or `sglang.schedule_policy`), `kv_offload` and LMCache's. Every starting space needs only these. An operator can also approve the steps of a session an admin started.
 
-Any other flag, speculative decoding among them, is part of configuring the server, which is an admin's. The session is refused, or ends at the step that would set it, and names the knobs; an admin can start it, or put the flag in the server's **Base flags**.
+Any other flag, a speculative method or model among them, is part of configuring the server, which is an admin's. The session is refused, or ends at the step that would set it, and names the knobs; an admin can start it, or put the flag in the server's **Base flags**.
 
 ## Verify
 
