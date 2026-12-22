@@ -66,7 +66,9 @@ p95 needs 200 requests and p99 needs 1,000. At 5 RPS, a p99 stage therefore need
 
 ### 4. Add SLOs and metrics
 
-Set any of `ttft_p95`, `itl_p95`, `e2e_p95` and `max_error_rate`. Add `prometheus` to explain results and size resources. Catalogs follow the target type. Optional ones such as `dcgm` are collected only when found.
+Set any of `ttft_p95`, `itl_p95`, `e2e_p95` and `max_error_rate`. Beside a latency SLO, `max_error_rate` is 0.01 (1%) unless you set it. Add `prometheus` to explain results and size resources. Catalogs follow the target type. Optional ones such as `dcgm` are collected only when found.
+
+If the RunSpec names a Secret and you are not an admin, see [who may use a Secret](/deployment/secrets/#who-may-use-a-secret).
 
 ### 5. Group runs
 

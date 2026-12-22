@@ -10,7 +10,7 @@ A model server (vLLM or SGLang) is planned as **one server**: servtuner deploys 
 ## Prerequisites
 
 - One or more analyzed runs with `capacity_model.json` and the percentiles your SLOs need.
-- For a router or API, a known ready replica count in each run, which comes from a Kubernetes snapshot. Without it, the plan is blocked. A model server outside Kubernetes counts as one server; one in Kubernetes needs its replica count too.
+- For a router or API, a known ready replica count in each run, which comes from a Kubernetes snapshot. Without it, the plan is blocked: run it again with `target.workload` naming its pods. A model server outside Kubernetes counts as one server; one in Kubernetes needs its replica count too.
 
 ## Steps
 
