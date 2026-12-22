@@ -11,19 +11,21 @@ A tuning session searches a [managed server](/app/managed-servers/)'s flags for 
 
 ## New session
 
-| Field                  | Meaning                                                                                                                           |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Managed server         | The server to tune; **Add one on a host** links to the form                                                                       |
-| Workload preset        | The request mix the flags are tuned for                                                                                           |
-| TTFT, ITL, E2E p95     | The SLOs the session holds                                                                                                        |
-| Start from             | A starting search space, for example "One GPU near its memory limit". **Show what it tunes** lists its knobs                      |
-| Tuned knobs            | What the session varies, stage by stage: chips you can remove, or **Add a knob** with its range                                   |
-| Fixed knobs            | Set on every configuration and never tuned. An operator sets [performance knobs](/guides/tuning-sessions/#who-may-tune-what) only |
-| Edit as YAML           | The search space as YAML, checked when the session starts                                                                         |
-| Rank by                | Once a server is chosen: what the session optimizes. Per-GPU objectives need the host's hardware, cost ones its price             |
-| Max runs, Max hours    | The budget (default 40 runs and 8 hours): the session stops at whichever comes first                                              |
-| Stage duration, Warmup | Each ladder stage (default 90s; shorter for a quick check) and the warmup before the first stage (default 30s)                    |
-| Steps                  | **Run on their own**, or **Wait for my approval** before each step                                                                |
+| Field                  | Meaning                                                                                                               |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Managed server         | The server to tune; **Add one on a host** links to the form                                                           |
+| Workload preset        | The request mix the flags are tuned for                                                                               |
+| TTFT, ITL, E2E p95     | The SLOs the session holds                                                                                            |
+| Start from             | A starting search space, for example "One GPU near its memory limit". **Show what it tunes** lists its knobs          |
+| Tuned knobs            | What the session varies, stage by stage: chips you can remove, or **Add a knob** with its range                       |
+| Fixed knobs            | Set on every configuration and never tuned                                                                            |
+| Edit as YAML           | The search space as YAML, checked when the session starts                                                             |
+| Rank by                | Once a server is chosen: what the session optimizes. Per-GPU objectives need the host's hardware, cost ones its price |
+| Max runs, Max hours    | The budget (default 40 runs and 8 hours): the session stops at whichever comes first                                  |
+| Stage duration, Warmup | Each ladder stage (default 90s; shorter for a quick check) and the warmup before the first stage (default 30s)        |
+| Steps                  | **Run on their own**, or **Wait for my approval** before each step                                                    |
+
+An operator's session, tuned or fixed, sets [performance knobs](/guides/tuning-sessions/#who-may-tune-what) only.
 
 When no run of the server measured the preset yet, the form says so and offers the preset's hint: pick a **GPU class for the preset's hint** and **Use the hint** to fill in the starting ladder from the rate the preset suggests for that GPU.
 
