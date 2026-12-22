@@ -65,6 +65,8 @@ A RunSpec's `slos` are p95 targets plus an error budget:
 | `itl_p95`        | the stage's p95 ITL is at or below it                     |
 | `max_error_rate` | failed requests ÷ requests is at or below it (0.01 is 1%) |
 
+The latency percentiles leave failed requests out, so failures need a bound of their own. When a RunSpec sets a latency SLO and no `max_error_rate`, servtuner uses 1%: a stage with more failures misses its SLOs. The planner does the same.
+
 A latency SLO whose p95 has too few samples has no observed value and counts as not met: servtuner never claims an SLO holds without the evidence. Goodput judges each request against the same thresholds. Choose SLOs from what your users need, not from what a first run shows; [set SLOs and find capacity](/guides/slos-and-capacity/) builds a ladder around them.
 
 ## Server catalogs

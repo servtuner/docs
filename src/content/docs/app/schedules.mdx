@@ -16,13 +16,14 @@ description: Schedules repeat a RunSpec on a timer and judge each run against a 
 | Baseline run         | Later runs are judged against its SLO-max. Only runs with an SLO-max are listed; empty means the schedule's first run with one                                                                           |
 | Regression tolerance | A drop in SLO-max beyond this is a regression (default 10%)                                                                                                                                              |
 
-**Schedule this spec** on a run's page opens this form with that run.
+**Schedule this spec** on a run's page opens this form with that run. The schedule leaves the run's experiment, so its runs don't put that comparison out of date; add `experiment` to the spec if you want them there.
 
 ## A schedule's page
 
 - **Enabled** pauses or resumes it. To change the interval or tolerance, create a new schedule.
 - **Run now** starts a run immediately. A slot is skipped while the last run is unfinished; slots missed while the API was down are not replayed.
 - The runs table: each run's **Status**, when it **Started**, its **SLO-max RPS**, **Against baseline** and its **Verdict**: **Regressed** when SLO-max fell by more than the tolerance, **Improved** when it rose by more, **Steady** in between. **Compare the latest run with the baseline** opens the two side by side. **Use as baseline** makes a run the new baseline. Runs without an SLO-max, or excluded from comparison, are not judged.
+- **Rights**: a run it starts has its author's role, whoever chose **Run now**. When its author may no longer use a [Secret](/deployment/secrets/#who-may-use-a-secret) it names, it starts nothing and says why.
 - **Delete** stops it and removes its baseline and verdicts after you confirm. The runs it made are kept.
 
 See [schedule regression runs](/guides/schedules/).

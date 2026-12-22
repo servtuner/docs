@@ -12,7 +12,7 @@ SLO-max is the highest measured rate, not limited by the client, at which every 
 
 ## Steps
 
-1. **Set SLOs.** Use `ttft_p95` for responsiveness, `itl_p95` for stream smoothness, `e2e_p95` for total time and `max_error_rate` for failures.
+1. **Set SLOs.** Use `ttft_p95` for responsiveness, `itl_p95` for stream smoothness, `e2e_p95` for total time and `max_error_rate` for failures (1% when you leave it out).
 2. **Probe.** Double the rate from low to high with short stages. Find the first stage that fails.
 3. **Refine.** Place five or more stages around that point, long enough for your percentiles.
 4. **Repeat.** Run the final ladder at least three times before you trust a small difference.
@@ -49,14 +49,14 @@ slos: { ttft_p95: 500ms, e2e_p95: 2s, max_error_rate: 0.01 }
 
 ## Read the answer
 
-| You see                      | It means                                                                         |
-| ---------------------------- | -------------------------------------------------------------------------------- |
-| A failed stage above SLO-max | The limit is bracketed. servtuner may interpolate and says so                    |
-| No failed stage              | SLO-max is a lower bound. Extend the ladder upward                               |
-| No SLO-max                   | No stage could show that every SLO holds. Lower the rates or lengthen the stages |
-| A knee below SLO-max         | Headroom disappears before the SLO does                                          |
-| `target_saturated`           | The target fell behind. The stage counts as failing                              |
-| `client_bound`               | bench was the limit. The stage says nothing about the target                     |
+| You see                      | It means                                                                                                                                 |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| A failed stage above SLO-max | The limit is bracketed. servtuner may interpolate and says so                                                                            |
+| No failed stage              | SLO-max is a lower bound. Extend the ladder upward                                                                                       |
+| No SLO-max                   | No stage could show that every SLO holds: too slow, too many failed requests, or too few samples. Lower the rates or lengthen the stages |
+| A knee below SLO-max         | Headroom disappears before the SLO does                                                                                                  |
+| `target_saturated`           | The target fell behind. The stage counts as failing                                                                                      |
+| `client_bound`               | bench was the limit. The stage says nothing about the target                                                                             |
 
 servtuner also divides SLO-max by ready replicas and GPUs when a Kubernetes snapshot supplies them. A model server outside Kubernetes counts as one server, so its SLO-max is that server's.
 
