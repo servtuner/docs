@@ -8,7 +8,7 @@ editUrl: false
 
 One status event POSTed by bench to /runs/{id}/events. The Job or process exit status stays the final authority.
 
-Schema file: `schema/json/events.schema.json`. Generated from servtuner commit `650a50aaa763`.
+Schema file: `schema/json/events.schema.json`. Generated from servtuner commit `83fe2c8e9cb6`.
 
 ## Top level
 

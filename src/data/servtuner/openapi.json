@@ -1629,7 +1629,7 @@
             "title": "Pareto Configuration Ids"
           },
           "rankings": {
-            "description": "One ranking per objective that could be computed for every configuration.",
+            "description": "One ranking per objective where every configuration has a value, or a ceiling on it: a configuration whose every run missed its SLOs at the lowest stage it could judge has no SLO-max, but it lies below that stage's load. Such a configuration is not in the order, and another wins only when it lies above the ceiling; the reason says so.",
             "items": {
               "$ref": "#/components/schemas/ObjectiveRanking"
             },
@@ -10994,6 +10994,16 @@
             "title": "Target Type",
             "type": "string"
           },
+          "waits_for": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WaitsFor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "workload_preset": {
             "anyOf": [
               {
@@ -11279,6 +11289,16 @@
           "target_type": {
             "title": "Target Type",
             "type": "string"
+          },
+          "waits_for": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WaitsFor"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "workload_preset": {
             "anyOf": [
@@ -13160,7 +13180,7 @@
             "type": "object"
           },
           "stage_duration": {
-            "default": "90s",
+            "default": "100s",
             "pattern": "^([0-9]+(\\.[0-9]+)?(ns|us|ms|s|m|h))+$",
             "title": "Stage Duration",
             "type": "string"
@@ -17359,6 +17379,22 @@
         },
         "required": ["version", "commit"],
         "title": "VersionResource",
+        "type": "object"
+      },
+      "WaitsFor": {
+        "description": "The run ahead on the same server (run_queue.py).",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": ["id", "name"],
+        "title": "WaitsFor",
         "type": "object"
       },
       "Warning": {
