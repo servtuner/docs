@@ -54,6 +54,7 @@ Schedule a RunSpec to catch regressions in SLO-max.
 - With no baseline, the first successful run with an SLO-max becomes one.
 - A slot is skipped while the schedule's last run is unfinished.
 - Slots missed while the API was down are not replayed.
+- A run waits while another run sends load to the same server, so it can start later than its slot.
 - Runs without an SLO-max, or excluded from comparison, are not judged.
 - Deleting a schedule keeps its runs.
 - Its runs have its author's role: one that names a [Secret](/deployment/secrets/#who-may-use-a-secret) its author may not use starts nothing.

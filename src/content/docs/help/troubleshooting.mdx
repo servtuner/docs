@@ -5,15 +5,15 @@ description: Diagnose invalid specs, failed runs, missing metrics and surprising
 
 ## Validation and launch
 
-| Symptom                       | Likely cause                                             | Do this                                                                         |
-| ----------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `servtuner validate` exits 2  | Schema or transport error                                | Fix every listed problem                                                        |
-| Stage warnings                | The stage is short for the scrape interval or percentile | Lengthen it, or speed up the target scrape                                      |
-| Secret unavailable            | The run cannot read a named Secret                       | Put it in the runs namespace, or use `subprocess.secrets` or `--secrets-dir`    |
-| Helm says CNPG is unavailable | The operator's API is not in the cluster                 | Install it, or use external Postgres                                            |
-| Job never starts              | Anti-affinity, resources or an image problem             | Read the run's error and Job events. On one node, use `preferred` anti-affinity |
-| Exit 3                        | Target unreachable                                       | Run a connection check from the same environment                                |
-| Exit 4                        | Bundle could not be written                              | Check space, permissions and store credentials                                  |
+| Symptom                       | Likely cause                                             | Do this                                                                                                    |
+| ----------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `servtuner validate` exits 2  | Schema or transport error                                | Fix every listed problem                                                                                   |
+| Stage warnings                | The stage is short for the scrape interval or percentile | Lengthen it, or speed up the target scrape                                                                 |
+| Secret unavailable            | The run cannot read a named Secret                       | Put it in the runs namespace, or use `subprocess.secrets` or `--secrets-dir`                               |
+| Helm says CNPG is unavailable | The operator's API is not in the cluster                 | Install it, or use external Postgres                                                                       |
+| Job never starts              | Anti-affinity, resources or an image problem             | Read the run's error and Job events. On one node, use `preferred` anti-affinity                            |
+| Exit 3                        | Target unreachable                                       | Run a connection check from the same environment. A run also ends this way when nothing answers its warmup |
+| Exit 4                        | Bundle could not be written                              | Check space, permissions and store credentials                                                             |
 
 ## Quality and capacity
 

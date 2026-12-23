@@ -72,6 +72,8 @@ SGLang serves TLS (`--ssl-certfile`, `--ssl-keyfile`) but never asks for a clien
 | S3   | Requests waiting while running sits at `--max-running-requests` and the KV pool has room                                               | A new cap: double the current one, at most C_kv. Silent when that is not above the current cap |
 | S4   | A shared-prefix workload with low prefix reuse under a policy other than `lpm`, or any shared-prefix workload with the radix cache off | Try `--schedule-policy lpm`, or drop `--disable-radix-cache`                                   |
 
+S3 also reads an overloaded stage, one excluded only because the target fell behind, when no other stage shows the limit. That advice has low confidence, since compute may be the limit too.
+
 C_kv is the number of requests the KV pool would hold at 90% usage, from the peak running requests and peak KV usage in the stage where S3 fired. S1 and S2 give a direction only.
 
 A [tuning session](/guides/tuning-sessions/) follows S1 to S3:

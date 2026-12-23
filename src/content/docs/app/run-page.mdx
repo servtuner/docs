@@ -19,9 +19,15 @@ The run's name, the model, and its status badge. **No usable result** replaces *
 
 A follow-up run that tests a change shows **Awaiting config change** until an operator or admin confirms the change was applied ([follow-ups](/guides/follow-ups/)).
 
+## While it waits
+
+Runs that send load to one server take turns, since each would measure the other's load. A run stays **Pending** until the runs ahead of it on the same host and port have ended, and its page names the one it waits for. This holds however the run was started: from New run, a clone, a schedule, a follow-up or the API. Runs of different models behind one gateway take turns too. servtuner tells servers apart by the address in the RunSpec, so runs that name one server by its IP address and by its DNS name don't wait for each other. A run is checked again when its turn comes: one whose author may no longer use a [Secret](/deployment/secrets/#who-may-use-a-secret) it names fails with that reason. **Cancel run** takes a waiting run out of the queue.
+
 ## While it runs
 
 The page polls and shows its current step. The **Bench log** panel tails what bench writes, live: **Last 200 lines** or **Last 1000 lines**, and **Refresh** to read it again now. When the run ends, its log stays in the bundle as `bench.log` (Files tab).
+
+When the target answers none of the warmup's requests (at least 10), the run stops there and fails with the reason, instead of sending the whole ladder. That includes a server that is still loading and answers only errors: wait until it is ready, or lengthen the warmup.
 
 ## Tabs
 
@@ -46,4 +52,4 @@ Each recommendation names the knob or resource, the change, the rule that found 
 
 ## Reading it
 
-Start at Overview: is the SLO-max bracketed ("stage 3 missed TTFT p95"), a lower bound ("was the heaviest stage: a heavier one would find the limit") or missing? Are the stages `valid`? Then open the tab for your question. [Make decisions with results](/results/decisions/) walks through it.
+Start at Overview: is the SLO-max bracketed ("stage 3 missed TTFT p95"), a lower bound ("was the heaviest stage: a heavier one would find the limit") or missing? A run that sets no SLO says so: it has no SLO-max to find. Are the stages `valid`? Then open the tab for your question. [Make decisions with results](/results/decisions/) walks through it.

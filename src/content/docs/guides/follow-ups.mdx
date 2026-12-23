@@ -13,9 +13,9 @@ A recommendation from one run is a hypothesis. A follow-up run tests it.
 ## Steps
 
 1. Open **Recommendations** and select **Confirm with an experiment** on a knob recommendation. Choose the experiment (the run's own by default) and the **Repeats** (3 by default, enough for an interval).
-2. servtuner creates that many runs, identical except for the knob, in `awaiting_config`. They do not launch yet.
+2. servtuner creates that many runs (`<run>-followup-1`, `-2`, …), identical except for the knob, in `awaiting_config`. They do not launch yet.
 3. Apply the suggested patch to your target, and wait until the target is ready.
-4. Select **I've applied it** on each run's page. servtuner launches that run.
+4. Select **I've applied it**. servtuner runs the repeats one after another, so they don't measure each other's load. If you closed the dialog, the same button is on each run's page.
 
 The API calls are [`POST /runs/{run_id}/followup` and `POST /runs/{run_id}/confirm-applied`](/reference/api/runs/).
 
