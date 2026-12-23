@@ -22,7 +22,7 @@ A tuning session searches a [managed server](/app/managed-servers/)'s flags for 
 | Edit as YAML           | The search space as YAML, checked when the session starts                                                             |
 | Rank by                | Once a server is chosen: what the session optimizes. Per-GPU objectives need the host's hardware, cost ones its price |
 | Max runs, Max hours    | The budget (default 40 runs and 8 hours): the session stops at whichever comes first                                  |
-| Stage duration, Warmup | Each ladder stage (default 90s; shorter for a quick check) and the warmup before the first stage (default 30s)        |
+| Stage duration, Warmup | Each ladder stage (default 100s; shorter for a quick check) and the warmup before the first stage (default 30s)       |
 | Steps                  | **Run on their own**, or **Wait for my approval** before each step                                                    |
 
 An operator's session, tuned or fixed, sets [performance knobs](/guides/tuning-sessions/#who-may-tune-what) only.
@@ -37,11 +37,11 @@ Earlier sessions on the same server can seed this one: their boot results and ru
 
 ## A session's page
 
-The heading has its name, status and workload preset. The line under it names the server, the runs used of the budget, when it started and **Its experiment** (the runs it made). While it runs, it says what it is doing ("Choosing the next configuration", deploying, a run).
+The heading has its name, status and workload preset. The line under it names the server, the runs used of the budget, when it started and **Its experiment** (the runs it made). While it runs, it says what it is doing ("Choosing the next configuration", deploying, a run). It deploys only while no one else's run uses the server, and names the run it waits for.
 
 - **Run this step** appears while it is **Awaiting approval** (with **Wait for my approval**). A viewer sees it disabled.
 - **Cancel session**, after you confirm: servtuner stops its current step and frees the server. Finished steps and their runs are kept, and it gives no recommendation.
-- **Steps**: each configuration tried, its knobs, **Why** it was tried (a probe, an A/B against the leader, an advisor rule), and the **Result**: whether it booted and how much KV cache it got, or the runs it took. A configuration that did not boot says why, with what to fix.
+- **Steps**: each configuration tried, its knobs, **Why** it was tried (a probe, an A/B against the leader, an advisor rule), and the **Result**: whether it booted and how much KV cache it got, or the runs it took. A configuration that did not boot says why, with what to fix. One that booted but whose run failed twice is **Ruled out**, with the reason.
 
 ## The result card
 

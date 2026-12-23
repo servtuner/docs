@@ -42,6 +42,8 @@ One run per configuration can't tell you: SLO-max has no interval from a single 
 
 With a single run per configuration, a configuration wins only by more than 10% (twice the noise floor).
 
+A configuration that misses its SLOs from its lowest stage up, in every run, has no SLO-max, but it is known to be below that stage's rate. So another configuration can win over it on SLO-max RPS, RPS per replica or RPS per GPU.
+
 The **Pareto** column marks configurations that no other beats on both the objective and p95 TTFT. When the winner is slow to first token, a Pareto alternative may suit an interactive workload better. **Compare runs** (select runs in the list) lines runs up by stage and knob without ranking them: use it to look, not to decide.
 
 ## 5. How many replicas do I need?

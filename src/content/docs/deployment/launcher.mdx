@@ -65,7 +65,7 @@ sudo install -m 0644 servtuner-launcher-system.service /etc/systemd/system/servt
 sudo systemctl daemon-reload && sudo systemctl enable --now servtuner-launcher
 ```
 
-For vLLM's API key, put it in `/etc/servtuner/vllm-api-key` (mode 0600) and uncomment the unit's second `LoadCredential=` line. vLLM's own log is `/var/lib/servtuner-launcher/vllm.log`.
+For vLLM's API key, put it in `/etc/servtuner/vllm-api-key` (mode 0600) and uncomment the unit's second `LoadCredential=` line. vLLM's own log is `/var/lib/servtuner-launcher/server.log`.
 
   </TabItem>
   <TabItem label="User service">
