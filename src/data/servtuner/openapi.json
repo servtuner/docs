@@ -260,6 +260,20 @@
           "capacity": {
             "$ref": "#/components/schemas/CapacityModel"
           },
+          "error_rate_bound": {
+            "anyOf": [
+              {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The share of failed requests a stage may have before the analysis treats the failures as the problem (rule X2): the RunSpec's max_error_rate SLO, else 1%.",
+            "title": "Error Rate Bound"
+          },
           "hardware_profile": {
             "anyOf": [
               {
@@ -2935,6 +2949,19 @@
             "minLength": 1,
             "title": "Error Class",
             "type": "string"
+          },
+          "sample": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "One server message of this class, from the stage's first request that carried one (the request record's error_detail).",
+            "title": "Sample"
           }
         },
         "required": ["error_class", "count"],
@@ -3165,7 +3192,8 @@
             "type": "string"
           },
           "name": {
-            "pattern": "^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$",
+            "maxLength": 253,
+            "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$",
             "title": "Name",
             "type": "string"
           }
@@ -3828,7 +3856,7 @@
           },
           "name": {
             "maxLength": 253,
-            "minLength": 1,
+            "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$",
             "title": "Name",
             "type": "string"
           },
@@ -4232,7 +4260,7 @@
         "additionalProperties": false,
         "properties": {
           "accelerator": {
-            "description": "GPU model, or none when the workload has no accelerator.",
+            "description": "GPU model; none when the workload has no accelerator, unknown when it claims a device (DRA) on a node without a GPU model label.",
             "minLength": 1,
             "title": "Accelerator",
             "type": "string"
@@ -4347,7 +4375,7 @@
         "additionalProperties": false,
         "properties": {
           "accelerator": {
-            "description": "GPU model, or none when the workload has no accelerator.",
+            "description": "GPU model; none when the workload has no accelerator, unknown when it claims a device (DRA) on a node without a GPU model label.",
             "minLength": 1,
             "title": "Accelerator",
             "type": "string"
@@ -5674,6 +5702,19 @@
             "minItems": 1,
             "title": "Run Ids",
             "type": "array"
+          },
+          "unranked_reason": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the configuration is listed but not ranked: in a tuning session's experiment, only the configurations the session confirmed on its full ladder are ranked, and one with only probe or screening runs is not. Absent for a ranked configuration.",
+            "title": "Unranked Reason"
           }
         },
         "required": ["id", "knobs", "run_ids", "objectives", "is_pareto"],
@@ -6138,7 +6179,7 @@
                 "type": "null"
               }
             ],
-            "description": "The configuration's runs the change was measured on: those on the ladder (offered rate at each stage) that the most runs of the pair share, ties going to the ladder run latest. The configuration's runs on other ladders are left out. Absent in comparisons from before analyzer 1.40.0, as are baseline_run_ids, reference_stage_index and offered_rps.",
+            "description": "The configuration's runs the change was measured on: those on the ladder (offered rate at each stage) that the most runs of the pair share, ties going to the ladder run latest. The configuration's runs on other ladders are left out. In a tuning session's experiment these may include runs the ranking leaves out (excluded_runs), such as screening runs paired with a baseline the session only screened. Absent in comparisons from before analyzer 1.40.0, as are baseline_run_ids, reference_stage_index and offered_rps.",
             "title": "Run Ids"
           },
           "slo_max_rps": {
@@ -6888,7 +6929,7 @@
         "type": "string"
       },
       "LogContainer": {
-        "description": "Whose log GET /managed-targets/{id}/logs reads: vLLM's (or the host launcher's), or\nLMCache's sidecar's (kv_offload placement sidecar). The pod's container names.",
+        "description": "Whose log GET /managed-targets/{id}/logs reads: the model server's (or the host\nlauncher's), or LMCache's sidecar's (kv_offload placement sidecar). vllm names the model\nserver's container whatever it runs: the value predates SGLang.",
         "enum": ["vllm", "lmcache"],
         "title": "LogContainer",
         "type": "string"
@@ -7480,7 +7521,8 @@
             "type": "string"
           },
           "name": {
-            "pattern": "^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$",
+            "maxLength": 253,
+            "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$",
             "title": "Name",
             "type": "string"
           }
@@ -7552,7 +7594,8 @@
           "secret": {
             "anyOf": [
               {
-                "pattern": "^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$",
+                "maxLength": 253,
+                "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$",
                 "type": "string"
               },
               {
@@ -8227,7 +8270,8 @@
             "type": "string"
           },
           "name": {
-            "pattern": "^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$",
+            "maxLength": 253,
+            "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$",
             "title": "Name",
             "type": "string"
           },
@@ -9235,6 +9279,7 @@
               }
             ],
             "default": null,
+            "description": "The share of requests that may fail. Absent beside a latency SLO: 0.01.",
             "title": "Max Error Rate"
           },
           "ttft_p95": {
@@ -10104,7 +10149,8 @@
           "oom_restart",
           "burst_stage",
           "stream_batched",
-          "cache_not_steady"
+          "cache_not_steady",
+          "no_successful_requests"
         ],
         "title": "QualityIssueCode",
         "type": "string"
@@ -10625,6 +10671,11 @@
         "additionalProperties": false,
         "description": "GET /run-defaults: what this install fills into a new RunSpec, so New run names it.",
         "properties": {
+          "bundled_mock": {
+            "default": false,
+            "title": "Bundled Mock",
+            "type": "boolean"
+          },
           "capabilities": {
             "$ref": "#/components/schemas/Capabilities",
             "default": {}
@@ -12217,6 +12268,7 @@
               }
             ],
             "default": null,
+            "description": "The share of requests that may fail. Absent beside a latency SLO: 0.01.",
             "title": "Max Error Rate"
           },
           "ttft_p95": {
@@ -13229,6 +13281,17 @@
             "title": "Managed Target Id",
             "type": "string"
           },
+          "managed_target_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Managed Target Name"
+          },
           "outcome": {
             "anyOf": [
               {
@@ -13562,6 +13625,7 @@
               }
             ],
             "default": null,
+            "description": "The share of a stage's requests that may fail. Absent beside a latency SLO: 0.01, since the latency percentiles leave failed requests out.",
             "title": "Max Error Rate"
           },
           "ttft_p95": {
@@ -15748,7 +15812,8 @@
           "secret": {
             "anyOf": [
               {
-                "pattern": "^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$",
+                "maxLength": 253,
+                "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$",
                 "type": "string"
               },
               {
@@ -17180,6 +17245,18 @@
             "title": "Must Change Password",
             "type": "boolean"
           },
+          "password_change_reason": {
+            "anyOf": [
+              {
+                "enum": ["first", "reset"],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password Change Reason"
+          },
           "role": {
             "anyOf": [
               {
@@ -17254,7 +17331,17 @@
         "type": "string"
       },
       "Verdict": {
-        "enum": ["pending", "failed", "unmeasured", "baseline", "no_baseline", "steady", "improved", "regressed"],
+        "enum": [
+          "pending",
+          "failed",
+          "unusable",
+          "unmeasured",
+          "baseline",
+          "no_baseline",
+          "steady",
+          "improved",
+          "regressed"
+        ],
         "title": "Verdict",
         "type": "string"
       },
@@ -17572,7 +17659,8 @@
             "type": "string"
           },
           "name": {
-            "pattern": "^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$",
+            "maxLength": 253,
+            "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$",
             "title": "Name",
             "type": "string"
           }
@@ -17777,6 +17865,7 @@
                 "type": "null"
               }
             ],
+            "description": "The share of requests that may fail. Absent beside a latency SLO: 0.01.",
             "title": "Max Error Rate"
           },
           "ttft_p95": {
@@ -17885,6 +17974,7 @@
                 "type": "null"
               }
             ],
+            "description": "The share of a stage's requests that may fail. Absent beside a latency SLO: 0.01, since the latency percentiles leave failed requests out.",
             "title": "Max Error Rate"
           },
           "ttft_p95": {
@@ -19615,6 +19705,7 @@
         "summary": "List Runs"
       },
       "post": {
+        "description": "Create a run and launch it. Only an admin may name a Secret no saved target uses this way.",
         "operationId": "create_run_runs_post",
         "requestBody": {
           "content": {
@@ -21022,7 +21113,7 @@
     },
     "/targets/check": {
       "post": {
-        "description": "Check an unsaved target block, as New run's YAML has it; its secretRefs resolve\nas a run's would.",
+        "description": "Check an unsaved target block, as New run's YAML has it; its secretRefs resolve\nas a run's would, and only an admin may name one no saved target uses this way.",
         "operationId": "check_unsaved_target_targets_check_post",
         "requestBody": {
           "content": {
@@ -21330,7 +21421,7 @@
         "summary": "List Tuning Sessions"
       },
       "post": {
-        "description": "Start a session. One at a time (409 while another is active): they share the GPU.",
+        "description": "Start a session. One at a time (409 while another is active): they share the GPU.\nIts knobs become the server's flags, so one that is no performance knob needs an admin.",
         "operationId": "create_tuning_session_tuning_sessions_post",
         "requestBody": {
           "content": {
