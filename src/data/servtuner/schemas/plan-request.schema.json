@@ -38,6 +38,7 @@
           "$ref": "common.schema.json#/definitions/duration"
         },
         "max_error_rate": {
+          "description": "The share of requests that may fail. Absent beside a latency SLO: 0.01.",
           "type": "number",
           "minimum": 0,
           "maximum": 1

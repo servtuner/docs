@@ -8,7 +8,7 @@ editUrl: false
 
 environment.json: what ran the benchmark and how each hop was secured.
 
-Schema file: `schema/json/bundle/environment.schema.json`. Generated from servtuner commit `bb23856f3e84`.
+Schema file: `schema/json/bundle/environment.schema.json`. Generated from servtuner commit `650a50aaa763`.
 
 ## Top level
 

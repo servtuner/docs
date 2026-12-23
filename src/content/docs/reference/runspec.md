@@ -8,7 +8,7 @@ editUrl: false
 
 One benchmark run: what to test, how to load it and what to record.
 
-Schema file: `schema/json/runspec.schema.json`. Generated from servtuner commit `bb23856f3e84`.
+Schema file: `schema/json/runspec.schema.json`. Generated from servtuner commit `650a50aaa763`.
 
 ## Top level
 
@@ -219,12 +219,12 @@ The request mix. Either a preset ("preset": "name@version"), which supplies the 
 
 ### slos
 
-| Field            | Type                                            | Required | Description |
-| ---------------- | ----------------------------------------------- | -------- | ----------- |
-| `ttft_p95`       | [duration](/reference/schemas/common/#duration) | No       |             |
-| `e2e_p95`        | [duration](/reference/schemas/common/#duration) | No       |             |
-| `itl_p95`        | [duration](/reference/schemas/common/#duration) | No       |             |
-| `max_error_rate` | `number`                                        | No       | ≥ 0; ≤ 1    |
+| Field            | Type                                            | Required | Description                                                                                                                                         |
+| ---------------- | ----------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ttft_p95`       | [duration](/reference/schemas/common/#duration) | No       |                                                                                                                                                     |
+| `e2e_p95`        | [duration](/reference/schemas/common/#duration) | No       |                                                                                                                                                     |
+| `itl_p95`        | [duration](/reference/schemas/common/#duration) | No       |                                                                                                                                                     |
+| `max_error_rate` | `number`                                        | No       | The share of a stage's requests that may fail. Absent beside a latency SLO: 0.01, since the latency percentiles leave failed requests out. ≥ 0; ≤ 1 |
 
 ### extraQuery
 

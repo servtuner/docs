@@ -90,6 +90,12 @@
     "readBy": "api, bench"
   },
   {
+    "name": "`SERVTUNER_BUNDLED_MOCK`",
+    "meaning": "`examples.bundledMock`: the mock of `deploy/mocks` is installed, so New run offers a run against it",
+    "values": "`true` / `false`",
+    "readBy": "api"
+  },
+  {
     "name": "`SERVTUNER_BENCH_CPU`, `_MEMORY`",
     "meaning": "the bench pod's requests, equal to its limits (Guaranteed QoS); `bench.resources`",
     "values": "Kubernetes quantities; default `2`, `2Gi`",

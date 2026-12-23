@@ -34,6 +34,12 @@
         "$ref": "#/definitions/stageAggregate"
       }
     },
+    "error_rate_bound": {
+      "description": "The share of failed requests a stage may have before the analysis treats the failures as the problem (rule X2): the RunSpec's max_error_rate SLO, else 1%.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
     "prompt_token_sources": {
       "description": "Where the run's prompt tokens came from, over every stage that has its own prompt_token_sources.",
       "$ref": "#/definitions/promptTokenSources"
@@ -52,7 +58,7 @@
       "enum": ["good", "degraded", "unusable"]
     },
     "qualityIssueCode": {
-      "description": "The data quality checks. cache_not_steady: a shared-prefix run, or a conversation run recorded with the staggered layout and at least as many concurrent conversations as turns, whose first usable stage hit the prefix cache far less than the later ones, so the cache was still filling and the stages measured different caches; the run is excluded from comparisons.",
+      "description": "The data quality checks. cache_not_steady: a shared-prefix run, or a conversation run recorded with the staggered layout and at least as many concurrent conversations as turns, whose first usable stage hit the prefix cache far less than the later ones, so the cache was still filling and the stages measured different caches; the run is excluded from comparisons. no_successful_requests: every request of the stage failed, so it measured nothing and is excluded.",
       "type": "string",
       "enum": [
         "achieved_rps_low",
@@ -70,7 +76,8 @@
         "oom_restart",
         "burst_stage",
         "stream_batched",
-        "cache_not_steady"
+        "cache_not_steady",
+        "no_successful_requests"
       ]
     },
     "qualityIssue": {
@@ -250,6 +257,11 @@
         "count": {
           "type": "integer",
           "minimum": 0
+        },
+        "sample": {
+          "description": "One server message of this class, from the stage's first request that carried one (the request record's error_detail).",
+          "type": "string",
+          "minLength": 1
         }
       }
     },

@@ -8,7 +8,7 @@ editUrl: false
 
 capacity\_model.json: everything the planner needs from one run, so servtuner plan never reads raw data. Per-stage curves are per replica: the run's achieved RPS over its ready replicas.
 
-Schema file: `schema/json/bundle/capacity-model.schema.json`. Generated from servtuner commit `bb23856f3e84`.
+Schema file: `schema/json/bundle/capacity-model.schema.json`. Generated from servtuner commit `650a50aaa763`.
 
 ## Top level
 
@@ -92,15 +92,16 @@ A latency percentile of one stage, seconds; absent when the stage had too few sa
 
 ### modelStage
 
-| Field             | Type                                                            | Required | Description                                                             |
-| ----------------- | --------------------------------------------------------------- | -------- | ----------------------------------------------------------------------- |
-| `stage_index`     | `integer`                                                       | Yes      | ≥ 0                                                                     |
-| `rps_per_replica` | `number`                                                        | Yes      | ≥ 0                                                                     |
-| `is_usable`       | `boolean`                                                       | Yes      | Valid and not excluded: only usable stages may be interpolated between. |
-| `error_rate`      | `number`                                                        | Yes      | ≥ 0; ≤ 1                                                                |
-| `ttft_seconds`    | [latencyPoint](/reference/schemas/capacity-model/#latencypoint) | No       |                                                                         |
-| `e2e_seconds`     | [latencyPoint](/reference/schemas/capacity-model/#latencypoint) | No       |                                                                         |
-| `itl_seconds`     | [latencyPoint](/reference/schemas/capacity-model/#latencypoint) | No       |                                                                         |
+| Field                 | Type                                                            | Required | Description                                                                                                                                                                                                                               |
+| --------------------- | --------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stage_index`         | `integer`                                                       | Yes      | ≥ 0                                                                                                                                                                                                                                       |
+| `rps_per_replica`     | `number`                                                        | Yes      | ≥ 0                                                                                                                                                                                                                                       |
+| `is_usable`           | `boolean`                                                       | Yes      | Valid and not excluded: only usable stages may be interpolated between, but for the one that ends the ladder (is\_target\_saturated).                                                                                                     |
+| `is_target_saturated` | `boolean`                                                       | No       | The stage was excluded because the target fell behind (target\_saturated): it measures nothing at its rate, but the target could not sustain it, so it ends the ladder as a failed stage, as in the run's own SLO-max. Absent when false. |
+| `error_rate`          | `number`                                                        | Yes      | ≥ 0; ≤ 1                                                                                                                                                                                                                                  |
+| `ttft_seconds`        | [latencyPoint](/reference/schemas/capacity-model/#latencypoint) | No       |                                                                                                                                                                                                                                           |
+| `e2e_seconds`         | [latencyPoint](/reference/schemas/capacity-model/#latencypoint) | No       |                                                                                                                                                                                                                                           |
+| `itl_seconds`         | [latencyPoint](/reference/schemas/capacity-model/#latencypoint) | No       |                                                                                                                                                                                                                                           |
 
 ### modelPerReplica
 
@@ -119,11 +120,12 @@ The recommended resources of one replica at the operating point (recommendations
 
 The operating stage's queueing inputs, for re-sizing C and B at a planned load.
 
-| Field            | Type     | Required | Description |
-| ---------------- | -------- | -------- | ----------- |
-| `w_mean_seconds` | `number` | Yes      | &gt; 0      |
-| `w_p99_seconds`  | `number` | Yes      | &gt; 0      |
-| `cv`             | `number` | Yes      | ≥ 0         |
+| Field              | Type     | Required | Description                                                                                                                                                                                                                                                                           |
+| ------------------ | -------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `w_mean_seconds`   | `number` | Yes      | &gt; 0                                                                                                                                                                                                                                                                                |
+| `w_p99_seconds`    | `number` | Yes      | &gt; 0                                                                                                                                                                                                                                                                                |
+| `e2e_mean_seconds` | `number` | No       | Mean whole request, when W is only the time to its first token (streaming through Bifrost, a slot is held until then): the requests in flight are then C × this ÷ w\_mean\_seconds. Absent when a slot is held for the whole request, and in a model written before the field. &gt; 0 |
+| `cv`               | `number` | Yes      | ≥ 0                                                                                                                                                                                                                                                                                   |
 
 ### modelMemory
 
