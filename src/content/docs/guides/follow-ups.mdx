@@ -12,7 +12,7 @@ A recommendation from one run is a hypothesis. A follow-up run tests it.
 
 ## Steps
 
-1. Open **Recommendations** and select **Confirm with an experiment** on a knob recommendation. Choose the experiment (the run's own by default) and the **Repeats** (3 by default, enough for an interval).
+1. Open **Recommendations** and select **Confirm with an experiment** on a knob recommendation. Choose the experiment (the run's own by default; a run without one joins the new experiment, so there is something to compare with) and the **Repeats** (3 by default, enough for an interval).
 2. servtuner creates that many runs (`<run>-followup-1`, `-2`, …), identical except for the knob, in `awaiting_config`. They do not launch yet.
 3. Apply the suggested patch to your target, and wait until the target is ready.
 4. Select **I've applied it**. servtuner runs the repeats one after another, so they don't measure each other's load. If you closed the dialog, the same button is on each run's page.
@@ -25,4 +25,4 @@ Check **Config** on the new run. The captured value should match the new knob. I
 
 ## Next steps
 
-Add repeats and [compare them as an experiment](/guides/experiments/).
+[Compare them as an experiment](/guides/experiments/): the run you started from is in it, so the comparison says whether the change won. One run before the change and several after it give at most medium confidence; repeat the old setting too for more.
